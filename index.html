@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261215230000">
+<meta name="renew-ver" content="20261216050000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -179,11 +179,17 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
 .lgo{justify-content:center;padding:11px;font-size:14.5px}
 .lft{font-size:12.5px;color:var(--mut);line-height:1.6;word-break:keep-all}
 .feed{display:flex;flex-direction:column;gap:2px}
-.ev{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;word-break:keep-all}
+.ev{display:grid;grid-template-columns:92px 1fr auto;align-items:start;gap:4px 12px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;word-break:keep-all}
 .ev:last-child{border-bottom:0}
 .ev .t{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;line-height:1.45}
 .ev .w b{font-weight:700}.ev .w .c{color:var(--mut)}
 .ev .d{grid-column:2;font-size:12.5px;color:var(--mut)}
+.ev .u{grid-column:3;grid-row:1/span 2;align-self:center}
+.ev.off .w,.ev.off .d{opacity:.55}.ev.off .d s{text-decoration:line-through}
+.ev .rv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:700;background:var(--sf2);color:var(--mut);border:1px solid var(--line);text-decoration:none}
+.ev .nm{background:none;border:0;padding:0;font-weight:700;cursor:pointer;color:inherit;text-align:left}.ev .nm:hover{color:var(--acc);text-decoration:underline}
+.ev .bk{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:11.5px;font-weight:800;margin-right:4px}
+@media (max-width:560px){.ev{grid-template-columns:70px 1fr}.ev .u{grid-column:2;grid-row:auto;justify-self:start}}
 button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;width:100%;color:inherit}button.ev:hover{background:var(--sf2)}
 .hist{border:1px solid var(--line);border-radius:12px;padding:4px 10px;max-height:320px;overflow:auto}
 .stb td,.stb th{padding:8px 10px;font-size:13px;word-break:keep-all}.stb td b,.stb td.mono{white-space:nowrap}.stb table{min-width:620px}
@@ -307,10 +313,11 @@ function note(t){var n=$('#storeNote');if(!n)return;n.hidden=!t;n.textContent=t|
 function isMgr(){return me&&(me.role==='admin'||(me.role==='branch_admin'&&me.branch_id===curBr))}
 function brName(id){var b=branches.find(function(x){return x.id===id});return b?b.name:''}
 function applySettings(){settings=Object.assign({},DEF,brSet);COMPANY_KEYS.forEach(function(k){if(company[k]!==undefined)settings[k]=company[k]})}
-async function put(c){
-  c=clean(Object.assign({},c,{updated:Date.now()}));
+function newBatch(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+async function put(c,batch){
+  c=clean(Object.assign({},c,{updated:Date.now()}));delete c._batch;delete c._undo;delete c._src;
   var i=contracts.findIndex(function(x){return x.id===c.id});if(i<0)contracts.push(c);else contracts[i]=c;render();
-  var r=await sb.from('contracts').upsert({id:c.id,branch_id:curBr,data:c});
+  var r=await sb.from('contracts').upsert({id:c.id,branch_id:curBr,data:batch?Object.assign({},c,{_batch:batch}):c});
   if(r.error){toast('저장하지 못했습니다. 다시 시도해 주세요');loadBranch(curBr);throw r.error}
   feedSoon()}
 async function del(id){var r=await sb.from('contracts').delete().eq('id',id);if(r.error){toast('삭제하지 못했습니다');throw r.error}contracts=contracts.filter(function(x){return x.id!==id});render();feedSoon()}
@@ -344,7 +351,9 @@ function subscribe(b){
 var FL={name:'계약처명',contractNo:'계약번호',kind:'구분',svc:'월 서비스료',inst:'설치비',start:'시작일',end:'종료일',status:'상태',rep:'영업담당',custCode:'고객코드',tags:'분류',addr:'주소',quoteNo:'견적번호',qdate:'견적일',title:'공사명',months:'기간(개월)',structure:'건물구조',svcList:'서비스료 견적가',instList:'설치비 견적가',equip:'기기비',equipList:'기기비 견적가',cost:'설치비 산출',items:'추가 품목',lines:'계약 물건',scope:'제공업무',pay:'납입방법',deposit:'보증금',damage:'손해배상',special:'스페셜 보상',memo:'메모',history:'지난 계약'};
 var MONEY=['svc','inst','svcList','instList','equip','equipList'];
 function fv(k,v){if(v===null||v===undefined||v==='')return '(없음)';if(k==='status')return ST[v]||v;if(MONEY.indexOf(k)>=0)return won(v)+'원';if(k==='start'||k==='end'||k==='qdate')return dot(v);if(typeof v==='object')return null;var t=String(v);return t.length>40?t.slice(0,40)+'…':t}
+var UNDOABLE=['update','status','renew','create','delete'];
 function evSummary(e){
+  if(e.action==='undo')return '↩ 되돌리기'+(e.diff?' · '+evSummary(Object.assign({},e,{action:'update'})):(e.note?' · '+e.note.replace(/^되돌리기: ?/,''):''));
   if(e.action==='create')return '새로 등록';
   if(e.action==='delete')return '삭제';
   if(e.action==='quote'||e.action==='note'||e.action==='sent')return e.note||'견적서 저장';
@@ -355,16 +364,39 @@ function evSummary(e){
 function evTime(t){var d=new Date(t);return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(d.getFullYear()!==new Date().getFullYear()?'<br>'+d.getFullYear():'')}
 function evName(e){var c=contracts.find(function(x){return x.id===e.contract_id});return c?c.name:((e.snapshot&&e.snapshot.name)||'(삭제된 계약처)')}
 function feedSoon(){clearTimeout(feedT);feedT=setTimeout(loadFeed,900)}
+function evGroups(L){
+  var G=[],idx={};
+  L.forEach(function(e){var m=String(e.at).slice(0,16);var key=e.batch?'b:'+e.batch:[e.by_name,e.action,m,evSummary(e)].join('|');
+    if(idx[key]===undefined){idx[key]=G.length;G.push({key:key,ev:[e]})}else G[idx[key]].ev.push(e)});
+  return G}
+function undoBtn(ids,label){return '<span class="u"><button class="btn sm" data-undo="'+ids.join(',')+'">'+label+'</button></span>'}
+function evRow(g,withName){
+  var e=g.ev[0],n=g.ev.length,live=g.ev.filter(function(x){return !x.undone_at&&UNDOABLE.indexOf(x.action)>=0&&!(x.action==='create'&&x.by_name==='기존 자료 이관')});
+  var off=!live.length&&g.ev.some(function(x){return x.undone_at});
+  var who='<span class="c">· '+esc(e.by_name||'')+'</span>';
+  var head=withName?(n>1?'<span class="bk">일괄 '+n+'곳</span><button class="nm" data-edit="'+esc(e.contract_id)+'">'+esc(evName(e))+'</button> 외 '+(n-1)+'곳 '+who:'<button class="nm" data-edit="'+esc(e.contract_id)+'">'+esc(evName(e))+'</button> '+who):'<b>'+esc(e.by_name||'')+'</b>';
+  var sm=esc(evSummary(e));if(off)sm='<s>'+sm+'</s>';
+  var undone=g.ev.find(function(x){return x.undone_at});
+  var tag=undone?'<span class="rv">되돌림 · '+esc(undone.undone_by||'')+' '+evTime(undone.undone_at).replace('<br>',' ')+'</span>':'';
+  var btn=live.length?undoBtn(live.map(function(x){return x.id}),n>1?'묶음 되돌리기':'되돌리기'):'';
+  return '<div class="ev'+(off?' off':'')+'"><span class="t">'+evTime(e.at)+'</span><span class="w">'+head+'</span>'+btn+'<span class="d">'+sm+tag+'</span></div>'}
 async function loadFeed(){
   var box=$('#feed');if(!box||!sb||!curBr)return;
-  var r=await sb.from('contract_events').select('*').eq('branch_id',curBr).not('by_name','in','("시스템","기존 자료 이관")').order('at',{ascending:false}).limit(12);
-  var L=r.data||[];
-  box.innerHTML=L.length?L.map(function(e){return '<button class="ev" data-edit="'+esc(e.contract_id)+'"><span class="t">'+evTime(e.at)+'</span><span class="w"><b>'+esc(evName(e))+'</b> <span class="c">· '+esc(e.by_name||'')+'</span></span><span class="d">'+esc(evSummary(e))+'</span></button>'}).join(''):'<div class="empty">아직 기록된 활동이 없습니다. 계약처를 고치거나 견적서를 저장하면 여기에 쌓입니다.</div>'}
+  var r=await sb.from('contract_events').select('*').eq('branch_id',curBr).not('by_name','in','("시스템","기존 자료 이관")').order('at',{ascending:false}).limit(400);
+  var G=evGroups(r.data||[]).slice(0,12);
+  box.innerHTML=G.length?G.map(function(g){return evRow(g,true)}).join(''):'<div class="empty">아직 기록된 활동이 없습니다. 계약처를 고치거나 견적서를 저장하면 여기에 쌓입니다.</div>'}
 async function loadHist(id){
   var box=$('#hist');if(!box)return;
   var r=await sb.from('contract_events').select('*').eq('contract_id',id).order('at',{ascending:false}).limit(200);
   var L=r.data||[];
-  box.innerHTML=L.length?L.map(function(e){return '<div class="ev"><span class="t">'+evTime(e.at)+'</span><span class="w"><b>'+esc(e.by_name||'')+'</b></span><span class="d">'+esc(evSummary(e))+'</span></div>'}).join(''):'<div class="empty">아직 기록이 없습니다.</div>'}
+  box.innerHTML=L.length?L.map(function(e){return evRow({ev:[e]},false)}).join(''):'<div class="empty">아직 기록이 없습니다.</div>'}
+async function undoIds(ids,btn){
+  btn.disabled=true;
+  var r=await sb.rpc('undo_events',{p_ids:ids.map(Number)});
+  if(r.error){toast('되돌리지 못했습니다');btn.disabled=false;return}
+  var d=r.data||{};toast((d.done||0)+'건 되돌렸습니다'+(d.skipped?' · '+d.skipped+'건은 그 뒤에 다시 바뀌어 그대로 둠':''));
+  var keepEdit=$('#ov-edit').classList.contains('on')?editId:null;
+  await loadBranch(curBr);if(keepEdit){close('ov-edit');openEdit(keepEdit)}}
 
 /* --- 기존 북서울 자료 한 번 옮기기 (전체 관리자) --- */
 function seedPending(){return me&&me.role==='admin'&&curBr==='bukseoul'&&loaded&&!importing&&contracts.length===0}
@@ -847,8 +879,8 @@ function openPeriod(){
   open('ov-renew')}
 async function doPeriod(){
   var a=$('#f-ps').value,e=$('#f-pe').value;if(!a||!e){toast('시작일과 종료일을 입력하세요');return}
-  var ids=Array.from(sel),b=$('#b-renewgo');b.disabled=true;
-  try{for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c)await put(Object.assign({},c,{start:a,end:e,months:parseInt($('#f-pm').value,10)||12}))}close('ov-renew');toast(ids.length+'곳에 계약기간을 넣었습니다')}catch(x){toast('일부만 저장되었습니다')}
+  var ids=Array.from(sel),b=$('#b-renewgo'),bt=newBatch();b.disabled=true;
+  try{for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c)await put(Object.assign({},c,{start:a,end:e,months:parseInt($('#f-pm').value,10)||12}),bt)}close('ov-renew');toast(ids.length+'곳에 계약기간을 넣었습니다')}catch(x){toast('일부만 저장되었습니다')}
   b.disabled=false}
 function openRenew(){periodMode=false;$('#t-renew').textContent='연도 일괄 갱신';$('#b-renewgo').textContent='갱신 실행';
   var target=sel.size?contracts.filter(function(c){return sel.has(c.id)}):contracts;
@@ -863,7 +895,7 @@ async function doRenew(){
   var target=useSel?contracts.filter(function(c){return sel.has(c.id)}):contracts;
   if(!target.length){toast('갱신할 계약처가 없습니다');return}
   var pct=parseFloat($('#f-pct').value)||0,it=$('#f-ito').checked,b=$('#b-renewgo');b.disabled=true;
-  try{for(var i=0;i<target.length;i++){await put(renewPlan(target[i],pct,it))}close('ov-renew');sel.clear();toast(target.length+'곳을 갱신했습니다');render()}catch(e){toast('일부 계약처를 갱신하지 못했습니다')}
+  try{var bt=newBatch();for(var i=0;i<target.length;i++){await put(renewPlan(target[i],pct,it),bt)}close('ov-renew');sel.clear();toast(target.length+'곳을 갱신했습니다');render()}catch(e){toast('일부 계약처를 갱신하지 못했습니다')}
   b.disabled=false}
 
 /* ---------- 설정 / 내보내기 / 백업 ---------- */
@@ -880,7 +912,7 @@ async function backup(){if(await saveFile('계약처백업_'+brName(curBr)+'_'+s
 async function restore(f){
   if(!f||!isMgr())return;var t;try{t=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽지 못했습니다');return}
   if(!t||!Array.isArray(t.contracts)){toast('올바른 백업 파일이 아닙니다');return}
-  try{for(var i=0;i<t.contracts.length;i++){var c=t.contracts[i];if(!c.id)c.id=uid();await put(c)}if(t.settings)await putSettings(Object.assign({},DEF,t.settings));toast(t.contracts.length+'곳을 복원했습니다')}catch(e){toast('복원 중 오류가 났습니다')}}
+  try{var bt=newBatch();for(var i=0;i<t.contracts.length;i++){var c=t.contracts[i];if(!c.id)c.id=uid();await put(c,bt)}if(t.settings)await putSettings(Object.assign({},DEF,t.settings));toast(t.contracts.length+'곳을 복원했습니다')}catch(e){toast('복원 중 오류가 났습니다')}}
 
 /* ---------- 공통 UI ---------- */
 function open(id){$('#'+id).classList.add('on')}
@@ -899,6 +931,7 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-lndel')){t.closest('.lrow').remove();return}
   if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===tab))});$('#v-c').hidden=tab!=='c';$('#v-co').hidden=tab!=='co';$('#v-cv').hidden=tab!=='cv';render();return}
   if(t.dataset.lg){lgMode(t.dataset.lg);return}
+  if(t.dataset.undo){var n=t.dataset.undo.split(',').length;if(!t.dataset.ok){t.dataset.ok='1';t.textContent=(n>1?n+'곳 ':'')+'정말 되돌릴까요?';return}undoIds(t.dataset.undo.split(','),t);return}
   if(t.dataset.streset){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말 할까요?';return}sb.functions.invoke('account',{body:{action:'reset',staff_id:t.dataset.streset}}).then(function(r){if(r.error||!r.data||!r.data.code){toast('하지 못했습니다');return}toast('새 처음 등록 코드 '+r.data.code);renderStaff()});return}
   if(t.dataset.stact){sb.from('staff').update({active:t.dataset.on==='1'}).eq('id',t.dataset.stact).then(function(r){if(r.error)toast('바꾸지 못했습니다');renderStaff()});return}
   if(t.dataset.stdel){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말 삭제?';return}sb.from('staff').delete().eq('id',t.dataset.stdel).then(function(r){if(r.error)toast('삭제하지 못했습니다');renderStaff()});return}
@@ -934,7 +967,7 @@ document.addEventListener('click',function(e){
     case 'b-bak':case 'b-bak2':backup();break;
     case 'b-res':case 'b-res2':$('#f-res').click();break;
     case 'b-seldoc':openDocs(Array.from(sel));break;
-    case 'b-selst':(async function(){var ids=Array.from(sel);for(var k=0;k<ids.length;k++){var c=contracts.find(function(x){return x.id===ids[k]});if(c)await put(Object.assign({},c,{status:'quote'}))}sel.clear();render();toast('상태를 바꿨습니다')})();break;
+    case 'b-selst':if(!t.dataset.ok){t.dataset.ok='1';t.textContent=sel.size+'곳 상태를 바꿀까요? 한 번 더 누르세요';break}(async function(){var bt=newBatch(),ids=Array.from(sel);for(var k=0;k<ids.length;k++){var c=contracts.find(function(x){return x.id===ids[k]});if(c&&stOf(c)!=='quote')await put(Object.assign({},c,{status:'quote'}),bt)}sel.clear();render();toast('상태를 바꿨습니다')})();break;
     case 'b-selclr':sel.clear();render();break;
     case 'all':var v=visible();v.forEach(function(c){if(t.checked)sel.add(c.id);else sel.delete(c.id)});render();break;
   }

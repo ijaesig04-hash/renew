@@ -12,6 +12,8 @@
 ## 저장소(DB): Supabase 프로젝트 `s1-renew` (id `gslrwlfskodymoexqids`, 서울)
 - 표: `branches`(지사) · `staff`(직원, login_id=사번, role admin/branch_admin/member, init_code=처음 등록 코드) · `contracts`(data jsonb에 계약처 객체 통째) · `contract_events`(이력) · `customers`(계약처 목록) · `branch_data`(key settings/cctv) · `app_settings`(key company: 법인 정보)
 - **이력은 DB 트리거(`log_contract`)가 자동 기록** — 누가·언제·무엇을(전→후). 빈 값끼리 바뀐 건 무시. data에 `_src`가 있으면 '기존 자료 이관'으로 기록하고 지움. 견적서 저장은 앱이 `quote` 이벤트로 넣음. 이력은 지우거나 고칠 수 없음(정책 없음)
+- **되돌리기**: `undo_events(ids)` RPC가 기록의 전 값으로 되돌림(그 뒤 다른 사람이 또 바꾼 칸은 건드리지 않음), 되돌린 기록은 `undone_at/undone_by` 표시. 일괄 작업은 `put(c, 묶음번호)`로 `_batch`를 넣어 '일괄 N곳'으로 묶이고 한 번에 되돌림. 일괄 작업 버튼은 두 번 눌러야 실행
+- 같은 계약처를 다시 저장(upsert)할 때 '새로 등록'이 또 찍히지 않게 트리거가 건너뜀
 - 권한(RLS): 자기 지사만 보고 고침, 전체 관리자는 모든 지사. 직원 관리는 지사 관리자 이상
 - 로그인: 사번 → `login_email()` RPC로 내부 이메일 → 비밀번호 로그인. 처음 등록·비밀번호 초기화는 Edge Function `account`(activate / reset)
 - 앱 키는 공개용(publishable) 키만 화면에 넣는다. service_role 키는 절대 넣지 않는다
