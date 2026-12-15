@@ -1,0 +1,23 @@
+# CLAUDE.md — S1 재계약 관리 (계약처 재계약 웹앱)
+
+## 사용자
+- 이재식 · 에스원 북서울지사 서비스파트장 (전체 관리자). 휴대폰으로만 작업하므로 결과는 짧게, 누를 버튼은 굵게
+- 답변은 한국어, 쉬운 말로
+
+## 무엇인가
+- 전국 지사 직원이 쓰는 **설치형 웹앱(PWA, PC 기본)** — 계약처 재계약·견적서·이력 관리
+- 화면: `index.html` 한 파일. `manifest.json`·`sw.js`(화면은 항상 서버 먼저, 끊겼을 때만 저장본)·`icon-*.png`
+- 고치면 `<meta name="renew-ver">`를 올린다 (열 때 자동 새로고침 기준)
+
+## 저장소(DB): Supabase 프로젝트 `s1-renew` (id `gslrwlfskodymoexqids`, 서울)
+- 표: `branches`(지사) · `staff`(직원, login_id=사번, role admin/branch_admin/member, init_code=처음 등록 코드) · `contracts`(data jsonb에 계약처 객체 통째) · `contract_events`(이력) · `customers`(계약처 목록) · `branch_data`(key settings/cctv) · `app_settings`(key company: 법인 정보)
+- **이력은 DB 트리거(`log_contract`)가 자동 기록** — 누가·언제·무엇을(전→후). 빈 값끼리 바뀐 건 무시. data에 `_src`가 있으면 '기존 자료 이관'으로 기록하고 지움. 견적서 저장은 앱이 `quote` 이벤트로 넣음. 이력은 지우거나 고칠 수 없음(정책 없음)
+- 권한(RLS): 자기 지사만 보고 고침, 전체 관리자는 모든 지사. 직원 관리는 지사 관리자 이상
+- 로그인: 사번 → `login_email()` RPC로 내부 이메일 → 비밀번호 로그인. 처음 등록·비밀번호 초기화는 Edge Function `account`(activate / reset)
+- 앱 키는 공개용(publishable) 키만 화면에 넣는다. service_role 키는 절대 넣지 않는다
+
+## 규칙
+- 견적서는 **쪽마다 A4 한 장에 딱 맞게**(`fitPages()`), 넘치거나 잘리면 알아서 맞춘다. 맞춤법·배열도 항상 점검 (사용자 불변 원칙)
+- 화면은 PC(1366px)와 폰(390px) 둘 다 찍어서 줄바꿈·넘침을 확인한 뒤 올린다
+- 지사명·데이터를 코드에 박지 않는다 (지사는 DB `branches`)
+- 회사 고객 자료이므로 페이지는 noindex, 자료 파일(json)을 저장소에 올리지 않는다
