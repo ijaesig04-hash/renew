@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261216170000">
+<meta name="renew-ver" content="20261216180000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1034,7 +1034,7 @@ function facts(){var a=settings.facts;return (Array.isArray(a)&&a.length===5)?a:
 function nl(t){return esc(t).replace(/\n|\\n/g,'<br>')}
 try{var cs0=JSON.parse(localStorage.getItem('cr_cover')||'null');if(cs0)Object.assign(cov,cs0)}catch(e){}
 function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel}))}catch(e){}}
-function brandBlock(){return '<div class="brand"><img class="lg2" src="'+LOGO+'" alt="에스원"><div class="secom">SE<span>C</span>OM</div></div>'}
+function brandBlock(){return '<img class="lg" src="'+LOGO+'" alt="에스원">'}
 function docCover(c){
   var to=(prevIds.length===1&&cov.to)?cov.to:c.name,dt=cov.date||ymd();
   if(cov.style==='stat4'||cov.style==='band'){
