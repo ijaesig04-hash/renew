@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261216160000">
+<meta name="renew-ver" content="20261216170000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -315,6 +315,7 @@ details .grid{padding-bottom:14px}
 .cvb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .cvd{border:0;padding:0;flex:1 1 100%;border-radius:0}.cvd[open]>summary{border-bottom:0}
 @media (min-width:701px){.cvd>summary{display:none}}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 @media (max-width:700px){.ov{padding:8px 6px}.md{max-height:calc(100dvh - 16px)}#ov-prev .md{height:calc(100dvh - 16px)}.preview{padding:8px}.fld input,.fld select,.fld textarea,.covbar input,.covbar select,.search{font-size:16px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}
 </style>
@@ -714,6 +715,13 @@ function cvXlsx(){
 function fitText(sel,min){document.querySelectorAll(sel).forEach(function(el){el.style.fontSize='';var f=parseFloat(getComputedStyle(el).fontSize),g=0;while(el.scrollWidth>el.clientWidth+1&&f>min&&g<30){f-=1;g++;el.style.fontSize=f+'px'}})}
 function fitAll(){fitText('.kpi .v',14);fitText('.mc2 .mv',12);fitText('.cv-k .kpi .v',14)}
 window.addEventListener('resize',function(){clearTimeout(window.__ft);window.__ft=setTimeout(function(){fitAll();if($('#ov-prev').classList.contains('on')&&window.__lay)window.__lay()},150)});
+/* 전화번호: 숫자만 넣어도 하이픈(-)을 알아서 넣음 */
+function fmtTel(v){var d=String(v||'').replace(/\D/g,'').slice(0,12);
+  if(/^02/.test(d)){if(d.length<=2)return d;if(d.length<=5)return d.slice(0,2)+'-'+d.slice(2);if(d.length<=9)return d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5);return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10)}
+  if(/^1[5-9]\d{2}/.test(d)&&d.length<=8){return d.length<=4?d:d.slice(0,4)+'-'+d.slice(4)}
+  if(/^050\d/.test(d)){if(d.length<=4)return d;if(d.length<=8)return d.slice(0,4)+'-'+d.slice(4);if(d.length<=11)return d.slice(0,4)+'-'+d.slice(4,d.length-4)+'-'+d.slice(-4);return d.slice(0,4)+'-'+d.slice(4,8)+'-'+d.slice(8)}
+  if(d.length<=3)return d;if(d.length<=6)return d.slice(0,3)+'-'+d.slice(3);if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11)}
+window.__fmtTel=fmtTel;
 function render(){
   bakInfo();setTimeout(fitAll,0);
   if(tab==='co'){renderCo();return}
@@ -827,7 +835,7 @@ async function docShare(){var f=docFile();if(!f)return;try{if(navigator.canShare
 function F(id,label,val,o){o=o||{};var t=o.type||'text';return '<div class="fld'+(o.full?' full':'')+'"><label for="f-'+id+'">'+label+(o.req?' <span class="req">*</span>':'')+'</label>'+
   (t==='select'?'<select id="f-'+id+'">'+o.opts.map(function(x){return '<option value="'+esc(x[0])+'"'+(String(x[0])===String(val)?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>':
    t==='area'?'<textarea id="f-'+id+'" rows="2">'+esc(val)+'</textarea>':
-   '<input id="f-'+id+'" type="'+(t==='money'?'text':t)+'" '+(t==='money'?'inputmode="numeric" class="m" value="'+esc(val?won(val):'')+'"':'value="'+esc(val)+'"')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+'>')+
+   '<input id="f-'+id+'" type="'+(t==='money'?'text':t)+'" '+(t==='money'?'inputmode="numeric" class="m" value="'+esc(val?won(val):'')+'"':'value="'+esc(val)+'"')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.tel?' data-tel inputmode="tel" autocomplete="tel"':'')+'>')+
   (o.hint?'<span class="h">'+o.hint+'</span>':'')+'</div>'}
 function itemRow(n,a){return '<div class="irow"><input class="it-n" placeholder="품목명" value="'+esc(n)+'" aria-label="품목명"><input class="it-a m" inputmode="numeric" placeholder="금액(원)" value="'+(a?won(a):'')+'" aria-label="품목 금액" style="text-align:right"><button class="btn sm" type="button" data-itdel aria-label="품목 삭제">×</button></div>'}
 function jkind(n){if(n.indexOf('유치원')>=0)return '유치원';if(/초등|초교/.test(n))return '초등학교';if(n.indexOf('중학')>=0)return '중학교';if(/고등|고교|여고/.test(n))return '고등학교';return '기관·기타'}
@@ -1048,7 +1056,7 @@ function covBar(){
    +'<label>계약처 (1건일 때)<input id="cv-to" value="'+esc(cov.to||(prevIds.length===1?((contracts.find(function(x){return x.id===prevIds[0]})||{}).name||''):''))+'"'+(prevIds.length===1?'':' disabled placeholder="각 계약처명"')+'></label>'
    +'<label>날짜<input id="cv-date" value="'+esc(cov.date||ymd())+'"></label>'
    +'<label>담당자<input id="cv-name" value="'+esc(cov.name)+'"></label>'
-   +'<label>연락처<input id="cv-tel" value="'+esc(cov.tel)+'"></label></div></details>'}
+   +'<label>연락처<input id="cv-tel" data-tel inputmode="tel" value="'+esc(cov.tel)+'"></label></div></details>'}
 function docIntro(c){
   var F2=facts(),A=awards(),sel=Array.isArray(c.svcs)?c.svcs:[];
   var list=sel.length?SVCS.filter(function(s){return sel.indexOf(s[0])>=0}):SVCS;
@@ -1205,7 +1213,7 @@ async function doRenew(){
 var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자'],['mgrTel','담당자 연락처'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['damage','기본 손해배상'],['special','기본 스페셜 보상'],['validProp','제안 유효기간 (제안형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
 function openSet(){
   var adm=me&&me.role==='admin',A=awards(),FX=facts();
-  $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{full:['coAddr','scope','damage'].indexOf(f[0])>=0})}).join('')+'</div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
+  $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0})}).join('')+'</div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
    +(adm?'<details><summary>제안서 표지 실적 · 회사 소개 수치 (전체 관리자, 전 지사 공통)</summary><div class="grid">'
      +'<div class="sec">표지 실적 4개 — 해마다 수상 연도·순위를 바꿔 주세요</div>'
      +A.map(function(a,i){return F('aw'+i+'y','실적 '+(i+1)+' 제목',a.y)+F('aw'+i+'h','강조 (예: 5년 연속 1위)',a.h)+F('aw'+i+'t','설명 (줄바꿈은 \\n)',String(a.t||'').replace(/\n/g,'\\n'))+F('aw'+i+'l','띠 표지용 긴 이름',a.l)}).join('')
@@ -1313,6 +1321,7 @@ $('#lines').insertAdjacentHTML('beforeend',lineRow());break;
 });
 document.addEventListener('input',function(e){
   var t=e.target;
+  if(t.hasAttribute&&t.hasAttribute('data-tel')){var f=fmtTel(t.value);if(f!==t.value){t.value=f;try{t.setSelectionRange(f.length,f.length)}catch(x){}}}
   if(t.id==='q'){fQ=t.value;render();$('#q').focus()}
   if(t.id==='f-svc'||t.id==='f-inst'||(t.closest&&t.closest('#lines')))chgCheck();
   if(t.id&&t.id.indexOf('cv-')===0&&{'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel'}[t.id]){cov[{'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel'}[t.id]]=t.value;saveCov();renderPrev();return}
