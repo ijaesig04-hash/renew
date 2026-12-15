@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261216180000">
+<meta name="renew-ver" content="20261216200000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -771,17 +771,19 @@ function render(){
 
 /* ---------- 회사 서류 · 자료 ---------- */
 function kvRows(rows){return '<div class="kv">'+rows.filter(function(r){return r[1]}).map(function(r){return '<span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span><button class="btn sm cp" data-cp="'+esc(r[1])+'" aria-label="'+esc(r[0])+' 복사">복사</button>'}).join('')+'</div>'}
+function expPill(e){var m=String(e||'').match(/(\d{4})\.(\d{2})\.(\d{2})/);if(!m)return '';var t=new Date();t.setHours(0,0,0,0);var n=Math.round((new Date(+m[1],+m[2]-1,+m[3])-t)/864e5);return n<0?'<span class="pill late">만료됨</span>':'<span class="pill '+(n<=14?'near':'far')+'">'+(n===0?'오늘 만료':'D-'+n)+'</span>'}
 function daysAgo(d){var m=String(d||'').match(/(\d{4})\.(\d{2})\.(\d{2})/);if(!m)return '';var n=Math.round((new Date()-new Date(+m[1],+m[2]-1,+m[3]))/864e5);return n+'일 지남'}
 function renderCo(){
   var s=settings;
   if(!s.bizNo&&!(s.docs||[]).length){$('#v-co').innerHTML='<div class="card"><div class="empty">회사 서류 정보가 아직 없습니다. 전체 관리자가 기존 자료를 가져오면 채워집니다.</div></div>';return}
   var basic=kvRows([['상호',s.co],['사업자등록번호',s.bizNo],['법인등록번호',s.corpNo],['대표자',s.reps],['개업연월일',s.est],['본점 소재지',s.hq],['업태 · 종목',s.bizTypes],['자본금',s.capital],['발행주식',s.shares]]);
   var ic=kvRows([['등록번호',s.icNo],['최초 등록일',s.icDate],['영업소 소재지',s.icPlace],['견적서 발행처',s.coAddr],['담당자',s.mgr+' '+s.mgrTel],['대표번호',s.main]]);
-  var docs=(s.docs||[]).map(function(d,i){return '<tr class="cv-row" data-docx="'+i+'"><td><b>'+esc(d.n)+'</b>'+(d.file?' <span class="pill done">파일</span>':' <span class="pill far">파일 없음</span>')+'</td><td class="mono">'+esc(d.d)+'<br>'+esc(daysAgo(d.d))+'</td><td>'+esc(d.by)+'</td><td>'+esc(d.note)+'</td><td><button class="btn sm '+(d.file?'pri':'')+'" data-docx="'+i+'">열기</button></td></tr>'}).join('');
+  var adm0=me&&me.role==='admin';
+  var docs=(s.docs||[]).map(function(d,i){return '<tr class="cv-row" data-docx="'+i+'"><td><b>'+esc(d.n)+'</b>'+(d.file?' <span class="pill done">파일</span>':' <span class="pill far">파일 없음</span>')+'</td><td class="mono">'+esc(d.d)+'<br>'+esc(daysAgo(d.d))+'</td><td class="mono">'+(d.exp?esc(d.exp)+'<br>'+expPill(d.exp):'-')+'</td><td>'+esc(d.by)+'</td><td>'+esc(d.note)+'</td><td><div class="acts">'+(d.file?'<button class="btn sm pri" data-docx="'+i+'">열기</button>':(adm0?'<button class="btn sm pri" data-docup="'+i+'">파일 올리기</button>':'<button class="btn sm" data-docx="'+i+'">열기</button>'))+'</div></td></tr>'}).join('');
   var refs=(s.refs||[]).map(function(r){return '<div class="card ref"><h2>'+esc(r.t)+' <span class="cnt">'+esc(r.d||'')+'</span></h2><ul>'+(r.lines||[]).map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul></div>'}).join('');
   $('#v-co').innerHTML='<div class="cogrid"><div class="card"><h2>법인 기본 정보</h2>'+basic+'</div><div class="card"><h2>정보통신공사업 · 견적서 발행처</h2>'+ic+'</div></div>'+
    '<div class="note conf">🔒 <b>대외비</b> · 회사 내부 정보입니다. 외부 공유는 계약·입찰 등 필요한 곳에만 하세요.</div>'+
-   '<div class="card"><h2>보유 서류 <span class="cnt">서류를 누르면 보기 · 출력 · 저장 · 보내기</span>'+(me&&me.role==='admin'?'<span class="sp" style="flex:1"></span><button class="btn sm" id="b-docadd">+ 서류 추가</button>':'')+'</h2><div class="tbl" style="box-shadow:none;border:0"><table class="dtbl"><thead><tr><th>서류</th><th>발급일</th><th>발급처</th><th>핵심 내용</th><th></th></tr></thead><tbody>'+docs+'</tbody></table></div></div>'+
+   '<div class="card"><h2>보유 서류 <span class="cnt">서류를 누르면 보기 · 출력 · 저장 · 보내기</span>'+(me&&me.role==='admin'?'<span class="sp" style="flex:1"></span><button class="btn sm" id="b-docadd">+ 서류 추가</button>':'')+'</h2><div class="tbl" style="box-shadow:none;border:0"><table class="dtbl"><thead><tr><th>서류</th><th>발급일</th><th>유효기간</th><th>발급처</th><th>핵심 내용</th><th></th></tr></thead><tbody>'+docs+'</tbody></table></div></div>'+
    '<div class="cogrid">'+refs+'</div>'}
 
 var docIdx=-1,docBlob=null;
@@ -793,16 +795,16 @@ async function openDoc(i){
   if(d.file&&d.file.path){var r=await sb.storage.from('company-docs').download(d.file.path);if(docIdx!==+i)return;if(r.error||!r.data){$('#doc-file').innerHTML='<div class="empty">파일을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>';return}docBlob=r.data;renderDoc()}}
 function renderDoc(){
   var d=(settings.docs||[])[docIdx];if(!d)return;var adm=me&&me.role==='admin',f=d.file;
-  var meta='<div class="kv dmeta"><span class="k">발급일</span><span class="v">'+esc(d.d||'-')+(d.d?' ('+esc(daysAgo(d.d))+')':'')+'</span><span></span><span class="k">발급처</span><span class="v">'+esc(d.by||'-')+'</span><span></span><span class="k">핵심 내용</span><span class="v">'+esc(d.note||'-')+'</span><span></span></div>';
+  var meta='<div class="kv dmeta"><span class="k">발급일</span><span class="v">'+esc(d.d||'-')+(d.d?' ('+esc(daysAgo(d.d))+')':'')+'</span><span></span>'+(d.exp?'<span class="k">유효기간</span><span class="v">'+esc(d.exp)+'까지 '+expPill(d.exp)+'</span><span></span>':'')+'<span class="k">발급처</span><span class="v">'+esc(d.by||'-')+'</span><span></span><span class="k">핵심 내용</span><span class="v">'+esc(d.note||'-')+'</span><span></span></div>';
   var fileHtml;
   if(!f){fileHtml='<div class="empty dnone">아직 첨부된 파일이 없습니다.'+(adm?' 아래 <b>파일 올리기</b>로 PDF나 사진을 올려 주세요.':' 전체 관리자가 올리면 여기서 바로 출력·저장할 수 있어요.')+'</div>'}
   else if(!docBlob){fileHtml='<div class="shwait"><span class="spin"></span>파일을 불러오는 중…</div>'}
   else{var isImg=/^image\//.test(docBlob.type||f.type||''),u=URL.createObjectURL(docBlob);
-    fileHtml='<div class="shfile"><div class="pdfic" style="'+(isImg?'background:#0a6fe0':'')+'">'+(isImg?'IMG':'PDF')+'</div><div><b>'+esc(f.name)+'</b><span>'+Math.max(1,Math.round(docBlob.size/1024))+'KB · '+esc(String(f.at||'').slice(0,10))+' 올림'+(f.by?' · '+esc(f.by):'')+'</span></div></div>'
+    fileHtml='<div class="shfile"><div class="pdfic" style="'+(isImg?'background:#0a6fe0':'')+'">'+(isImg?'IMG':'PDF')+'</div><div><b>'+esc(f.name)+'</b><span>'+Math.max(1,Math.round(docBlob.size/1024))+'KB · '+esc(f.at?fd(new Date(f.at)):'')+' 올림'+(f.by?' · '+esc(f.by):'')+'</span></div></div>'
      +(isImg?'<img class="dprev" src="'+u+'" alt="'+esc(d.n)+'">':'')
      +'<div class="dact"><button class="btn" id="b-dview">보기</button><button class="btn" id="b-dprint">🖨️ 출력</button><button class="btn" id="b-dsave">⬇️ 저장</button><button class="btn pri" id="b-dshare">📤 보내기</button></div>'}
   $('#doc-body').innerHTML='<div class="note conf">🔒 대외비 · 필요한 곳에만 제출하세요</div>'+meta+'<div id="doc-file">'+fileHtml+'</div>'
-   +(adm?'<details class="dadm"><summary>관리 (전체 관리자)</summary><div class="grid">'+F('dn','서류 이름',d.n,{full:1})+F('dd','발급일 (예: 2026.10.26)',d.d||'')+F('dby','발급처',d.by||'')+F('dnote','핵심 내용',d.note||'',{full:1})
+   +(adm?'<details class="dadm"><summary>관리 (전체 관리자)</summary><div class="grid">'+F('dn','서류 이름',d.n,{full:1})+F('dd','발급일 (예: 2026.10.26)',d.d||'')+F('dby','발급처',d.by||'')+F('dexp','유효기간 (예: 2027.01.14, 없으면 비움)',d.exp||'')+F('dnote','핵심 내용',d.note||'',{full:1})
      +'<div class="fld full"><label>파일 (PDF·사진, 20MB까지)</label><input type="file" id="f-dfile" accept="application/pdf,image/*"></div>'
      +'<div class="fld full" style="flex-direction:row;gap:8px;flex-wrap:wrap"><button class="btn pri" id="b-dsavemeta">저장</button>'+(f?'<button class="btn danger" id="b-dunfile">파일 지우기</button>':'')+'<button class="btn danger" id="b-ddel">서류 칸 삭제</button></div></div></details>':'')}
 async function docUpload(file){
@@ -817,7 +819,7 @@ async function docUpload(file){
 async function docSaveMeta(){
   var docs=(company.docs||settings.docs||[]).slice(),g=function(k){return $('#f-'+k).value.trim()};
   if(!g('dn')){toast('서류 이름을 입력하세요');return}
-  docs[docIdx]=Object.assign({},docs[docIdx],{n:g('dn'),d:g('dd'),by:g('dby'),note:g('dnote')});
+  docs[docIdx]=Object.assign({},docs[docIdx],{n:g('dn'),d:g('dd'),by:g('dby'),exp:g('dexp'),note:g('dnote')});
   try{await saveCompany({docs:docs});$('#t-doc').textContent=g('dn');toast('저장했습니다');renderDoc()}catch(e){toast('저장하지 못했습니다')}}
 async function docUnfile(){var docs=(company.docs||[]).slice(),f=docs[docIdx]&&docs[docIdx].file;if(!f)return;docs[docIdx]=Object.assign({},docs[docIdx]);delete docs[docIdx].file;try{await saveCompany({docs:docs});sb.storage.from('company-docs').remove([f.path]);docBlob=null;toast('파일을 지웠습니다');renderDoc()}catch(e){toast('지우지 못했습니다')}}
 async function docDelete(){var docs=(company.docs||[]).slice(),f=docs[docIdx]&&docs[docIdx].file;docs.splice(docIdx,1);try{await saveCompany({docs:docs});if(f)sb.storage.from('company-docs').remove([f.path]);close('ov-doc');toast('서류 칸을 지웠습니다')}catch(e){toast('지우지 못했습니다')}}
@@ -1241,7 +1243,7 @@ async function restore(f){
 function open(id){$('#'+id).classList.add('on')}
 function close(id){$('#'+id).classList.remove('on')}
 document.addEventListener('click',function(e){
-  var dr0=e.target.closest&&e.target.closest('tr[data-docx]');if(dr0&&!e.target.closest('button')){openDoc(dr0.dataset.docx);return}
+  var dr0=e.target.closest&&e.target.closest('tr[data-docx]');if(dr0&&e.target.closest('[data-docup]'))dr0=null;if(dr0&&!e.target.closest('button')){openDoc(dr0.dataset.docx);return}
   var cr0=e.target.closest&&e.target.closest('[data-cvo]');if(cr0){cvF.open=cvF.open===cr0.dataset.cvo?null:cr0.dataset.cvo;renderCv();return}
   var t=e.target.closest('button,input[type=checkbox]');if(!t){if(e.target.classList&&e.target.classList.contains('ov'))e.target.classList.remove('on');return}
   if(t.hasAttribute('data-close')){t.closest('.ov').classList.remove('on');return}
@@ -1256,6 +1258,7 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-lndel')){t.closest('.lrow').remove();return}
   if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===tab))});$('#v-c').hidden=tab!=='c';$('#v-co').hidden=tab!=='co';$('#v-cv').hidden=tab!=='cv';render();return}
   if(t.dataset.lg){lgMode(t.dataset.lg);return}
+  if(t.dataset.docup!==undefined){openDoc(t.dataset.docup);var dd=$('.dadm');if(dd)dd.open=true;var fi=$('#f-dfile');if(fi)fi.click();return}
   if(t.dataset.docx!==undefined){openDoc(t.dataset.docx);return}
   if(t.dataset.rt){recTab=t.dataset.rt;document.querySelectorAll('.rseg button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.rt===recTab))});renderRec(editId);return}
   if(t.dataset.qdel){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말?';return}delRec('quotes',t.dataset.qdel,t.dataset.cid);return}
