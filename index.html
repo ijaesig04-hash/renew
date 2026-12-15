@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261216150000">
+<meta name="renew-ver" content="20261216160000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -326,8 +326,8 @@ details .grid{padding-bottom:14px}
  <div class="lhd"><img class="brandlogo" data-logo alt="에스원"><div><h1>계약처 재계약 관리</h1><div class="sub">에스원 지사 재계약 · 견적 · 이력 관리</div></div></div>
  <div class="seg" id="lgseg"><button type="button" data-lg="in" aria-pressed="true">로그인</button><button type="button" data-lg="new" aria-pressed="false">처음 등록</button></div>
  <form id="lgform" autocomplete="on" onsubmit="return false">
-  <div class="fld"><label for="lg-id">아이디 (사번)</label><input id="lg-id" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
-  <div class="fld lg-new" hidden><label for="lg-code">처음 등록 코드 (6자리)</label><input id="lg-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+  <div class="fld"><label for="lg-id">아이디 (사번 8자리)</label><input id="lg-id" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="사번 8자리 숫자"></div>
+  <div class="fld lg-new" hidden><label for="lg-code">처음 등록 코드 <span style="font-weight:600">(사번 아님 · 관리자에게 받은 6자리 숫자)</span></label><input id="lg-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
   <div class="fld"><label for="lg-pw" id="lg-pwl">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password"></div>
   <div class="fld lg-new" hidden><label for="lg-pw2">비밀번호 확인</label><input id="lg-pw2" type="password" autocomplete="new-password"></div>
   <div class="lmsg" id="lg-msg" role="alert"></div>
@@ -568,7 +568,7 @@ async function doLogin(){
   b.disabled=true;lgMsg('');
   try{
     if(mode==='new'){
-      var code=$('#lg-code').value.trim();if(!/^\d{6}$/.test(code))return lgMsg('처음 등록 코드 6자리를 입력하세요');
+      var code=$('#lg-code').value.trim();if(!/^\d{6}$/.test(code))return lgMsg('관리자에게 받은 처음 등록 코드(6자리 숫자)를 입력하세요. 사번이 아닙니다');
       if(pw.length<6)return lgMsg('비밀번호는 6자 이상으로 정해 주세요');if(pw!==$('#lg-pw2').value)return lgMsg('비밀번호 확인이 다릅니다');
       var r=await sb.functions.invoke('account',{body:{action:'activate',login_id:id,code:code,password:pw}});
       if(r.error){var m='등록하지 못했습니다';try{m=(await r.error.context.json()).error||m}catch(x){}return lgMsg(m)}
@@ -613,13 +613,14 @@ async function renderStaff(){
     var st=!x.active?'<span class="pill end">사용 중지</span>':x.user_id?'<span class="pill done">사용 중</span>':'<span class="pill plan">등록 대기</span> 코드 <span class="code">'+esc(x.init_code||'-')+'</span>';
     var can=adm||x.role!=='admin';
     return '<tr><td><b>'+esc(x.name)+'</b></td><td class="mono">'+esc(x.login_id)+'</td><td>'+(can&&x.id!==me.id?'<select class="sel" data-strole="'+x.id+'">'+roles.map(function(k){return '<option value="'+k+'"'+(k===x.role?' selected':'')+'>'+ROLE[k]+'</option>'}).join('')+'</select>':esc(ROLE[x.role]))+'</td><td>'+st+'</td><td><div class="acts">'+(can&&x.id!==me.id?'<button class="btn sm" data-streset="'+x.id+'">'+(x.user_id?'비밀번호 초기화':'코드 재발급')+'</button><button class="btn sm" data-stact="'+x.id+'" data-on="'+(x.active?0:1)+'">'+(x.active?'사용 중지':'다시 사용')+'</button>'+(x.user_id?'':'<button class="btn sm danger" data-stdel="'+x.id+'">삭제</button>'):'')+'</div></td></tr>'}).join('');
-  box.innerHTML='<div class="sec" style="margin:0">'+esc(brName(curBr))+' 직원 등록</div><div class="grid">'+F('ns-name','이름','',{})+F('ns-id','아이디 (사번)','',{ph:'예) 2012345'})+F('ns-role','권한','member',{type:'select',opts:roles.map(function(k){return [k,ROLE[k]]})})+'<div class="fld" style="justify-content:flex-end"><button class="btn pri" id="b-nsadd">등록하고 코드 받기</button></div></div>'
-   +'<div class="empty">등록하면 <b>처음 등록 코드</b> 6자리가 나옵니다. 직원에게 아이디와 코드를 알려 주면, 직원이 「처음 등록」에서 직접 비밀번호를 정합니다. 비밀번호를 잊으면 「비밀번호 초기화」로 새 코드를 주세요.</div>'
+  box.innerHTML='<div class="sec" style="margin:0">'+esc(brName(curBr))+' 직원 등록</div><div class="grid">'+F('ns-name','이름','',{})+F('ns-id','아이디 (사번 8자리)','',{ph:'사번 8자리 숫자'})+F('ns-role','권한','member',{type:'select',opts:roles.map(function(k){return [k,ROLE[k]]})})+'<div class="fld" style="justify-content:flex-end"><button class="btn pri" id="b-nsadd">등록하고 코드 받기</button></div></div>'
+   +'<div class="empty">등록하면 사번과 별도로 <b>처음 등록 코드</b>(6자리 숫자)가 나옵니다. 직원에게 아이디와 코드를 알려 주면, 직원이 「처음 등록」에서 직접 비밀번호를 정합니다. 비밀번호를 잊으면 「비밀번호 초기화」로 새 코드를 주세요.</div>'
    +'<div class="tbl stb" style="box-shadow:none"><table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>상태</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">등록된 직원이 없습니다</td></tr>')+'</tbody></table></div>'
    +(adm?'<div class="sec">지사 추가 (전체 관리자)</div><div class="grid">'+F('nb-name','지사명','',{ph:'예) 부산지사'})+F('nb-team','소속 사업팀','',{ph:'예) 부산사업팀'})+'<div class="fld full"><button class="btn" id="b-nbadd">지사 추가</button><span class="h">지금 지사 '+branches.length+'곳: '+esc(branches.map(function(b){return b.name}).join(', '))+'</span></div></div>':'')}
 async function addStaff(){
   var n=$('#f-ns-name').value.trim(),id=$('#f-ns-id').value.trim(),role=$('#f-ns-role').value;
-  if(!n||!id){toast('이름과 아이디를 입력하세요');return}
+  if(!n||!id){toast('이름과 사번을 입력하세요');return}
+  if(!/^\d{8}$/.test(id)){toast('사번은 8자리 숫자로 입력하세요');return}
   var c=code6(),r=await sb.from('staff').insert({login_id:id,name:n,branch_id:curBr,role:role,init_code:c});
   if(r.error){toast(/duplicate|unique/i.test(r.error.message)?'이미 있는 아이디입니다':'등록하지 못했습니다');return}
   toast(n+' 등록 · 처음 등록 코드 '+c);renderStaff()}
