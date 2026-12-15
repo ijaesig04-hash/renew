@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261216070000">
+<meta name="renew-ver" content="20261216090000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -207,6 +207,18 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .hist{border:1px solid var(--line);border-radius:12px;padding:4px 10px;max-height:320px;overflow:auto}
 .stb td,.stb th{padding:8px 10px;font-size:13px;word-break:keep-all}.stb td b,.stb td.mono{white-space:nowrap}.stb table{min-width:620px}
 .code{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:1px;color:var(--acc)}
+.mlist{display:none;flex-direction:column;gap:10px}
+.mc{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
+.mc1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.mc1 b{font-size:16px;line-height:1.35}
+.mc2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.mc2 .mv{font-size:15px;font-weight:800;color:var(--ink)}.mc2 .mv.mut{color:var(--mut);font-weight:600;font-size:13px}
+.mca{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}.mca .btn{justify-content:center;padding:10px 6px;font-size:13.5px}
+@media (max-width:700px){.mlist{display:flex}.tmain{display:none}#selbar{display:none}}
+.shwait{display:flex;align-items:center;gap:12px;padding:24px 4px;font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--acc2);border-top-color:var(--acc);animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.shfile{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.shfile b{display:block;word-break:break-all;font-size:13.5px}.shfile span{font-size:12px;color:var(--mut)}
+.pdfic{flex:none;width:42px;height:50px;border-radius:6px;background:#e3122b;color:#fff;display:grid;place-items:center;font-weight:900;font-size:12px}
+.shtip{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--info-bg);color:var(--info);word-break:keep-all}.shtip.warn{background:var(--warn-bg);color:var(--warn)}
+.shf{justify-content:stretch}.shf .btn{flex:1 1 auto;justify-content:center}.shf .big{flex:1 1 100%;padding:13px;font-size:15px}
 .selbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--acc2);border-radius:10px;font-weight:600}
 </style>
   <div class="tools">
@@ -220,7 +232,8 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
     <button class="btn pri" id="b-add">+ 계약처 추가</button>
   </div>
   <div class="selbar" id="selbar" hidden></div>
-  <div class="tbl"><table>
+  <div class="mlist" id="mrows"></div>
+  <div class="tbl tmain"><table>
     <thead><tr><th style="width:34px"><input type="checkbox" id="all" aria-label="전체 선택"></th><th>계약처</th><th>계약번호</th><th>계약기간</th><th class="num">월 서비스료</th><th class="num">설치비</th><th>상태</th><th></th></tr></thead>
     <tbody id="rows"><tr><td colspan="8" class="empty">불러오는 중…</td></tr></tbody>
   </table></div>
@@ -264,7 +277,7 @@ details .grid{padding-bottom:14px}
 </style>
 
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
-<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><div class="seg" id="tplseg"></div><button class="btn sm" data-close>닫기</button></div><div class="covbar" id="covbar"></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn pri" id="b-dl">PDF 저장 (인쇄용)</button></div></div></div>
+<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><div class="seg" id="tplseg"></div><button class="btn sm" data-close>닫기</button></div><div class="covbar" id="covbar"></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-dl">PDF 저장</button><button class="btn pri" id="b-send">📤 톡·문자로 보내기</button></div></div></div>
 <div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
 <div class="login" id="login" hidden><div class="lbox">
  <div class="lhd"><img class="brandlogo" data-logo alt="에스원"><div><h1>계약처 재계약 관리</h1><div class="sub">에스원 지사 재계약 · 견적 · 이력 관리</div></div></div>
@@ -279,6 +292,7 @@ details .grid{padding-bottom:14px}
  </form>
  <div class="lft">처음 쓰는 분은 지사 관리자에게 아이디와 <b>처음 등록 코드</b>를 받아 「처음 등록」에서 비밀번호를 정하세요.</div>
 </div></div>
+<div class="ov" id="ov-share"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-share"><div class="mh"><h2 id="t-share">견적서 바로 보내기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="share-body"></div><div class="mf shf" id="share-foot" hidden><button class="btn pri big" id="b-shgo">📤 톡·문자로 보내기</button><button class="btn" id="b-shsave">PDF 저장</button><button class="btn" id="b-shsms">문자에 메시지만</button><button class="btn" id="b-shcopy">메시지 복사</button></div></div></div>
 <div class="ov" id="ov-staff"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-staff"><div class="mh"><h2 id="t-staff">직원 · 지사 관리</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="staff-body"></div></div></div>
 <div class="ov" id="ov-pw"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-pw"><div class="mh"><h2 id="t-pw">내 계정 · 비밀번호 변경</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="grid"><div class="fld"><label for="pw1">새 비밀번호 (6자 이상)</label><input id="pw1" type="password" autocomplete="new-password"></div><div class="fld"><label for="pw2">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password"></div></div></div><div class="mf"><button class="btn danger" id="b-out">로그아웃</button><span class="sp"></span><button class="btn pri" id="b-pwsave">비밀번호 변경</button></div></div></div>
 <div class="ov" id="ov-renew"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-renew"><div class="mh"><h2 id="t-renew">연도 일괄 갱신</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="renew-body"></div><div class="mf"><button class="btn pri" id="b-renewgo">갱신 실행</button></div></div></div>
@@ -627,8 +641,12 @@ function render(){
       '<td class="mono" title="'+esc(c.contractNo||'')+'">'+esc(noShort(c))+'</td><td>'+per+'</td>'+
       '<td class="num">'+(c.svc?won(c.svc)+'원':'<span class="mono">-</span>')+'</td><td class="num">'+(c.inst?won(c.inst)+'원':'<span class="mono">-</span>')+'</td>'+
       '<td><span class="pill '+stOf(c)+'">'+ST[stOf(c)]+'</span></td>'+
-      '<td><div class="acts"><button class="btn sm pri" data-doc="'+esc(c.id)+'">견적서</button><button class="btn sm" data-edit="'+esc(c.id)+'">편집</button></div></td></tr>'}).join('')
+      '<td><div class="acts"><button class="btn sm pri" data-doc="'+esc(c.id)+'">견적서</button><button class="btn sm" data-send="'+esc(c.id)+'" title="톡·문자로 바로 보내기">📤 보내기</button><button class="btn sm" data-edit="'+esc(c.id)+'">편집</button></div></td></tr>'}).join('')
     :'<tr><td colspan="8" class="empty">'+(loaded?(all.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다. 오른쪽 위 "+ 계약처 추가"로 시작하세요.'):'불러오는 중…')+'</td></tr>';
+  $('#mrows').innerHTML=v.length?v.map(function(c){var d=dday(c);return '<div class="mc"><div class="mc1"><b>'+esc(c.name)+'</b><span class="pill '+stOf(c)+'">'+ST[stOf(c)]+'</span></div>'
+     +'<div class="mc2">'+(c.svc?'<span class="mv">월 '+won(c.svc)+'원</span>':'<span class="mv mut">금액 미입력</span>')+(c.end?'<span>'+esc(dot(c.end))+' 만료</span>'+ddayPill(c):'')+'</div>'
+     +'<div class="mc3"><span class="mono">'+esc(noShort(c))+(c.rep?' · '+esc(c.rep):'')+'</span></div>'
+     +'<div class="mca"><button class="btn" data-edit="'+esc(c.id)+'">✏️ 수정</button><button class="btn" data-doc="'+esc(c.id)+'">견적서 보기</button><button class="btn pri" data-send="'+esc(c.id)+'">📤 보내기</button></div></div>'}).join(''):'<div class="empty">'+(loaded?(contracts.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다.'):'불러오는 중…')+'</div>';
   $('#all').checked=v.length>0&&v.every(function(c){return sel.has(c.id)});
   var sb=$('#selbar');
   if(sel.size){sb.hidden=false;sb.innerHTML='<span>'+sel.size+'곳 선택됨</span><button class="btn sm pri" id="b-seldoc">선택한 곳 견적서 한 번에 만들기</button><button class="btn sm" id="b-selper">계약기간 일괄 입력</button><button class="btn sm" id="b-selst">상태를 견적 발송으로</button><button class="btn sm" id="b-selclr">선택 해제</button>'}else sb.hidden=true;
@@ -707,13 +725,13 @@ function openEdit(id){
    F('damage','손해배상',c.damage||'',{full:1,ph:settings.damage})+F('special','스페셜 보상',c.special||'',{ph:settings.special})+
    F('memo','메모',c.memo||'',{type:'area',full:1})+
    '</div></details>';
-  $('#edit-foot').innerHTML=(id?'<button class="btn danger" id="b-del">삭제</button>':'')+'<span class="sp"></span>'+(id?'<button class="btn" id="b-editdoc">견적서 보기</button>':'')+'<button class="btn pri" id="b-save">저장</button>';
+  $('#edit-foot').innerHTML=(id?'<button class="btn danger" id="b-del">삭제</button>':'')+'<span class="sp"></span>'+(id?'<button class="btn" id="b-editdoc">견적서 보기</button>':'')+'<button class="btn" id="b-save">저장</button>'+'<button class="btn pri" id="b-savesend">저장하고 보내기</button>';
   if(id)$('#edit-body').insertAdjacentHTML('beforeend','<div class="sec" style="margin-top:2px">변경 이력 <span class="h" style="font-weight:600;color:var(--mut)">누가 · 언제 · 무엇을 바꿨는지</span></div><div class="hist" id="hist"><div class="empty">불러오는 중…</div></div>');
   open('ov-edit');if(id)loadHist(id);
   setTimeout(function(){var e=$('#f-name');if(e&&!id)e.focus()},30);
 }
 function readItems(){var a=[];document.querySelectorAll('#items .irow').forEach(function(r){var n=$('.it-n',r).value.trim(),m=num($('.it-a',r).value);if(n||m)a.push({n:n,a:m})});return a}
-async function saveEdit(){
+async function saveEdit(then){
   var g=function(i){return $('#f-'+i).value.trim()};
   var name=g('name');if(!name){toast('계약처명을 입력하세요');$('#f-name').focus();return}
   var old=editId?contracts.find(function(x){return x.id===editId}):null;
@@ -725,7 +743,7 @@ async function saveEdit(){
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');c.svcs=Array.prototype.map.call(document.querySelectorAll('#svcs [data-svc][aria-pressed="true"]'),function(b){return b.dataset.svc});
   var b=$('#b-save');b.disabled=true;
-  try{await put(c);close('ov-edit');toast('저장했습니다')}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
+  try{await put(c);close('ov-edit');if(then==='send'){quickSend([c.id])}else toast('저장했습니다')}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
   b.disabled=false}
 
 /* ---------- 견적서 생성 ---------- */
@@ -899,18 +917,57 @@ async function saveFile(name,data){
   if(blobSave(name,data)){toast('파일을 저장했습니다. 다운로드 폴더를 확인하세요');return true}
   toast('이 화면에서는 파일 저장이 막혀 있습니다. 새 탭에서 열어 다시 시도하세요');return false}
 function stamp(){return ymd().replace(/\./g,'')}
-async function makePdf(){
+async function buildPdf(){
   var J=window.jspdf&&window.jspdf.jsPDF;
-  if(!window.html2canvas||!J)return false;
+  if(!window.html2canvas||!J)return null;
   var host=await fittedHost();
   try{
     var pdf=new J({unit:'mm',format:'a4',compress:true}),pgs=host.querySelectorAll('.pg');
     for(var i=0;i<pgs.length;i++){
       var cv=await html2canvas(pgs[i],{scale:2,backgroundColor:'#fff',useCORS:true});
       if(i)pdf.addPage();
-      pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
-    var out=pdf.output('blob');return await saveFile(prevName()+'.pdf',out)?true:'cancel'
-  }catch(e){return false}finally{host.remove()}}
+      pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
+    return pdf.output('blob')
+  }catch(e){return null}finally{host.remove()}}
+async function makePdf(){var b=await buildPdf();if(!b)return false;return await saveFile(prevName()+'.pdf',b)?true:'cancel'}
+/* ---------- 톡·문자로 바로 보내기 ---------- */
+var shareBlob=null,shareName='';
+function shareText(){
+  var L=prevIds.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean);
+  var c=L[0]||{},nm=L.length>1?L.length+'곳':c.name;
+  var lines=['[에스원] '+nm+' '+(cov.on&&cov.title?cov.title:'견적서')+'를 보내드립니다.'];
+  if(L.length===1){
+    if(c.svc)lines.push('· 월 서비스료 '+won(c.svc)+'원 (VAT 포함)');
+    if(c.inst)lines.push('· 설치비 '+won(c.inst)+'원 (VAT 포함)');
+    if(c.start)lines.push('· 계약기간 '+dot(c.start)+' ~ '+dot(c.end));}
+  lines.push('첨부한 PDF를 확인해 주세요.');
+  lines.push('문의: '+(cov.name||(me&&me.name)||'')+(cov.tel?' '+cov.tel:''));
+  return lines.join('\n')}
+async function quickSend(ids){
+  if(!ids||!ids.length)return;
+  prevIds=ids;tpl='auto';cov.to='';cov.date='';
+  var sh=$('#ov-share');open('ov-share');
+  $('#share-body').innerHTML='<div class="shwait"><span class="spin"></span>견적서 PDF를 만드는 중입니다… (5초 정도)</div>';$('#share-foot').hidden=true;
+  shareBlob=await buildPdf();shareName=prevName()+'.pdf';
+  if(!shareBlob){$('#share-body').innerHTML='<div class="empty">PDF를 만들지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</div>';return}
+  var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([shareBlob],shareName,{type:'application/pdf'})]}))}catch(e){}
+  $('#share-body').innerHTML='<div class="shfile"><div class="pdfic">PDF</div><div><b>'+esc(shareName)+'</b><span>'+Math.max(1,Math.round(shareBlob.size/1024))+'KB · '+(cov.on?'표지 포함':'표지 없음')+(cov.intro?' · 회사 소개 포함':'')+'</span></div></div>'
+   +'<div class="fld"><label for="sh-msg">함께 보낼 메시지 (고칠 수 있어요)</label><textarea id="sh-msg" rows="6">'+esc(shareText())+'</textarea></div>'
+   +(can?'<div class="shtip">아래 <b>톡·문자로 보내기</b>를 누르고 <b>카카오톡</b>이나 <b>메시지</b>를 고르면 PDF가 바로 첨부됩니다.</div>'
+        :'<div class="shtip warn">이 브라우저는 파일 바로 보내기를 지원하지 않습니다. <b>PDF 저장</b> 후 카카오톡·문자에서 파일을 첨부해 주세요. (폰의 크롬·삼성 인터넷에서는 바로 보낼 수 있어요)</div>');
+  $('#share-foot').hidden=false;$('#b-shgo').hidden=!can;}
+async function afterSent(how){
+  var ids=prevIds.slice();
+  ids.forEach(function(x){logEv(x,'sent','견적서 보내기 ('+how+')')});
+  var bt=newBatch();for(var j=0;j<ids.length;j++){var c0=contracts.find(function(x){return x.id===ids[j]});if(c0&&stOf(c0)==='plan'){try{await put(Object.assign({},c0,{status:'quote'}),ids.length>1?bt:null)}catch(e){}}}}
+async function doShare(){
+  if(!shareBlob)return;var msg=$('#sh-msg').value;
+  try{await navigator.share({files:[new File([shareBlob],shareName,{type:'application/pdf'})],title:shareName.replace(/\.pdf$/,''),text:msg});
+    close('ov-share');toast('보냈습니다');afterSent('카카오톡·문자 등')}
+  catch(e){if(e&&e.name==='AbortError')return;toast('보내지 못했습니다. PDF 저장 후 직접 첨부해 주세요')}}
+async function doShareSave(){if(!shareBlob)return;if(await saveFile(shareName,shareBlob)){toast('PDF를 저장했습니다. 카카오톡·문자에서 첨부해 주세요');afterSent('PDF 저장 후 직접 전달')}}
+function doSms(){var msg=$('#sh-msg').value;location.href='sms:?body='+encodeURIComponent(msg)}
+async function doCopy(){try{await navigator.clipboard.writeText($('#sh-msg').value);toast('메시지를 복사했습니다')}catch(e){toast('복사하지 못했습니다')}}
 async function downloadDocs(){
   var pr=await makePdf();if(pr==='cancel')return;
   if(pr===true){toast('PDF로 저장했습니다');var ids0=prevIds.slice();ids0.forEach(function(x){var cc=contracts.find(function(y){return y.id===x});logEv(x,'quote','견적서 PDF 저장 ('+((TPLS.find(function(t){return t[0]===(tpl==='auto'&&cc?pickTpl(cc):tpl)})||[0,''])[1])+(cov.on?' · 표지 포함':'')+')')});for(var j=0;j<ids0.length;j++){var c0=contracts.find(function(x){return x.id===ids0[j]});if(c0&&stOf(c0)==='plan'){try{await put(Object.assign({},c0,{status:'quote'}))}catch(e){}}}return}
@@ -1021,6 +1078,7 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-close')){t.closest('.ov').classList.remove('on');return}
   if(t.dataset.edit){openEdit(t.dataset.edit);return}
   if(t.dataset.doc){openDocs([t.dataset.doc]);return}
+  if(t.dataset.send){quickSend([t.dataset.send]);return}
   if(t.dataset.st){fSt=t.dataset.st;render();return}
   if(t.dataset.tpl){tpl=t.dataset.tpl;renderPrev();return}
   if(t.dataset.sel){if(t.checked)sel.add(t.dataset.sel);else sel.delete(t.dataset.sel);render();return}
@@ -1049,6 +1107,12 @@ document.addEventListener('click',function(e){
     case 'b-cvx':cvXlsx();break;
     case 'b-add':openEdit(null);break;
     case 'b-save':saveEdit();break;
+    case 'b-savesend':saveEdit('send');break;
+    case 'b-send':close('ov-prev');quickSend(prevIds.slice());break;
+    case 'b-shgo':doShare();break;
+    case 'b-shsave':doShareSave();break;
+    case 'b-shsms':doSms();break;
+    case 'b-shcopy':doCopy();break;
     case 'b-lnadd':$('#lines').insertAdjacentHTML('beforeend',lineRow());break;
     case 'b-lnsum':var tt=readLines().reduce(function(a,l){return a+l.fee},0);$('#f-svc').value=won(tt);toast('월 서비스료를 '+won(tt)+'원으로 넣었습니다');break;
     case 'b-itadd':$('#items').insertAdjacentHTML('beforeend',itemRow('',0));break;
