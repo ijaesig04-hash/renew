@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261216130000">
+<meta name="renew-ver" content="20261216150000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -281,12 +281,13 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 <style>
 .ov{position:fixed;inset:0;background:rgba(10,16,30,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:20}
 .ov.on{display:flex}
-.md{background:var(--sf);border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.md{background:var(--sf);border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:hidden}
+.md>.mh,.md>.mf,.md>.covbar,.md>.qcmp{flex:none}
 .md.wide{max-width:900px}
 .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .mh h2{font-size:16px;font-weight:800;flex:1;white-space:nowrap;word-break:keep-all}
 .mh{flex-wrap:wrap}
-.mb{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.mb{padding:18px 20px;display:flex;flex-direction:column;gap:14px;overflow:auto;flex:1 1 auto;min-height:0}
 .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
 .mf .sp{flex:1}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -308,7 +309,13 @@ details .grid{padding-bottom:14px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;background:var(--sf);padding:6px 12px;font-weight:600;cursor:pointer;font-size:12.5px;color:var(--mut)}
 .seg button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
-.preview{background:#8b93a5;padding:16px;overflow:auto;max-height:70vh;border-radius:0 0 0 0}
+.preview{background:#8b93a5;padding:16px;overflow:auto;flex:1 1 auto;min-height:0}
+#ov-prev .md{height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+.cvd>summary{list-style:none;cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;color:var(--acc)}.cvd>summary::-webkit-details-marker{display:none}.cvd[open]>summary{margin-bottom:8px}
+.cvb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cvd{border:0;padding:0;flex:1 1 100%;border-radius:0}.cvd[open]>summary{border-bottom:0}
+@media (min-width:701px){.cvd>summary{display:none}}
+@media (max-width:700px){.ov{padding:8px 6px}.md{max-height:calc(100dvh - 16px)}#ov-prev .md{height:calc(100dvh - 16px)}.preview{padding:8px}.fld input,.fld select,.fld textarea,.covbar input,.covbar select,.search{font-size:16px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}
 </style>
 
@@ -705,7 +712,7 @@ function cvXlsx(){
 /* 글자가 칸을 넘으면 칸에 맞을 때까지 글자 크기를 줄임 (겹침·넘침 방지) */
 function fitText(sel,min){document.querySelectorAll(sel).forEach(function(el){el.style.fontSize='';var f=parseFloat(getComputedStyle(el).fontSize),g=0;while(el.scrollWidth>el.clientWidth+1&&f>min&&g<30){f-=1;g++;el.style.fontSize=f+'px'}})}
 function fitAll(){fitText('.kpi .v',14);fitText('.mc2 .mv',12);fitText('.cv-k .kpi .v',14)}
-window.addEventListener('resize',function(){clearTimeout(window.__ft);window.__ft=setTimeout(fitAll,120)});
+window.addEventListener('resize',function(){clearTimeout(window.__ft);window.__ft=setTimeout(function(){fitAll();if($('#ov-prev').classList.contains('on')&&window.__lay)window.__lay()},150)});
 function render(){
   bakInfo();setTimeout(fitAll,0);
   if(tab==='co'){renderCo();return}
@@ -1032,7 +1039,7 @@ function docCover(c){
   return '<section class="pg cv">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(to)+'</u> &nbsp;귀중</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+'</div><div class="ft2">에스원</div></section>'}
 function covBar(){
   var b=$('#covbar');if(!b)return;
-  b.innerHTML='<label class="ck"><input type="checkbox" id="cv-on"'+(cov.on?' checked':'')+'>표지</label>'
+  b.innerHTML='<details class="cvd"'+(window.innerWidth>700?' open':'')+'><summary>⚙️ 표지 · 제목 · 담당자 설정 ▾</summary><div class="cvb"><label class="ck"><input type="checkbox" id="cv-on"'+(cov.on?' checked':'')+'>표지</label>'
    +'<label>표지 디자인<select id="cv-style">'+COVSTY.map(function(x){return '<option value="'+x[0]+'"'+(cov.style===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'
    +'<label>제목 고르기<select id="cv-preset"><option value="">직접 입력</option>'+COVPRE.map(function(x,i){return '<option value="'+i+'"'+(cov.title===x[0]?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select></label>'
    +'<label>제목<input id="cv-title" value="'+esc(cov.title)+'"></label>'
@@ -1040,7 +1047,7 @@ function covBar(){
    +'<label>계약처 (1건일 때)<input id="cv-to" value="'+esc(cov.to||(prevIds.length===1?((contracts.find(function(x){return x.id===prevIds[0]})||{}).name||''):''))+'"'+(prevIds.length===1?'':' disabled placeholder="각 계약처명"')+'></label>'
    +'<label>날짜<input id="cv-date" value="'+esc(cov.date||ymd())+'"></label>'
    +'<label>담당자<input id="cv-name" value="'+esc(cov.name)+'"></label>'
-   +'<label>연락처<input id="cv-tel" value="'+esc(cov.tel)+'"></label>'}
+   +'<label>연락처<input id="cv-tel" value="'+esc(cov.tel)+'"></label></div></details>'}
 function docIntro(c){
   var F2=facts(),A=awards(),sel=Array.isArray(c.svcs)?c.svcs:[];
   var list=sel.length?SVCS.filter(function(s){return sel.indexOf(s[0])>=0}):SVCS;
@@ -1057,8 +1064,8 @@ function renderPrev(){
   $('#tplseg').innerHTML=TPLS.map(function(t){return '<button type="button" data-tpl="'+t[0]+'" aria-pressed="'+(tpl===t[0])+'">'+t[1]+'</button>'}).join('');
   var pb=$('#prev-body');pb.innerHTML='<style>'+DOCCSS+'</style><div class="sheetwrap"><div class="sheet">'+docsHtml(prevIds)+'</div></div>';
   var sh=$('.sheet',pb),wr=$('.sheetwrap',pb);
-  var lay=function(){fitPages(sh);var k=Math.min(1,(pb.clientWidth-32)/794);sh.style.transform='scale('+k+')';wr.style.width=(794*k)+'px';wr.style.height=(sh.offsetHeight*k)+'px'};
-  lay();artReady.then(function(){sh.querySelectorAll('img.art').forEach(function(i){i.src=ARTURL})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);setTimeout(lay,350);
+  var lay=function(){fitPages(sh);var pad=window.innerWidth<=700?16:32;var k=Math.min(1,(pb.clientWidth-pad)/794,(pb.clientHeight-pad)/1123);sh.style.transform='scale('+k+')';wr.style.width=(794*k)+'px';wr.style.height=(sh.offsetHeight*k)+'px'};
+  window.__lay=lay;lay();artReady.then(function(){sh.querySelectorAll('img.art').forEach(function(i){i.src=ARTURL})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);setTimeout(lay,350);
   $('#prev-info').textContent=prevIds.length+'건 · 쪽마다 A4 한 장에 맞춤';
   var qb=$('#qcmp');if(qb){if(prevIds.length===1){var c1=contracts.find(function(x){return x.id===prevIds[0]})||{},q1=lastQ(prevIds[0]);qb.hidden=false;qb.innerHTML=q1?'<b>지난 견적</b> '+esc(dot(q1.qdate))+' · 월 '+won(q1.svc)+'원 · 설치비 '+won(q1.inst)+'원 ('+esc(QK[q1.kind])+', '+esc(q1.by_name||'')+') → <b>이번</b> 월 '+won(c1.svc||0)+'원 '+dlt(q1.svc,c1.svc||0):'<b>처음 내는 견적입니다.</b> 저장하거나 보내면 이 금액이 견적 이력에 남습니다.'}else qb.hidden=true}
   $('#b-dl').disabled=false}
