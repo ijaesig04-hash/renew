@@ -1,5 +1,5 @@
-// S1 재계약 관리 — 항상 최신 화면(서버 먼저), 인터넷이 끊겼을 때만 저장본
-var C='s1renew-v2';
+// 계약 견적서 대시보드 — 항상 최신 화면(서버 먼저), 인터넷이 끊겼을 때만 저장본
+var C='s1renew-v3';
 self.addEventListener('install',function(e){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){
