@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219010000">
+<meta name="renew-ver" content="20261219020000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -200,7 +200,7 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
 @media (max-width:400px){.qft{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
   <div class="two" data-sec="res">
-    <div class="card"><h2 data-h="res">견적 결과 현황 <span class="cnt">견적 낸 고객 기준</span></h2><div class="qrbox" id="qrbox"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div><div class="fwhy" id="fwhy" hidden></div><div class="mt2">월별 견적 낸 고객 <span class="cnt">최근 6개월 · 한 곳은 한 번만 · 색은 결과</span></div><div class="mon" id="mon"></div></div>
+    <div class="card"><h2 data-h="res">견적 결과 현황 <span class="cnt">금액은 인상·인하·추가만 (재계약 제외)</span></h2><div class="qrbox" id="qrbox"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div><div class="fwhy" id="fwhy" hidden></div><div class="mt2">월별 견적 낸 고객 <span class="cnt">최근 6개월 · 한 곳은 한 번만 · 색은 결과</span></div><div class="mon" id="mon"></div></div>
     <div class="card qcard"><h2 data-h="ql">견적 낸 고객 <span class="cnt">최근 순 · 결과를 바로 고르기</span></h2><div class="qlist" id="qlist"></div><div class="qft" id="qft"></div></div>
   </div>
   <div class="card" data-sec="kt"><h2 data-h="kt">견적 유형별 현황 <span class="cnt">눌러서 아래 목록 거르기</span></h2><div class="ktile" id="ktile"></div></div>
@@ -925,7 +925,7 @@ function render(){
   var near=live.filter(function(c){var d=dday(c);return d!==null&&d<=90});
   var qd=all.filter(function(c){return QR.indexOf(stOf(c))>=0}),qn=qd.length,dec=cnt.done+cnt.fail,rate=dec?Math.round(cnt.done/dec*100):0;
   var eff=all.filter(function(c){return stOf(c)==='done'}).reduce(function(s,c){return s+annEff(c)},0);
-  var qamt=qd.reduce(function(s,c){return s+(c.svc||0)},0),wamt=all.filter(function(c){return stOf(c)==='done'}).reduce(function(s,c){return s+(c.svc||0)},0);
+  var qamt=qd.reduce(function(s,c){return s+perfD(c)},0),wamt=all.filter(function(c){return stOf(c)==='done'}).reduce(function(s,c){return s+perfD(c)},0);
   var KI=function(k,c,b){return '<span class="ki" style="--kc:'+c+';--kb:'+b+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg></span>'};
   $('#kpis').innerHTML=
     '<div class="kpi">'+KI('chart','#e3122b','#fde8e9')+'<span class="l">견적 낸 고객</span><span class="v">'+qn+'<small>곳</small></span><span class="s">전체 계약처 '+all.length+'곳 중</span></div>'+
@@ -933,7 +933,7 @@ function render(){
     '<div class="kpi">'+KI('door','#6b3fc9','#efe9fc')+'<span class="l">계약 진행</span><span class="v">'+cnt.prog+'<small>곳</small></span><span class="s">계약 절차 중</span></div>'+
     '<div class="kpi">'+KI('trophy','#14804a','#e3f5ea')+'<span class="l">계약 완료</span><span class="v">'+cnt.done+'<small>곳</small></span><span class="s">성공률 '+rate+'%</span></div>'+
     '<div class="kpi'+(cnt.fail?' hot':'')+'">'+KI('siren','#c0262d','#fde8e9')+'<span class="l">실패</span><span class="v">'+cnt.fail+'<small>곳</small></span><span class="s">다른 업체 선택 등</span></div>';
-  $('#qrbox').innerHTML='<div><span>견적 금액 (월)</span><b>'+won(qamt)+'<small>원</small></b></div><div class="ok"><span>계약 완료 금액 (월)</span><b>'+won(wamt)+'<small>원</small></b></div><div class="ok"><span>성공률</span><b>'+rate+'<small>%</small></b></div><div class="fx'+(eff<0?' neg':'')+'"><span>연간 매출 효과</span><b>'+(Math.abs(eff)>=1e4?(eff>0?'+':eff<0?'−':'')+won(Math.round(Math.abs(eff)/1e4))+'<small>만원</small>':won(eff)+'<small>원</small>')+'</b></div>';
+  $('#qrbox').innerHTML='<div><span>견적 증감액 (월)</span><b>'+sgW(qamt)+'<small>원</small></b></div><div class="ok"><span>계약 실적 (월)</span><b>'+sgW(wamt)+'<small>원</small></b></div><div class="ok"><span>성공률</span><b>'+rate+'<small>%</small></b></div><div class="fx'+(eff<0?' neg':'')+'"><span>연간 매출 효과</span><b>'+(Math.abs(eff)>=1e4?(eff>0?'+':eff<0?'−':'')+won(Math.round(Math.abs(eff)/1e4))+'<small>만원</small>':won(eff)+'<small>원</small>')+'</b></div>';
   var tot=qn||1;
   $('#bar').innerHTML=qn?QR.map(function(k){return cnt[k]?'<i class="s-'+k+'" style="width:'+(cnt[k]/tot*100)+'%"></i>':''}).join(''):'';
   renderTodo();renderFwhy(cnt.fail);renderStaff();
@@ -1203,19 +1203,22 @@ function rpRange(k){var t=new Date();t.setHours(0,0,0,0);var a,b;
   else if(k==='m'){a=new Date(t.getFullYear(),t.getMonth(),1);b=new Date(t.getFullYear(),t.getMonth()+1,0)}
   else{a=new Date(t.getFullYear(),t.getMonth()-1,1);b=new Date(t.getFullYear(),t.getMonth(),0)}
   return {a:isoD(a),b:isoD(b),n:k==='w'?'주간':'월간',t:k==='w'?'이번 주':k==='m'?'이번 달':'지난달'}}
-function annEff(c){var b=baseOf(c).svc;return b&&c.svc?(c.svc-b)*12:0}
+/* 실적 금액 = 인상·인하·변경추가(신규)의 월 금액 변동만. 재계약은 금액 변동이 없으니 빼고, 기존 금액이 없는 추가·신규는 금액 전체 */
+function perfD(c){var t=qtOf(c),b=baseOf(c).svc,v=c.svc||0;if(t==='재계약')return 0;if(b)return v-b;return t==='변경추가'?v:0}
+function annEff(c){return perfD(c)*12}
+function sgW(x){return (x>0?'+':x<0?'−':'')+won(Math.abs(x))}
 function manW(x){var s=x>0?'+':x<0?'−':'';x=Math.abs(x);return x>=1e4?s+won(Math.round(x/1e4))+'만원':s+won(x)+'원'}
 function rpHtml(k){var R=rpRange(k),L=[];contracts.forEach(function(c){var qs=(QH[c.id]||[]).filter(function(q){var d=String(q.qdate||'').slice(0,10);return d>=R.a&&d<=R.b});if(qs.length)L.push({c:c,q:qs[0]})});
   L.sort(function(x,y){return String(y.q.qdate)>String(x.q.qdate)?1:-1});
   var cnt={quote:0,prog:0,done:0,fail:0,plan:0,end:0};L.forEach(function(x){cnt[stOf(x.c)]++});var dec=cnt.done+cnt.fail,rate=dec?Math.round(cnt.done/dec*100):0;
-  var qamt=L.reduce(function(s,x){return s+(x.c.svc||0)},0),eff=L.filter(function(x){return stOf(x.c)==='done'}).reduce(function(s,x){return s+annEff(x.c)},0);
+  var qamt=L.reduce(function(s,x){return s+perfD(x.c)},0),eff=L.filter(function(x){return stOf(x.c)==='done'}).reduce(function(s,x){return s+annEff(x.c)},0);
   var fw={};L.forEach(function(x){if(stOf(x.c)==='fail'&&x.c.failWhy)fw[x.c.failWhy]=(fw[x.c.failWhy]||0)+1});
   var T=todoSets(),MX=20,box=function(l,v,c){return '<div style="border:1.5px solid #dfe4ee;border-radius:10px;padding:10px 12px;text-align:center"><div style="font-size:12px;color:#5a6478;font-weight:700">'+l+'</div><div style="font-size:24px;font-weight:800;color:'+(c||'#111')+'">'+v+'</div></div>'};
   var SC={quote:'#2f6bff',prog:'#6b3fc9',done:'#14804a',fail:'#c0262d',plan:'#888',end:'#888'};
   return '<div class="pg rp" style="padding:40px 48px;line-height:1.5">'
    +'<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #e3122b;padding-bottom:10px"><div><div style="font-size:12px;color:#e3122b;font-weight:800">S1 · '+esc(brName(curBr)||'')+'</div><div style="font-size:26px;font-weight:800">견적 업무 '+R.n+' 보고</div></div><div style="text-align:right;font-size:12.5px;color:#444">기간 '+esc(dot(R.a))+' ~ '+esc(dot(R.b))+'<br>작성 '+esc((me&&me.name)||'')+' · '+esc(ymd())+'</div></div>'
    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px">'+box('견적 낸 곳',L.length+'곳')+box('계약 완료',cnt.done+'곳','#14804a')+box('실패',cnt.fail+'곳','#c0262d')+box('성공률',dec?rate+'%':'-','#e3122b')+'</div>'
-   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'+box('견적 금액 합계 (월)',won(qamt)+'원')+box('연간 매출 효과 (계약 완료)',manW(eff),eff>=0?'#14804a':'#c0262d')+'</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'+box('견적 증감액 합계 (월) · 재계약 제외',sgW(qamt)+'원')+box('연간 매출 효과 (계약 완료)',manW(eff),eff>=0?'#14804a':'#c0262d')+'</div>'
    +'<div style="font-size:12.5px;color:#444;margin-top:8px">진행 상황 · 검토 중 '+cnt.quote+' · 계약 진행 '+cnt.prog+' · 완료 '+cnt.done+' · 실패 '+cnt.fail+(Object.keys(fw).length?' &nbsp;|&nbsp; 실패 사유 · '+Object.keys(fw).map(function(k){return esc(k)+' '+fw[k]}).join(' · '):'')+'</div>'
    +'<div style="font-size:15px;font-weight:800;margin:16px 0 6px">견적 낸 곳</div>'
    +(L.length?'<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#f3f5f9"><th style="text-align:left;padding:6px">계약처</th><th style="padding:6px">유형</th><th style="text-align:right;padding:6px">기존 (월)</th><th style="text-align:right;padding:6px">제안 (월)</th><th style="text-align:right;padding:6px">증감</th><th style="padding:6px">제출일</th><th style="padding:6px">결과</th></tr>'
