@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217140000">
+<meta name="renew-ver" content="20261217150000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1082,15 +1082,13 @@ function openEdit(id){
    cmpRow('svc','월 서비스료','매월')+cmpRow('inst','설치비','1회')+cmpRow('equip','기기비 (매각)','1회')+
    '<div class="crow ct"><div class="cl"><b>월 합계</b></div><div class="ctv" id="ct-b"></div><div class="ctv" id="ct-l"></div><div class="ctv" id="ct-n"></div><div class="cd" id="ct-d"></div><div class="cp" id="ct-p"></div></div>'+
    '<div class="crow ct"><div class="cl"><b>1회성 합계</b></div><div class="ctv" id="co-b"></div><div class="ctv" id="co-l"></div><div class="ctv" id="co-n"></div><div class="cd" id="co-d"></div><div class="cp"></div></div></div>'+
-   '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 기준으로 저장됩니다. <b>견적 금액</b>은 처음 낸 견적가, <b>제안 금액</b>은 실제 받을 최종 금액이에요(같으면 견적 칸은 비워 두세요). 기존이 없는 신규 항목은 기존 금액을 0으로 두세요. 추가 품목·계약 물건별 금액은 아래 「견적서에 더 넣을 내용」에서 넣습니다.</div>'+
+   '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 · <b>견적</b> = 처음 낸 금액, <b>제안</b> = 최종 금액 (같으면 견적 칸은 비움)</div>'+
    '<div id="chgslot"></div></div>'+
    sec(4,'사유 · 특이사항')+'<div class="chips" id="qrs"></div><div class="grid">'+
    F('reason','변경 사유',c.reason||'',{type:'area',full:1,ph:'위 버튼을 누르거나 직접 입력'})+
    F('memo','특이사항 · 고객 요청',c.memo||'',{type:'area',full:1,ph:'예) 3월 1일부터 적용 희망, 계약서 원본 회수 필요'})+
-   '<div class="fld full"><label>제안 서비스 <span class="h" style="font-weight:600">(회사 소개 쪽에 들어갑니다)</span></label><div class="chips" id="svcs">'+SVCS.map(function(x){return '<button type="button" class="chip" data-svc="'+esc(x[0])+'" aria-pressed="'+((c.svcs||[]).indexOf(x[0])>=0)+'">'+esc(x[0])+'</button>'}).join('')+'</div></div>'+
-   '<div class="fld full"><label>제안 상품 안내서 <span class="h" style="font-weight:600">(고르면 견적서 뒤에 같이 붙어요 · 자료는 「제안 상품 안내서」 탭)</span></label><div class="chips pdpick" id="prods">'+products().map(function(p){var n=prodPages(p);return '<button type="button" class="chip" data-pdp="'+esc(p.id)+'" aria-pressed="'+((c.prods||[]).indexOf(p.id)>=0)+'">'+esc(p.n)+'<span class="x">'+(n?n+'쪽':'자료 없음')+'</span></button>'}).join('')+'</div></div>'+
-   '<div class="fld full"><label>비상벨 제안서 <span class="h" style="font-weight:600">(비상벨 견적이면 이 양식이 자동으로 골라져요)</span></label></div>'+
-   F('bellKind','비상벨 방식',c.bellKind||'',{type:'select',opts:[['','선택 안 함'],['유선','유선'],['무선','무선']]})+
+   
+   F('bellKind','비상벨 제안서 (방식)',c.bellKind||'',{type:'select',opts:[['','선택 안 함'],['유선','유선'],['무선','무선']]})+
    F('bellMode','견적 방식',c.bellMode||'rent',{type:'select',opts:[['rent','렌탈 (월 서비스료 + 설치비)'],['sale','매각 (기기비 + 설치비)'],['both','렌탈 · 매각 비교']]})+
    F('bellNote','구성 (견적표 비고)',c.bellNote||'',{full:1,ph:'예) 비상버튼 20개 + 리더기 7개'})+
    F('bsiL','매각 설치비 · 견적 (비교일 때)',c.bsiL||0,{type:'money'})+F('bsi','매각 설치비 · 제안 (비교일 때)',c.bsi||0,{type:'money'})+
@@ -1168,7 +1166,7 @@ async function saveEdit(then){
   c.bellKind=g('bellKind');c.bellMode=c.bellKind?g('bellMode'):'';c.bellNote=g('bellNote');c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
   c.cost={mat:num(g('mat')),labor:num(g('labor')),exp:num(g('exp')),admin:num(g('admin'))};
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
-  c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');c.svcs=Array.prototype.map.call(document.querySelectorAll('#svcs [data-svc][aria-pressed="true"]'),function(b){return b.dataset.svc});c.prods=Array.prototype.map.call(document.querySelectorAll('#prods [data-pdp][aria-pressed="true"]'),function(b){return b.dataset.pdp});
+  c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');
   var chg=null,cb=$('#chgbox');if(old&&cb&&!cb.hidden&&$('#f-ch-t').value){chg={contract_id:c.id,type:$('#f-ch-t').value,eff_date:$('#f-ch-d').value||undefined,before_svc:old.svc||0,after_svc:c.svc||0,before_inst:old.inst||0,after_inst:c.inst||0,detail:$('#f-ch-x').value.trim()||g('reason')||null}}
   var b=$('#b-save');b.disabled=true;
   try{await put(c);if(chg)await addChange(chg);close('ov-edit');if(then==='send'){quickSend([c.id])}else if(then==='doc'){toast('저장했습니다');openDocs([c.id])}else toast('저장했습니다')}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
