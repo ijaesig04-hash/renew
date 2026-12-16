@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261218010000">
+<meta name="renew-ver" content="20261218020000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -434,10 +434,10 @@ details .grid{padding-bottom:14px}
  <button class="mi" id="b-xlsx"><b>📊 엑셀 내보내기</b><span>지금 목록(거른 결과)을 엑셀로 받기</span></button>
  <button class="mi" id="b-set"><b>⚙️ 기본값 설정</b><span>회사 정보·견적서 기본 문구·손해배상 금액</span></button>
  <button class="mi" id="b-staff" hidden><b>👥 직원·지사 관리</b><span>직원 등록·권한·처음 등록 코드</span></button>
- <button class="mi" id="b-mailbulk" data-mgr hidden><b>📧 학교 메일 주소 한꺼번에 넣기</b><span>엑셀(학교명·고객코드, 메일 주소)을 올리면 계약처에 자동으로 채움</span></button>
+ <button class="mi" id="b-mailbulk" data-mgr hidden><b>📧 메일 주소 한꺼번에 넣기</b><span>엑셀(학교명·고객코드, 메일 주소)을 올리면 계약처에 자동으로 채움</span></button>
  <details class="mfold" data-mgr><summary>백업 · 복원 (관리자, 평소엔 필요 없음)</summary><div class="sub" id="bakinfo"></div><div class="bakb"><button class="btn" id="b-bak2">전체 백업 (JSON)</button><button class="btn" id="b-fx">전체 엑셀 저장</button><button class="btn" id="b-res2">백업 복원</button></div><div class="h">자료는 서버에 자동 저장됩니다. 만일을 대비한 보관용입니다.</div></details>
 </div></div></div>
-<div class="ov" id="ov-mail"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-mail"><div class="mh"><h2 id="t-mail">학교 메일 주소 한꺼번에 넣기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="mail-body"></div><div class="mf"><button class="btn pri" id="b-mbgo" disabled>넣기</button></div></div></div>
+<div class="ov" id="ov-mail"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-mail"><div class="mh"><h2 id="t-mail">메일 주소 한꺼번에 넣기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="mail-body"></div><div class="mf"><button class="btn pri" id="b-mbgo" disabled>넣기</button></div></div></div>
 <div class="ov" id="ov-pw"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-pw"><div class="mh"><h2 id="t-pw">내 계정 · 비밀번호 변경</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="grid"><div class="fld"><label for="pw1">새 비밀번호 (6자 이상)</label><input id="pw1" type="password" autocomplete="new-password"></div><div class="fld"><label for="pw2">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password"></div></div></div><div class="mf"><button class="btn danger" id="b-out">로그아웃</button><span class="sp"></span><button class="btn pri" id="b-pwsave">비밀번호 변경</button></div></div></div>
 <div class="ov" id="ov-renew"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-renew"><div class="mh"><h2 id="t-renew">연도 일괄 갱신</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="renew-body"></div><div class="mf"><button class="btn pri" id="b-renewgo">갱신 실행</button></div></div></div>
 
@@ -945,7 +945,7 @@ async function pdFile(k,act){var L=products().slice(),p=Object.assign({},L[prodI
   p.files=fl;L[prodIdx]=p;try{await savePd(L);if(gone)sb.storage.from('company-docs').remove([gone.path]);renderPdModal()}catch(e){toast('바꾸지 못했습니다')}}
 async function pdAdd(){var L=products().slice();L.push({id:'p'+Date.now().toString(36),n:'새 상품'});try{await savePd(L);renderPd();openPd(L.length-1)}catch(e){toast('추가하지 못했습니다')}}
 async function pdDel(){var L=products().slice(),p=L.splice(prodIdx,1)[0];try{await savePd(L);if(p&&p.files&&p.files.length)sb.storage.from('company-docs').remove(p.files.map(function(f){return f.path}));close('ov-pd');toast('상품을 지웠습니다')}catch(e){toast('지우지 못했습니다')}}
-/* 학교 메일 주소 한꺼번에 넣기: 엑셀·붙여넣기에서 (학교명 또는 고객코드, 메일) 짝을 찾아 계약처에 채움 */
+/* 메일 주소 한꺼번에 넣기: 엑셀·붙여넣기에서 (학교명 또는 고객코드, 메일) 짝을 찾아 계약처에 채움 */
 var mbRows=[];
 function openMailBulk(){mbRows=[];$('#mail-body').innerHTML='<div class="h" style="font-size:13px;line-height:1.6">엑셀 파일을 올리거나, 엑셀에서 두 칸(<b>학교명 또는 고객코드</b>, <b>메일 주소</b>)을 복사해 아래에 붙여 넣으세요. 이미 적힌 메일은 새 주소로 바뀝니다.</div>'
   +'<div class="fld"><label for="f-mbfile">엑셀 파일 (xlsx·csv)</label><input type="file" id="f-mbfile" accept=".xlsx,.xls,.csv"></div>'
@@ -1077,7 +1077,7 @@ function openEdit(id){
    F('kind','업종',c.kind||KINDS[0],{type:'select',opts:KINDS.map(function(k){return [k,k]})})+
    F('rep','영업담당(작성자)',c.rep||'',{ph:'예) 홍길동'})+
    F('addr','주소',c.addr||'',{full:1})+
-   F('cperson','고객 담당자',c.cperson||'',{ph:'예) 행정실장'})+F('ctel','고객 연락처',c.ctel||'',{tel:1,ph:'02-000-0000'})+F('email','학교 메일 주소',c.email||'',{type:'email',ph:'예) office@school.go.kr'})+
+   F('cperson','고객 담당자',c.cperson||'',{ph:'예) 행정실장'})+F('ctel','고객 연락처',c.ctel||'',{tel:1,ph:'02-000-0000'})+F('email','메일 주소',c.email||'',{type:'email',ph:'예) office@school.go.kr'})+
    F('qdate','견적일',c.qdate||'',{type:'date'})+
    '<div class="sec">계약 기간</div>'+
    F('start','계약 시작일',c.start||'',{type:'date'})+
