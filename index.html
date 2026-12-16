@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219110000">
+<meta name="renew-ver" content="20261219120000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -26,6 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>(function(){try{var sa=window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches);if(sa&&screen.availWidth>800){var mx=function(){if(window.outerWidth<screen.availWidth-8||window.outerHeight<screen.availHeight-8){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}};mx();addEventListener('load',mx)}}catch(e){}})()</script>
 </head>
 <body>
 <style>
@@ -118,7 +119,7 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
 .kpi .v{font-size:clamp(19px,5.4vw,26px);white-space:nowrap;font-weight:800;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
 .kpi .v small{font-size:13px;font-weight:600;color:var(--mut);margin-left:3px}
 .kpi.hot .v{color:var(--bad)}
-.kpi .s{font-size:12px;color:var(--mut)}
+.kpi .s{font-size:12px;color:var(--mut)}.kpi.tn{background:linear-gradient(180deg,var(--kb) 0,var(--kb) 60%,#fff 100%);border-color:color-mix(in srgb,var(--kc) 28%,#fff);border-top:4px solid var(--kc)}.kpi.tn .l{color:var(--kc);font-weight:800}
 .qlist.dl .it{grid-template-columns:minmax(0,1fr) 112px 34px}.qlist .qx,.qlist .qx0{grid-column:3;grid-row:1/3;width:34px;height:34px}.qlist .qx{border:1px solid var(--line);background:var(--sf);border-radius:8px;cursor:pointer;font-size:14px;padding:0;display:flex;align-items:center;justify-content:center}.qlist .qx:hover{border-color:var(--bad)}.qlist .qx.on{background:var(--bad);border-color:var(--bad);color:#fff;font-size:11px;font-weight:800}
 .qbt{display:inline-flex;gap:6px}.qer td{background:var(--acc2)!important}.qeg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end}.qeg .fld{min-width:0}.qeb{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}@media(max-width:700px){.qeg{grid-template-columns:1fr 1fr}.qeg .fld:nth-child(5){grid-column:1/-1}.qeb .btn{flex:1;justify-content:center}}
 .dtool{display:none}.dedit .dtool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff7e0;border:1.5px dashed #f0a800;border-radius:12px;padding:8px 10px;margin-bottom:-8px}.dtool b{font-size:13px;white-space:nowrap}.dtool input{flex:1 1 160px;min-width:0;font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--line);border-radius:8px}.dtool .sp{flex:1}.dtool .btn{white-space:nowrap}.dedit [data-sec].dhid{opacity:.35}[data-sec].dhid{display:none}.dedit [data-sec].dhid{display:revert}.dedit .two[data-sec].dhid{display:grid}.dedit .kpis[data-sec].dhid{display:grid}
@@ -936,11 +937,11 @@ function render(){
   var qamt=qd.reduce(function(s,c){return s+perfD(c)},0),wamt=all.filter(function(c){return stOf(c)==='done'}).reduce(function(s,c){return s+perfD(c)},0);
   var KI=function(k,c,b){return '<span class="ki" style="--kc:'+c+';--kb:'+b+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg></span>'};
   $('#kpis').innerHTML=
-    '<div class="kpi">'+KI('chart','#e3122b','#fde8e9')+'<span class="l">견적 낸 고객</span><span class="v">'+qn+'<small>곳</small></span><span class="s">전체 계약처 '+all.length+'곳 중</span></div>'+
-    '<div class="kpi">'+KI('clock','#2f6bff','#e8efff')+'<span class="l">검토 중</span><span class="v">'+cnt.quote+'<small>곳</small></span><span class="s">고객이 견적 검토</span></div>'+
-    '<div class="kpi">'+KI('door','#6b3fc9','#efe9fc')+'<span class="l">계약 진행</span><span class="v">'+cnt.prog+'<small>곳</small></span><span class="s">계약 절차 중</span></div>'+
-    '<div class="kpi">'+KI('trophy','#14804a','#e3f5ea')+'<span class="l">계약 완료</span><span class="v">'+cnt.done+'<small>곳</small></span><span class="s">성공률 '+rate+'%</span></div>'+
-    '<div class="kpi'+(cnt.fail?' hot':'')+'">'+KI('siren','#c0262d','#fde8e9')+'<span class="l">실패</span><span class="v">'+cnt.fail+'<small>곳</small></span><span class="s">다른 업체 선택 등</span></div>';
+    '<div style="--kc:#e3122b;--kb:#fff0f1" class="kpi tn">'+KI('chart','#e3122b','#fde8e9')+'<span class="l">견적 낸 고객</span><span class="v">'+qn+'<small>곳</small></span><span class="s">전체 계약처 '+all.length+'곳 중</span></div>'+
+    '<div style="--kc:#2f6bff;--kb:#eef3ff" class="kpi tn">'+KI('clock','#2f6bff','#e8efff')+'<span class="l">검토 중</span><span class="v">'+cnt.quote+'<small>곳</small></span><span class="s">고객이 견적 검토</span></div>'+
+    '<div style="--kc:#6b3fc9;--kb:#f4effd" class="kpi tn">'+KI('door','#6b3fc9','#efe9fc')+'<span class="l">계약 진행</span><span class="v">'+cnt.prog+'<small>곳</small></span><span class="s">계약 절차 중</span></div>'+
+    '<div style="--kc:#14804a;--kb:#ebf7ef" class="kpi tn">'+KI('trophy','#14804a','#e3f5ea')+'<span class="l">계약 완료</span><span class="v">'+cnt.done+'<small>곳</small></span><span class="s">성공률 '+rate+'%</span></div>'+
+    '<div style="--kc:#e8730c;--kb:#fff4ea" class="kpi tn'+(cnt.fail?' hot':'')+'">'+KI('siren','#e8730c','#ffe6d1')+'<span class="l">실패</span><span class="v">'+cnt.fail+'<small>곳</small></span><span class="s">다른 업체 선택 등</span></div>';
   $('#qrbox').innerHTML='<div><span>견적 증감액 (월)</span><b>'+sgW(qamt)+'<small>원</small></b></div><div class="ok"><span>계약 실적 (월)</span><b>'+sgW(wamt)+'<small>원</small></b></div><div class="ok"><span>성공률</span><b>'+rate+'<small>%</small></b></div><div class="fx'+(eff<0?' neg':'')+'"><span>연간 매출 효과</span><b>'+(Math.abs(eff)>=1e4?(eff>0?'+':eff<0?'−':'')+won(Math.round(Math.abs(eff)/1e4))+'<small>만원</small>':won(eff)+'<small>원</small>')+'</b></div>';
   var tot=qn||1;
   $('#bar').innerHTML=qn?QR.map(function(k){return cnt[k]?'<i class="s-'+k+'" style="width:'+(cnt[k]/tot*100)+'%"></i>':''}).join(''):'';
