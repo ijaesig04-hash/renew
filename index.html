@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217120000">
+<meta name="renew-ver" content="20261217130000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -51,8 +51,9 @@ body::before{content:'';display:block;height:4px;background:linear-gradient(90de
 .top h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
 .top .sub{color:var(--mut);font-size:12.5px}
 .top .sp{flex:1}
+.fld[hidden]{display:none!important}
 .hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:700px){.top .sp{display:none}.top>div:nth-child(2){flex:1 1 calc(100% - 100px)}.hact{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.hact>*{width:100%;min-width:0;justify-content:center;text-align:center}.hact>[hidden]{display:none}.hact .sel{text-align:left}}
+@media (max-width:700px){.top .sp{display:none}.top>div:nth-child(2){flex:1 1 calc(100% - 100px)}.hact{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.hact>*{width:100%;min-width:0;justify-content:center;text-align:center}.hact>[hidden]{display:none}.fld[hidden]{display:none}.hact .sel{text-align:left}}
 @media (min-width:701px) and (max-width:1199px){.kpis:has(>.kpi:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi{grid-column:span 2}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi:nth-child(n+4){grid-column:span 3}}
 @media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 .btn{border:1px solid var(--line);background:var(--sf);border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1088,6 +1089,11 @@ function openEdit(id){
    F('memo','특이사항 · 고객 요청',c.memo||'',{type:'area',full:1,ph:'예) 3월 1일부터 적용 희망, 계약서 원본 회수 필요'})+
    '<div class="fld full"><label>제안 서비스 <span class="h" style="font-weight:600">(회사 소개 쪽에 들어갑니다)</span></label><div class="chips" id="svcs">'+SVCS.map(function(x){return '<button type="button" class="chip" data-svc="'+esc(x[0])+'" aria-pressed="'+((c.svcs||[]).indexOf(x[0])>=0)+'">'+esc(x[0])+'</button>'}).join('')+'</div></div>'+
    '<div class="fld full"><label>제안 상품 안내서 <span class="h" style="font-weight:600">(고르면 견적서 뒤에 같이 붙어요 · 자료는 「제안 상품 안내서」 탭)</span></label><div class="chips pdpick" id="prods">'+products().map(function(p){var n=prodPages(p);return '<button type="button" class="chip" data-pdp="'+esc(p.id)+'" aria-pressed="'+((c.prods||[]).indexOf(p.id)>=0)+'">'+esc(p.n)+'<span class="x">'+(n?n+'쪽':'자료 없음')+'</span></button>'}).join('')+'</div></div>'+
+   '<div class="fld full"><label>비상벨 제안서 <span class="h" style="font-weight:600">(비상벨 견적이면 이 양식이 자동으로 골라져요)</span></label></div>'+
+   F('bellKind','비상벨 방식',c.bellKind||'',{type:'select',opts:[['','선택 안 함'],['유선','유선'],['무선','무선']]})+
+   F('bellMode','견적 방식',c.bellMode||'rent',{type:'select',opts:[['rent','렌탈 (월 서비스료 + 설치비)'],['sale','매각 (기기비 + 설치비)'],['both','렌탈 · 매각 비교']]})+
+   F('bellNote','구성 (견적표 비고)',c.bellNote||'',{full:1,ph:'예) 비상버튼 20개 + 리더기 7개'})+
+   F('bsiL','매각 설치비 · 견적 (비교일 때)',c.bsiL||0,{type:'money'})+F('bsi','매각 설치비 · 제안 (비교일 때)',c.bsi||0,{type:'money'})+
    '</div></div>'+
    '<details><summary>견적서에 더 넣을 내용 (선택)</summary><div class="grid">'+
    F('tags','분류 (쉼표로 구분)',tagsOf(c).join(', '),{full:1,ph:'예) 재계약(초중고), 매각상품'})+
@@ -1130,7 +1136,8 @@ function qSumText(){var v=qVal(),d=v.svc-v.b.svc,one=v.inst+v.equip;
   L.push('계약기간 총액: '+won(v.svc*v.months+one)+'원');
   if(v.reason)L.push('사유: '+v.reason);if(v.memo)L.push('특이사항: '+v.memo.replace(/\n/g,' / '));
   return L.join('\n')}
-function qRender(){if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
+function bellVis(){var k=$('#f-bellKind');if(!k)return;var on=!!k.value,both=on&&$('#f-bellMode').value==='both';[['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]})}
+function qRender(){bellVis();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
   K.forEach(function(k){var dk=v.l[k]&&v.l[k]>v[k]?v.l[k]-v[k]:0,de=$('#dc-'+k);if(de)de.textContent=dk?'견적 대비 −'+won(dk)+(v.l[k]?' ('+Math.round(dk/v.l[k]*1000)/10+'%)':''):'';var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
   var ex=vatEx?' (별도)':'',shw=function(n){return won(vatEx?Math.round(n/1.1):n)};
   $('#ct-b').textContent=shw(v.b.svc);$('#ct-l').textContent=v.l.svc?shw(v.l.svc):'-';$('#ct-n').textContent=shw(v.svc);var dm=v.svc-v.b.svc;$('#ct-d').className='cd '+dcls(dm);$('#ct-d').textContent=dm?sgn(dm):'0';$('#ct-p').className='cp '+dcls(dm);$('#ct-p').textContent=pctTxt(v.b.svc,v.svc);
@@ -1158,6 +1165,7 @@ async function saveEdit(then){
   c.name=name;c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
   c.addr=g('addr');c.quoteNo=g('quoteNo');c.qdate=g('qdate');c.title=g('title');c.months=parseInt(g('months'),10)||12;c.structure=g('structure');
   c.svcList=amt('p-svc');c.instList=amt('p-inst');c.equip=amt('equip');c.equipList=amt('p-equip');
+  c.bellKind=g('bellKind');c.bellMode=c.bellKind?g('bellMode'):'';c.bellNote=g('bellNote');c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
   c.cost={mat:num(g('mat')),labor:num(g('labor')),exp:num(g('exp')),admin:num(g('admin'))};
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');c.svcs=Array.prototype.map.call(document.querySelectorAll('#svcs [data-svc][aria-pressed="true"]'),function(b){return b.dataset.svc});c.prods=Array.prototype.map.call(document.querySelectorAll('#prods [data-pdp][aria-pressed="true"]'),function(b){return b.dataset.pdp});
@@ -1195,11 +1203,12 @@ function docBasic(c){
    +it(N(),'스페셜 보상',esc(e.special))+it(N(),'제안유효기간',esc(s.validProp))
    +(c.contractNo?'<p class="fine" style="margin-left:40px">계약번호 '+esc(c.contractNo)+'</p>':'')+signBlock()+'</section>'}
 var PDCSS=".pg.pd{padding:0 0 60px}.pg.pd .pdh{display:flex;justify-content:space-between;align-items:center;background:#1b4fa3;color:#fff;padding:18px 54px;font-weight:700;font-size:14px;letter-spacing:2px}.pg.pd .pdh b{font-size:20px;letter-spacing:0}.pg.pd h1{text-align:left;letter-spacing:0;font-size:34px;margin:40px 54px 6px;padding:0 0 10px;border-bottom:4px solid #e3122b;display:inline-block}.pg.pd .pdd{margin:14px 54px 0;font-size:16px;line-height:1.75;color:#333}.pg.pd h3{margin:28px 54px 10px;font-size:18px;color:#1b4fa3}.pg.pd ul.pdg{list-style:none;margin:0 54px;padding:0;display:flex;flex-direction:column;gap:8px}.pg.pd ul.pdg li{background:#f2f6fd;border-left:4px solid #1b4fa3;padding:9px 14px;font-size:15px}.pg.pd table.pdc{width:calc(100% - 108px);margin:0 54px}.pg.pd .pdc th{color:#111}.pg.pd .pdc td:first-child{text-align:center}.pg.pd .pdf2{position:absolute;left:54px;right:54px;bottom:24px;text-align:right;font-size:12px;color:#666;border-top:1px solid #ccc;padding-top:8px}.pg.pdi{padding:0;display:flex;align-items:center;justify-content:center;background:#fff}.pg.pdi img{max-width:100%;max-height:100%;object-fit:contain;display:block}.pg.pdi .pdw{color:#888;font-size:16px}";
-var DOCCSS=DOCCSS0+FMCSS+COVCSS+COV2CSS+FITCSS+BSCSS+PDCSS;
+var BLCSS=".pg.bl{padding:0 0 56px;font-size:15px;line-height:1.6;color:#1d2433}.pg.bl .bh{display:flex;align-items:flex-end;justify-content:space-between;padding:0 54px 12px;border-top:6px solid #0a63c2;margin:0 0 26px;border-bottom:1px solid #d9dee8;height:74px}.pg.bl .bh .n{font-size:13px;color:#0a63c2;font-weight:800;letter-spacing:1px}.pg.bl .bh .t{font-size:17px;font-weight:800;color:#1d2433;margin-left:8px}.pg.bl .bh img{height:30px;width:auto;display:block}.pg.bl .bb{padding:0 54px;height:960px;display:flex;flex-direction:column;justify-content:space-between}.pg.bl .bb>.g{display:block}.pg.bl h2{font-size:30px;line-height:1.35;margin:0 0 6px;font-weight:800;letter-spacing:-.6px;border:0;padding:0;text-align:left}.pg.bl h2 em{font-style:normal;color:#0a63c2}.pg.bl .ld{color:#4a5468;margin:0;font-size:15.5px}.pg.bl h4{font-size:17px;margin:0 0 14px;padding-bottom:6px;border-bottom:2px solid #0a63c2;display:flex;justify-content:space-between;align-items:flex-end}.pg.bl h4 small{font-size:11.5px;color:#6b7385;font-weight:600}.pg.bl .st{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pg.bl .st>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;border:1px solid #d9dee8;border-radius:12px;padding:20px 16px;min-height:188px;align-items:start}.pg.bl .st .lb{background:#0a63c2;color:#fff;border-radius:8px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:15px}.pg.bl .st .lb img{width:34px;height:34px}.pg.bl .st b{display:block;font-size:15px;white-space:nowrap;letter-spacing:-.3px;margin-bottom:6px}.pg.bl .st ul{margin:0;padding:0;list-style:none;font-size:13.5px;color:#3a4356}.pg.bl .st li{padding-left:16px;position:relative;line-height:1.55;margin:2px 0}.pg.bl .st li:before{content:'✓';position:absolute;left:0;color:#0a63c2;font-weight:800}.pg.bl .aw4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#f3f6fb;border-radius:12px;padding:22px 14px}.pg.bl .aw4>div{text-align:center;font-size:12.5px;color:#3a4356;line-height:1.45}.pg.bl .aw4 img{width:40px;height:40px;display:block;margin:0 auto 4px}.pg.bl .aw4 b{display:block;color:#0a63c2;font-size:12.5px}.pg.bl .sv1{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;border:1px solid #d9dee8;border-radius:12px;padding:22px}.pg.bl .sv1 .bx{background:#0a63c2;color:#fff;border-radius:8px;height:88px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:20px;font-weight:800}.pg.bl .sv1 .bx img{width:38px;height:38px}.pg.bl .sv1 p{margin:0;font-size:15px}.pg.bl .sv1 .tg{display:inline-block;background:#e8f1fc;color:#0a63c2;font-weight:800;border-radius:20px;padding:1px 10px;font-size:12px;margin-bottom:4px}.pg.bl .fl{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);align-items:stretch}.pg.bl .fl .s{border:1px solid #d9dee8;border-radius:12px;padding:22px 8px;text-align:center;background:#fff}.pg.bl .fl .s img{width:52px;height:52px;display:block;margin:0 auto 6px}.pg.bl .fl .s .k{display:inline-block;background:#0a63c2;color:#fff;border-radius:20px;font-size:11px;font-weight:800;padding:0 9px;margin-bottom:4px}.pg.bl .fl .s b{display:block;font-size:15px}.pg.bl .fl .s span{display:block;font-size:12.5px;color:#5a6378;line-height:1.45;margin-top:2px}.pg.bl .fl .a{display:flex;align-items:center;justify-content:center;color:#0a63c2;font-size:20px;font-weight:800}.pg.bl .eq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pg.bl .eq>div{border:1px solid #d9dee8;border-radius:12px;padding:22px 12px;text-align:center}.pg.bl .eq img{width:60px;height:60px;display:block;margin:0 auto 6px;background:#eef4fc;border-radius:10px;padding:6px}.pg.bl .eq b{display:block;font-size:15px}.pg.bl .eq span{display:block;font-size:12.5px;color:#5a6378;line-height:1.45;margin-top:3px}.pg.bl .bqt{font-size:26px;color:#0a63c2;font-weight:800;margin:0;letter-spacing:-.5px}.pg.bl .bqs{margin:2px 0 0;font-size:16px}.pg.bl .un{text-align:right;font-size:11.5px;color:#4a5468;margin-bottom:4px}.pg.bl table.bq{width:100%;border-collapse:collapse;border-top:2px solid #6b7385}.pg.bl table.bq th,.pg.bl table.bq td{border:1px solid #c9ced8;border-left:0;border-right:0;padding:16px 8px;text-align:center;font-size:15px;width:auto;background:none;white-space:normal}.pg.bl table.bq td+td,.pg.bl table.bq th+th{border-left:1px solid #c9ced8}.pg.bl table.bq thead th{background:#eceef2;font-weight:700;white-space:nowrap;font-size:14px}.pg.bl table.bq tbody th{background:#f4f5f8;font-weight:700;width:96px}.pg.bl table.bq tr.pp th{color:#0a63c2}.pg.bl table.bq tr.pp td{font-size:21px;color:#0a63c2;font-weight:800}.pg.bl table.bq tr.pp td.nt,.pg.bl table.bq td.nt{font-size:12.5px;color:#1d2433;font-weight:400}.pg.bl table.bq tr.pp td.hl{background:#fff7b8}.pg.bl .sav{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.pg.bl .sav span{background:#fdecee;color:#c8102e;font-weight:800;border-radius:20px;padding:3px 14px;font-size:13px}.pg.bl .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pg.bl .cd>div{text-align:center}.pg.bl .cd .k{background:#e7e9ee;border-radius:20px;font-size:13.5px;font-weight:700;padding:6px 0}.pg.bl .cd .v{color:#0a63c2;font-size:17px;font-weight:700;margin-top:8px;line-height:1.4;word-break:keep-all}.pg.bl .fn{font-size:12.5px;color:#5a6378;margin:14px 0 0}.pg.bl .sg{text-align:right;line-height:1.8;font-size:14px}.pg.bl .sg b{font-size:17px}.pg.bl .pn{position:absolute;bottom:22px;left:54px;right:54px;display:flex;justify-content:space-between;font-size:11px;color:#8a92a3;border-top:1px solid #e3e6ec;padding-top:8px}.pg.blc{padding:0;overflow:hidden}.pg.blc.c1{background:#fff}.pg.blc.c1 .tp{position:absolute;left:0;right:0;top:0;height:470px;background:linear-gradient(135deg,#eaf2fc 0%,#f7f9fc 60%,#ffffff 100%)}.pg.blc.c1 .ln{position:absolute;left:0;top:0;width:100%;height:8px;background:linear-gradient(90deg,#e3122b 0 22%,#0a63c2 22% 100%)}.pg.blc.c1 .lg{position:absolute;left:54px;top:54px;height:44px;width:auto}.pg.blc.c1 .ek{position:absolute;left:54px;top:132px;font-size:12px;letter-spacing:3px;color:#0a63c2;font-weight:800}.pg.blc.c1 .bic{position:absolute;right:70px;top:120px;width:250px;height:250px;border-radius:50%;background:#0a63c2;display:flex;align-items:center;justify-content:center}.pg.blc.c1 .bic img{width:140px;height:140px}.pg.blc.c1 .bic2{position:absolute;right:40px;top:90px;width:310px;height:310px;border-radius:50%;border:2px solid #cfe0f6}.pg.blc.c1 .bp{position:absolute;left:0;right:0;bottom:0;top:470px;background:#0a63c2}.pg.blc.c1 .rd{position:absolute;right:0;top:430px;width:190px;height:80px;background:#e3122b}.pg.blc.c1 .tx{position:absolute;left:54px;right:54px;top:560px;color:#fff}.pg.blc.c1 .tx i{display:block;width:26px;height:12px;background:#e3122b;margin-bottom:18px}.pg.blc.c1 .tx .a{font-size:28px;font-weight:500;line-height:1.35;word-break:keep-all}.pg.blc.c1 .tx .b{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.25;margin-top:4px}.pg.blc.c1 .tx .d{font-size:14px;opacity:.85;margin-top:14px}.pg.blc.c1 .inf{position:absolute;left:54px;bottom:66px;display:grid;grid-template-columns:auto auto auto auto;column-gap:16px;row-gap:8px;color:#fff;font-size:14px;align-items:baseline}.pg.blc.c1 .inf b{font-weight:800;letter-spacing:2px}.pg.blc.c1 .sl{position:absolute;right:54px;bottom:62px;color:#fff;font-size:13px;font-weight:700}.pg.blc.c1 .sl b{font-size:24px;font-weight:800;margin-left:4px}.pg.blc.c9{background:#0a63c2;color:#fff}.pg.blc.c9 .in{position:absolute;left:64px;right:64px;top:90px}.pg.blc.c9 .h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid rgba(255,255,255,.45);padding-bottom:12px}.pg.blc.c9 .h b{font-size:36px;font-weight:800;letter-spacing:-.5px}.pg.blc.c9 .h span{font-size:13px;font-weight:700}.pg.blc.c9 .h span b{font-size:22px;letter-spacing:0;margin-left:4px}.pg.blc.c9 p{font-size:15px;line-height:1.9;margin:22px 0 0;opacity:.92}.pg.blc.c9 p.s{font-weight:800;opacity:1;margin-top:14px}.pg.blc.c9 .mg{position:absolute;left:64px;bottom:90px;width:330px}.pg.blc.c9 .mg h5{font-size:14px;margin:0 0 8px}.pg.blc.c9 .mg table{width:100%;border-collapse:collapse;border-top:2px solid #fff;border-bottom:2px solid #fff}.pg.blc.c9 .mg th,.pg.blc.c9 .mg td{border:0;border-bottom:1px solid rgba(255,255,255,.5);padding:8px 10px;color:#fff;font-size:13px;background:none;text-align:left}.pg.blc.c9 .mg th{width:86px;text-align:center;font-weight:500;border-right:1px solid rgba(255,255,255,.5)}.pg.blc.c9 .mg td{font-weight:800}.pg.blc.c9 .tel{position:absolute;right:64px;bottom:90px;text-align:right}.pg.blc.c9 .tel .k{font-size:16px;font-weight:800}.pg.blc.c9 .tel .k b{font-size:40px;color:#ffe74a;margin-left:10px;letter-spacing:0}.pg.blc.c9 .tel div{font-size:13px;margin-top:4px}";
+var DOCCSS=DOCCSS0+FMCSS+COVCSS+COV2CSS+FITCSS+BSCSS+PDCSS+BLCSS;
 /* 한 장(A4 794×1123)에 딱 맞추기: 넘치면 간격·글자를 단계적으로 줄이고, 그래도 넘치면 내용 전체를 비율 그대로 축소 */
 function fitPages(root){
   root.querySelectorAll('.pg').forEach(function(pg){
-    if(pg.classList.contains('cv'))return;
+    if(pg.classList.contains('cv')||pg.classList.contains('blc'))return;
     var old=pg.querySelector(':scope>.fitw');if(old){while(old.firstChild)pg.insertBefore(old.firstChild,old);old.remove()}
     pg.classList.remove('f1','f2','f3');
     var cs=getComputedStyle(pg),pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;
@@ -1234,6 +1243,10 @@ var ICONS={
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><circle cx="12" cy="11" r="1.6"/>',
  lock:'<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/>',
  car:'<path d="M5 16V12l2-5h10l2 5v4M3 16h18v3H3z"/><circle cx="7.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/><path d="M5 12h14"/>',
+ btn:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r="1.6"/><path d="M9 18h6"/>',
+ reader:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><rect x="9" y="5" width="6" height="4" rx=".6"/><path d="M9.5 12h1M12 12h1M14.5 12h0M9.5 14.5h1M12 14.5h1M9.5 17h1M12 17h1"/>',
+ center:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M6.5 12l3-3 2.5 2 5-4.5"/>',
+ lamp:'<path d="M8 20V11a4 4 0 0 1 8 0v9M6 20h12M12 3v2M5.5 5.5l1.4 1.4M18.5 5.5l-1.4 1.4"/><path d="M10 13h4"/>',
  bldg:'<rect x="5" y="3" width="14" height="18"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M11 21v-3h2v3"/>'};
 var ART2SVG='<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="640" viewBox="0 0 794 320"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8001b"/><stop offset="1" stop-color="#ff3b4a"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a3a9c"/><stop offset="1" stop-color="#0a7be6"/></linearGradient><linearGradient id="g3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b9f0ea"/><stop offset="1" stop-color="#2fd0c0"/></linearGradient><linearGradient id="g4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f4f5f8"/><stop offset="1" stop-color="#e3e7ee"/></linearGradient></defs><polygon points="794,30 794,320 330,320" fill="url(#g4)"/><polygon points="0,10 250,150 0,300" fill="url(#g1)"/><polygon points="250,150 420,50 340,215" fill="url(#g3)"/><polygon points="0,320 0,262 250,150 545,320" fill="url(#g2)"/><polygon points="250,150 545,320 330,320" fill="#0a6fe0" opacity=".85"/><polygon points="0,262 120,205 250,150 70,320 0,320" fill="#0b2f86" opacity=".9"/></svg>';
 var BANDC=['#e3122b','#0a3fa8','#0a6fe0','#15bfb0'];
@@ -1244,6 +1257,7 @@ var artReady=Promise.all([
   toPng('art2',ART2SVG,1588,640)]
  .concat(Object.keys(ICONS).map(function(k){return toPng('i_'+k,ico(ICONS[k],'#123f99'),192,192)}))
  .concat(['cal','trophy','chart','medal'].map(function(k,i){return toPng('r_'+k,ico(ICONS[k],['#e3122b','#123f99','#0a6fe0','#15bfb0'][i]),192,192)}))
+ .concat(['bell','btn','shield','chip','people','pin'].map(function(k){return toPng('wb_'+k,ico(ICONS[k],'#ffffff'),192,192)}))
  .concat(['cal','trophy','chart','medal'].map(function(k){return toPng('w_'+k,ico(ICONS[k],'#ffffff'),192,192)}))
  .concat(BANDC.map(function(c,i){return toPng('band'+i,bandSvg(c),1360,164)})));
 async function fittedHost(extra){
@@ -1253,9 +1267,57 @@ async function fittedHost(extra){
   host.innerHTML='<style>'+DOCCSS+'.pg{box-shadow:none!important;margin:0!important;max-width:none!important;width:794px!important}'+(extra||'')+'</style>'+docsHtml(prevIds);document.body.appendChild(host);
   await Promise.all(Array.prototype.map.call(host.querySelectorAll('img'),function(im){return im.decode?im.decode().catch(function(){}):0}));
   fitPages(host);return host}
-var TPLS=[['auto','자동'],['basic','기본형'],['prop','제안형'],['work','공사형'],['form','양식형']];
+var TPLS=[['auto','자동'],['basic','기본형'],['bell','비상벨 제안서'],['prop','제안형'],['work','공사형'],['form','양식형']];
 function eff(c){var s=settings;function p(k){return String(c[k]||s[k]||'').replace('손해가 발생시','손해가 발생할 경우')}return {scope:p('scope'),pay:p('pay'),deposit:p('deposit'),damage:p('damage'),special:p('special')}}
-function pickTpl(c){return (c.title||(c.cost&&(c.cost.mat||c.cost.labor)))?'work':'prop'}
+function isBell(c){if(c.bellKind||c.bellMode)return true;if((c.svcs||[]).indexOf('비상벨')>=0)return true;if((c.prods||[]).some(function(id){var p=prodOf(id);return p&&/비상벨/.test(p.n)}))return true;return /비상벨/.test((c.name||'')+' '+(c.title||'')+' '+tagsOf(c).join(' '))}
+function bellD(c){var s=settings,e=eff(c),m=c.months||12;
+  var per=m%12===0?(m/12)+'년':m+'개월';
+  var dmg=(s.dmgPer||s.dmgObj)?('대인 '+(s.dmgPer||'-')+' / 대물 '+(s.dmgObj||'-')).replace(/(\d)\s+억/g,'$1억'):(e.damage||'협의');
+  return {to:(prevIds.length===1&&cov.to)?cov.to:c.name,kind:c.bellKind||'',dept:cov.dept||covDept(),name:cov.name||s.mgr||'',tel:cov.tel||s.mgrTel||'',mail:cov.email||'',per:per,pay:e.pay||'협의',dmg:dmg,sp:e.special||'-',main:s.main||'1588-3112',dt:cov.date||ymd()}}
+function bellHd(n,t,pg){return '<div class="bh"><div><span class="n">'+n+'</span><span class="t">'+t+'</span></div><img src="'+LOGO+'" alt="에스원"></div>'}
+function bellPn(t,n){return '<div class="pn"><span>'+t+'</span><span>'+n+'</span></div>'}
+function docBell(c){
+  var d=bellD(c),A=awards(),F2=facts(),fx=function(i){return (F2[i]&&F2[i].n||'')+(F2[i]&&F2[i].u||'')};
+  var kindTxt=d.kind?'비상벨('+d.kind+')':'비상벨';
+  var p1='<section class="pg blc c1"><div class="tp"></div><div class="ln"></div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="ek">SECURITY SYSTEM PROPOSAL</div><div class="bic2"></div><div class="bic"><img src="'+(IMG.wb_btn||'')+'" alt=""></div><div class="bp"></div><div class="rd"></div>'
+   +'<div class="tx"><i></i><div class="a">'+esc(d.to)+' '+esc(kindTxt)+'</div><div class="b">보안시스템 제안서</div><div class="d">'+esc(d.dt)+'</div></div>'
+   +'<div class="inf"><b>소속</b><span>'+esc(d.dept)+'</span><b>연락처</b><span>'+esc(d.tel)+'</span><b>성명</b><span>'+esc(d.name)+'</span><b>이메일</b><span>'+esc(d.mail||'-')+'</span></div><div class="sl">언제나 안심<b>에스원</b></div></section>';
+  var box=function(ic,lb,t,L){return '<div><div class="lb"><img src="'+IMG['wb_'+ic]+'" alt="">'+lb+'</div><div><b>'+t+'</b><ul>'+L.filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>'};
+  var p2='<section class="pg bl">'+bellHd('01','회사 강점')+'<div class="bb"><div class="g"><h2>믿을 수 있는 <em>브랜드</em>, 한 차원 높은 <em>서비스</em></h2><p class="ld">1977년 국내 최초 보안회사로 출발해 고객의 안전과 안심을 지켜 왔습니다.</p></div><div class="st">'
+   +box('shield','신뢰성','대한민국 대표 보안 브랜드',['업계 최대 경비건수 '+fx(0),A[1]&&(A[1].y+' '+A[1].h),A[3]&&(A[3].y+' '+A[3].h)])
+   +box('chip','기술력','선도하는 첨단 보안기술',['지적재산권 '+fx(1)+' 보유','얼굴인식 알고리즘 KISA 인증','지능형 영상분석 CPNI 최고등급 인증'])
+   +box('pin','인프라','업계 최고 수준의 출동 인프라',['전국 출동거점 '+fx(3)+' 운영','출동·관제 인력 '+fx(2),'이중 관제센터로 빈틈없는 감시'])
+   +box('people','품질','철저한 품질관리, 신속한 A/S',['국제표준 품질관리 기준 준수','콜센터 상담원 24시간 대응','출동·기술요원 A/S 체계 구축'])
+   +'</div><div class="g"><h4>주요 수상 실적</h4><div class="aw4">'+A.map(function(a,i){return '<div><img src="'+IMG['r_'+['cal','trophy','chart','medal'][i]]+'" alt=""><b>'+esc(a.y)+'</b>'+nl(a.t)+(a.h?' '+esc(a.h):'')+'</div>'}).join('')+'</div></div></div>'+bellPn('에스원 · '+esc(kindTxt)+' 제안서','2')+'</section>';
+  var st=function(ic,k,t,x){return '<div class="s"><img src="'+IMG['i_'+ic]+'" alt=""><div class="k">'+k+'</div><b>'+t+'</b><span>'+x+'</span></div>'};
+  var eq=function(ic,t,x){return '<div><img src="'+IMG['i_'+ic]+'" alt=""><b>'+t+'</b><span>'+x+'</span></div>'};
+  var p3='<section class="pg bl">'+bellHd('02','제안 서비스')+'<div class="bb"><div class="g"><h2>위급할 때 한 번만 누르면,<br><em>에스원이 바로 달려갑니다</em></h2><p class="ld">첨단 보안시스템 · 관제센터 · 출동요원이 하나로 연결된 비상통보 서비스입니다.</p></div>'
+   +'<div class="sv1"><div class="bx">비상통보<img src="'+IMG.wb_bell+'" alt=""></div><div>'+(d.kind?'<span class="tg">'+esc(d.kind)+' 비상벨</span>':'')+'<p>위급상황 발생 시 비상버튼을 누르면 관제센터에 즉시 신호가 전송되고, 실상황으로 판단되면 112 · 119에 통보하고 출동요원이 현장으로 갑니다.</p></div></div>'
+   +'<div class="g"><h4>서비스 흐름</h4><div class="fl">'+st('btn','1','비상버튼','위급상황 시<br>버튼을 누름')+'<div class="a">›</div>'+st('center','2','관제센터','24시간 신호 접수<br>상황 확인')+'<div class="a">›</div>'+st('car','3','긴급출동','출동요원이<br>현장 대응')+'<div class="a">›</div>'+st('siren','4','112 · 119 통보','실상황이면<br>경찰 · 소방 출동')+'</div></div>'
+   +'<div class="g"><h4>시스템 구성</h4><div class="eq">'+eq('chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송')+eq('btn','비상버튼','위급상황 시 누르면<br>비상신호 전송')+eq('lamp','비상램프','이상 발생 시<br>점멸로 알림')+eq('reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비')+'</div></div></div>'+bellPn('에스원 · '+esc(kindTxt)+' 제안서','3')+'</section>';
+  // quote
+  var mode=c.bellMode||'rent',L=function(l,v){return l||v||0};
+  var rs={svc:[L(c.svcList,c.svc),c.svc||0],inst:[L(c.instList,c.inst),c.inst||0],eq:[L(c.equipList,c.equip),c.equip||0],si:[L(c.bsiL,c.bsi||c.inst),c.bsi||c.inst||0]};
+  var cols=mode==='sale'?[['기기비','eq'],['설치비','inst'],['합계','sum']]:mode==='both'?[['서비스료(월)','svc'],['설치비','inst'],['기기비','eq'],['설치비','si']]:[['서비스료(월)','svc'],['설치비','inst']];
+  var val=function(k,i){return k==='sum'?rs.eq[i]+rs.inst[i]:rs[k][i]};
+  var diff=cols.some(function(x){return val(x[1],0)!==val(x[1],1)});
+  var cell=function(v){return v?won(v):'-'};
+  var head=mode==='both'?'<thead><tr><th rowspan="2">구 분</th><th colspan="2">렌탈</th><th colspan="2">매각</th><th rowspan="2">비 고</th></tr><tr><th>서비스료(월)</th><th>설치비</th><th>기기비</th><th>설치비</th></tr></thead>'
+    :'<thead><tr><th>구 분</th>'+cols.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'<th>비 고</th></tr></thead>';
+  var note='<td class="nt" rowspan="'+(diff?2:1)+'">'+esc(c.bellNote||'')+'</td>';
+  var body='<tbody>'+(diff?'<tr><th>견적가</th>'+cols.map(function(x){return '<td>'+cell(val(x[1],0))+'</td>'}).join('')+note+'</tr>':'')
+    +'<tr class="pp"><th>제안가</th>'+cols.map(function(x){return '<td class="hl">'+cell(val(x[1],1))+'</td>'}).join('')+(diff?'':note)+'</tr></tbody>';
+  var sv=[],grp={};if(diff)cols.forEach(function(x){var g=val(x[1],0)-val(x[1],1);if(g>0&&x[1]!=='sum'){var k=mode==='both'?(x[1]==='svc'||x[1]==='inst'?'렌탈':'매각'):'';(grp[k]=grp[k]||[]).push(x[0].replace('(월)',' 월')+' '+won(g)+'원')}});Object.keys(grp).forEach(function(k){sv.push((k?k+' : ':'견적가 대비 ')+grp[k].join(' · ')+' 할인')});
+  var p4='<section class="pg bl">'+bellHd('03','제안 견적')+'<div class="bb"><div class="g"><p class="bqt">'+esc(d.to)+' '+esc(kindTxt)+' 고객님께</p><p class="bqs">아래 견적으로 제안 드립니다.</p></div>'
+   +'<div class="g"><div class="un">(단위 : 원, VAT 포함)</div><table class="bq">'+head+body+'</table>'+(sv.length?'<div class="sav">'+sv.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+'</div>'
+   +'<div class="g"><h4>서비스 조건</h4><div class="cd"><div><div class="k">계약기간</div><div class="v">'+esc(d.per)+'</div></div><div><div class="k">납입조건</div><div class="v">'+esc(d.pay)+'</div></div><div><div class="k">손해배상</div><div class="v">'+esc(d.dmg)+'</div></div><div><div class="k">스페셜 보상</div><div class="v">'+esc(d.sp)+'</div></div></div>'
+   +(settings.validProp?'<p class="fn">· 제안 유효기간 : '+esc(settings.validProp)+'</p>':'')+'</div>'
+   +'<div class="sg">'+esc(d.dt)+'<br><b>'+esc(settings.co||'주식회사 에스원')+'</b><br>'+esc(d.dept)+' · 담당 '+esc(d.name)+' '+esc(d.tel)+'</div></div>'+bellPn('에스원 · '+esc(kindTxt)+' 제안서','4')+'</section>';
+  var p5='<section class="pg blc c9"><div class="in"><div class="h"><b>BEYOND SECURITY</b><span>언제나 안심<b>에스원</b></span></div><p>고객의 안전과 행복을 지키는 일<br>고객 자산에 새로운 가치를 불어넣는 일<br>전통을 지키고 사회에 공헌하는 일</p><p class="s">기술을 넘어, 가치를 넘어,<br>에스원이 우리 삶 속 모든 것을 지켜<br>더 큰 내일을 만들어 갑니다.</p></div>'
+   +'<div class="mg"><h5>영업 담당자 정보</h5><table><tr><th>부 서</th><td>'+esc(d.dept)+'</td></tr><tr><th>성 명</th><td>'+esc(d.name)+'</td></tr><tr><th>연락처</th><td>'+esc(d.tel)+'</td></tr><tr><th>E-mail</th><td>'+esc(d.mail||'-')+'</td></tr></table></div>'
+   +'<div class="tel"><div class="k">대표전화<b>'+esc(d.main)+'</b></div>'+(settings.hq?'<div>'+esc(settings.hq)+'</div>':'')+'<div>www.s1.co.kr</div></div></section>';
+  return p1+p2+p3+p4+p5}
+function pickTpl(c){if(isBell(c))return 'bell';return (c.title||(c.cost&&(c.cost.mat||c.cost.labor)))?'work':'prop'}
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
 function moneyCell(n){return n?won(n)+'원':'-'}
 function itemsTable(c){var it=(c.items||[]).filter(function(x){return x.n||x.a});if(!it.length)return '';return '<h3>추가 품목</h3><table><tr><th>품목</th><th class="r" style="width:180px">금액 (VAT 포함)</th></tr>'+it.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td class="r">'+moneyCell(x.a)+'</td></tr>'}).join('')+'</table>'}
@@ -1305,7 +1367,7 @@ function awards(){var a=settings.awards;return (Array.isArray(a)&&a.length===4)?
 function facts(){var a=settings.facts;return (Array.isArray(a)&&a.length===5)?a:FACTS0}
 function nl(t){return esc(t).replace(/\n|\\n/g,'<br>')}
 try{var cs0=JSON.parse(localStorage.getItem('cr_cover')||'null');if(cs0)Object.assign(cov,cs0)}catch(e){}
-function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({prod:cov.prod,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel}))}catch(e){}}
+function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({prod:cov.prod,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel,email:cov.email,dept:cov.dept}))}catch(e){}}
 function brandBlock(){return '<img class="lg" src="'+LOGO+'" alt="에스원">'}
 function docCover(c){
   var to=(prevIds.length===1&&cov.to)?cov.to:c.name,dt=cov.date||ymd();
@@ -1328,7 +1390,11 @@ function covBar(){
    +'<label>계약처 (1건일 때)<input id="cv-to" value="'+esc(cov.to||(prevIds.length===1?((contracts.find(function(x){return x.id===prevIds[0]})||{}).name||''):''))+'"'+(prevIds.length===1?'':' disabled placeholder="각 계약처명"')+'></label>'
    +'<label>날짜<input id="cv-date" value="'+esc(cov.date||ymd())+'"></label>'
    +'<label>담당자<input id="cv-name" value="'+esc(cov.name)+'"></label>'
-   +'<label>연락처<input id="cv-tel" data-tel inputmode="tel" value="'+esc(cov.tel)+'"></label></div></details>'}
+   +'<label>연락처<input id="cv-tel" data-tel inputmode="tel" value="'+esc(cov.tel)+'"></label>'
+   +'<label>소속<input id="cv-dept" value="'+esc(cov.dept||covDept())+'"></label>'
+   +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(cov.email||'')+'" placeholder="비상벨 제안서에 들어가요"></label></div></details>'}
+var CVMAP={'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel','cv-dept':'dept','cv-email':'email'};
+function covDept(){var b=brName(curBr);return '에스원 '+(b||'')}
 function docIntro(c){
   var F2=facts(),A=awards(),sel=Array.isArray(c.svcs)?c.svcs:[];
   var list=sel.length?SVCS.filter(function(s){return sel.indexOf(s[0])>=0}):SVCS;
@@ -1338,7 +1404,7 @@ function docIntro(c){
    +'<h3>'+(sel.length?'제안 서비스 구성':'에스원 서비스')+'</h3><div class="sv">'+list.map(function(s){return '<div><img src="'+IMG['i_'+s[2]]+'" alt=""><b>'+esc(s[0])+'</b><span>'+nl(s[1])+'</span></div>'}).join('')+'</div>'
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'')}).join('')}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='bell')return docBell(c)+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'')}).join('')}
 function openDocs(ids){
   if(!ids.length)return;prevIds=ids;tpl='auto';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev');var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
 function renderPrev(){
@@ -1624,7 +1690,7 @@ document.addEventListener('input',function(e){
   if(t.closest&&t.closest('.ci'))delete t.dataset.v;
   if(t.id==='f-svc'||t.id==='f-inst'||t.id==='f-equip'||(t.closest&&t.closest('#lines')))chgCheck();
   if(t.closest&&t.closest('#edit-body')&&t.id!=='q-pct')qRender();
-  if(t.id&&t.id.indexOf('cv-')===0&&{'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel'}[t.id]){cov[{'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel'}[t.id]]=t.value;saveCov();renderPrev();return}
+  if(t.id&&t.id.indexOf('cv-')===0&&CVMAP[t.id]){cov[CVMAP[t.id]]=t.value;saveCov();renderPrev();return}
   if(t.id==='cv-q'){cvF.q=t.value;renderCv();var q=$('#cv-q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 });
 document.addEventListener('change',function(e){
@@ -1647,7 +1713,7 @@ document.addEventListener('change',function(e){
   if(t.id==='cv-vendor'){cvF.vendor=t.value;renderCv()}
   if(t.id==='f-res'){restore(t.files[0]);t.value=''}
   if(t.id==='f-dfile'){docUpload(t.files[0]);t.value=''}
-  if(t.id==='f-start'||t.id==='f-months'){var s=$('#f-start').value,m=parseInt($('#f-months').value,10)||12;if(s)$('#f-end').value=calcEnd(s,m)}
+  if(t.id==='f-bellKind'||t.id==='f-bellMode')bellVis();if(t.id==='f-start'||t.id==='f-months'){var s=$('#f-start').value,m=parseInt($('#f-months').value,10)||12;if(s)$('#f-end').value=calcEnd(s,m)}
   if(t.closest&&t.closest('#edit-body'))qRender();
 });
 document.addEventListener('focusout',function(e){var t=e.target;if(t.classList&&t.classList.contains('m')&&t.tagName==='INPUT'){var n=num(t.value);t.value=n?won(n):''}});
