@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261218060000">
+<meta name="renew-ver" content="20261218070000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -137,6 +137,7 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
 .dot.s-plan{background:#e0a030}.dot.s-quote{background:#2f6bff}.dot.s-done{background:#1fa463}.dot.s-prog{background:#7a4fd6}.dot.s-fail{background:#d93a3a}
 .soon{display:flex;flex-direction:column;gap:6px}
+#soon,#feed{max-height:min(420px,60vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
 .soon .it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;background:var(--sf2);cursor:pointer;border:0;text-align:left;width:100%}
 .soon .it:hover{background:var(--acc2)}
 .soon .nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -184,7 +185,8 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
 .qlist .mt{grid-column:1;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .qlist .mt .up,.qlist .mt .dn{font-weight:700}
 .qlist select{grid-column:2;grid-row:1/3;width:100%;font:inherit;font-size:13px;font-weight:700;padding:7px 8px;border-radius:8px;border:1.5px solid var(--qc);color:var(--qc);background:var(--sf)}
-.sfold>summary h2 .cnt b{color:var(--bad)}
+.sfold>summary h2 .cnt b{color:var(--bad)}.sfold>summary h2{white-space:nowrap}
+@media (max-width:560px){.sfold .sh{display:none}}
 .legend .mut{color:var(--mut)}
 @media (max-width:760px){.qlist{flex:none;max-height:340px}}
 @media (max-width:700px){.qlist select{font-size:16px}}
@@ -641,7 +643,7 @@ function evRow(g,withName){
 async function loadFeed(){
   var box=$('#feed');if(!box||!sb||!curBr)return;
   var r=await sb.from('contract_events').select('*').eq('branch_id',curBr).not('by_name','in','("시스템","기존 자료 이관")').order('at',{ascending:false}).limit(400);
-  var G=evGroups(r.data||[]).slice(0,12);
+  var G=evGroups(r.data||[]).slice(0,40);
   box.innerHTML=G.length?G.map(function(g){return evRow(g,true)}).join(''):'<div class="empty">아직 기록된 활동이 없습니다. 계약처를 고치거나 견적서를 저장하면 여기에 쌓입니다.</div>'}
 async function loadHist(id){
   var box=$('#hist');if(!box)return;
@@ -880,8 +882,8 @@ function render(){
     return '<div class="it" style="--qc:'+QC[st]+'"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button><span class="mt">'+(qtOf(c)?esc(qtOf(c))+' · ':'')+(d?esc(dshort(d))+' · ':'')+'월 '+won(c.svc||0)+'원'+(b0&&c.svc!==b0?' '+dlt(b0,c.svc):'')+'</span><select data-qst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 결과">'+QR.map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select></div>'}).join('')
     :'<div class="empty">아직 견적 낸 고객이 없습니다. 견적서를 <b>PDF 저장</b>하거나 <b>보내기</b>하면 여기에 쌓입니다.</div>';
   $('#qft').innerHTML=QR.map(function(k){return '<button type="button" data-st="'+k+'" data-goto="1" style="--qc:'+QC[k]+'">'+ST[k]+'<b>'+cnt[k]+'</b></button>'}).join('');
-  var soon=near.slice().sort(function(a,b){return dday(a)-dday(b)}).slice(0,5);
-  $('#soonn').innerHTML='90일 이내 <b>'+near.length+'곳</b> · 눌러서 펼치기';
+  var soon=near.slice().sort(function(a,b){return dday(a)-dday(b)});
+  $('#soonn').innerHTML='90일 이내 <b>'+near.length+'곳</b>'+(near.length>8?'<span class="sh"> · 펼쳐서 내려 보기</span>':'');
   $('#soon').innerHTML=soon.length?soon.map(function(c){return '<button class="it" data-edit="'+esc(c.id)+'"><span class="nm">'+esc(c.name)+'</span><span class="dt">'+esc(dot(c.end))+'</span>'+ddayPill(c)+'</button>'}).join(''):'<div class="empty">90일 안에 만료되는 계약처가 없습니다.</div>';
   var tc={},ym=fd(new Date()).slice(0,7),mq=0,md=0;var tr={};QTYPES.forEach(function(q){tc[q[0]]=0;tr[q[0]]={}});all.forEach(function(c){var k=qtOf(c);if(k){tc[k]++;tr[k][stOf(c)]=(tr[k][stOf(c)]||0)+1}var q=lastQ(c.id);if(q&&String(q.qdate||'').slice(0,7)===ym){mq++;var b=baseOf(c).svc;if(b)md+=(q.svc||0)-b}});
   $('#ktile').innerHTML=QTYPES.map(function(q){return '<button type="button" data-kt="'+q[0]+'" style="--qc:'+q[3]+';--qb:'+q[4]+'" aria-pressed="'+(fType===q[0])+'"><span class="l"><i>'+q[2]+'</i>'+q[0]+'</span><span class="v">'+tc[q[0]]+'<small>곳</small></span><span class="s">진행 '+(tr[q[0]].prog||0)+' · 완료 '+(tr[q[0]].done||0)+' · 실패 '+(tr[q[0]].fail||0)+'</span></button>'}).join('')
