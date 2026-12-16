@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217040000">
+<meta name="renew-ver" content="20261217050000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -79,6 +79,10 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
 .cv-g span{color:var(--mut);display:block;font-size:11.5px}
 .cv-row{cursor:pointer}.cv-row:hover td{background:var(--sf2)}
 .cv-foot{font-size:12px;color:var(--mut)}
+.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}.tabs::-webkit-scrollbar{display:none}.tabs button{white-space:nowrap;flex:none}
+.mnu{gap:8px}.mi{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}.mi:hover{border-color:var(--acc);background:var(--acc2)}.mi[hidden]{display:none}.mi b{font-size:14.5px}.mi span{font-size:12.5px;color:var(--mut)}.mfold{margin-top:6px}.mfold .bakb{margin:6px 0 8px}.mfold .h{font-size:12px;color:var(--mut);padding-bottom:12px}.mfold .sub{font-size:12px;color:var(--mut)}
+.fold>summary{list-style:none;padding:0;border:0;margin:0}.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{margin:0}.fold[open]>summary{margin-bottom:12px;border:0}.fold>summary h2::after{content:"▾";margin-left:auto;color:var(--mut)}.fold[open]>summary h2::after{content:"▴"}details.fold{padding:16px}
+.flt{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.flt[hidden]{display:none}#fltn b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:var(--on-acc);font-size:11px;margin-left:4px;padding:0 5px}
 .bakp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 16px}.bakp h2{margin:0 0 2px}.bakp .sub{font-size:12px;color:var(--mut)}.bakb{display:flex;gap:8px;flex-wrap:wrap}
 .covbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--sf2)}.covbar label{display:flex;flex-direction:column;font-size:11.5px;color:var(--mut);gap:2px}.covbar input{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:var(--ink);font-size:13px;width:150px}.covbar label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}.covbar label.ck input{width:auto}
 </style>
@@ -89,14 +93,11 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
     <div class="sp"></div>
     <select class="sel" id="brSel" aria-label="지사 선택" hidden></select>
     <button class="btn pri" id="b-install" hidden>앱 설치</button>
-    <button class="btn" id="b-staff" hidden>직원·지사 관리</button>
-    <button class="btn" id="b-set">기본값 설정</button>
-    <button class="btn" id="b-xlsx">엑셀 내보내기</button>
     <button class="btn" id="b-reload" type="button" onclick="hardReload()">🔄 새로고침</button>
     <button class="btn" id="b-pw"><span id="who">내 계정</span> ▾</button>
+    <button class="btn" id="b-more">☰ 더보기</button>
     <input type="file" id="f-res" accept=".json,application/json" hidden>
   </div>
-<div class="card bakp" id="bakp"><div><h2>전체 저장 · 백업</h2><div class="sub" id="bakinfo"></div></div><div class="bakb"><button class="btn pri" id="b-bak2">전체 백업 (JSON)</button><button class="btn" id="b-fx">전체 엑셀 저장</button><button class="btn" id="b-res2" data-mgr>백업 복원</button></div></div>
   <div id="storeNote" class="note" hidden></div>
   <div class="seg tabs" id="tabs"><button data-tab="c" aria-pressed="true">계약처</button><button data-tab="cv" aria-pressed="false">CCTV 법제화</button><button data-tab="pd" aria-pressed="false">제안 상품 안내서</button><button data-tab="co" aria-pressed="false">회사 서류 · 자료</button></div>
 <div id="v-c" class="vw">
@@ -162,7 +163,7 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
     <div class="card"><h2>만료가 가까운 계약처 <span class="cnt">90일 이내</span></h2><div class="soon" id="soon"></div></div>
   </div>
   <div class="card"><h2>견적 유형별 현황 <span class="cnt">눌러서 아래 목록 거르기</span></h2><div class="ktile" id="ktile"></div></div>
-  <div class="card"><h2>최근 활동 <span class="cnt">누가 · 언제 · 무엇을</span></h2><div class="feed" id="feed"><div class="empty">불러오는 중…</div></div></div>
+  <details class="card fold"><summary><h2>최근 활동 <span class="cnt">누가 · 언제 · 무엇을 · 눌러서 펼치기</span></h2></summary><div class="feed" id="feed"><div class="empty">불러오는 중…</div></div></details>
 
 <style>
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -333,12 +334,16 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="계약처명 · 계약번호 · 주소 검색" aria-label="검색">
     <div class="chips" id="chips"></div>
+    <div class="grow"></div>
+    <button class="btn" id="b-flt" aria-expanded="false">⚙️ 거르기·정렬<span id="fltn"></span></button>
+    <button class="btn pri" id="b-add">+ 계약처 추가</button>
+  </div>
+  <div class="tools flt" id="flt" hidden>
     <select class="sel" id="fRep" aria-label="영업담당"></select>
     <select class="sel" id="fTag" aria-label="분류"></select>
     <select class="sel" id="sort" aria-label="정렬"><option value="end">만료 임박순</option><option value="name">이름순</option><option value="svc">월 서비스료 높은순</option></select>
     <div class="grow"></div>
     <button class="btn" id="b-renew">연도 일괄 갱신</button>
-    <button class="btn pri" id="b-add">+ 계약처 추가</button>
   </div>
   <div class="selbar" id="selbar" hidden></div>
   <div class="mlist" id="mrows"></div>
@@ -415,6 +420,12 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-doc"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-doc"><div class="mh"><h2 id="t-doc">서류</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="doc-body"></div></div></div>
 <div class="ov" id="ov-share"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-share"><div class="mh"><h2 id="t-share">견적서 바로 보내기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="share-body"></div><div class="mf shf" id="share-foot" hidden><button class="btn pri big" id="b-shgo">📤 톡·문자로 보내기</button><button class="btn" id="b-shsave">PDF 저장</button><button class="btn" id="b-shsms">문자에 메시지만</button><button class="btn" id="b-shcopy">메시지 복사</button></div></div></div>
 <div class="ov" id="ov-staff"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-staff"><div class="mh"><h2 id="t-staff">직원 · 지사 관리</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="staff-body"></div></div></div>
+<div class="ov" id="ov-more"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-more"><div class="mh"><h2 id="t-more">더보기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb mnu">
+ <button class="mi" id="b-xlsx"><b>📊 엑셀 내보내기</b><span>지금 목록(거른 결과)을 엑셀로 받기</span></button>
+ <button class="mi" id="b-set"><b>⚙️ 기본값 설정</b><span>회사 정보·견적서 기본 문구·손해배상 금액</span></button>
+ <button class="mi" id="b-staff" hidden><b>👥 직원·지사 관리</b><span>직원 등록·권한·처음 등록 코드</span></button>
+ <details class="mfold" data-mgr><summary>백업 · 복원 (관리자, 평소엔 필요 없음)</summary><div class="sub" id="bakinfo"></div><div class="bakb"><button class="btn" id="b-bak2">전체 백업 (JSON)</button><button class="btn" id="b-fx">전체 엑셀 저장</button><button class="btn" id="b-res2">백업 복원</button></div><div class="h">자료는 서버에 자동 저장됩니다. 만일을 대비한 보관용입니다.</div></details>
+</div></div></div>
 <div class="ov" id="ov-pw"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-pw"><div class="mh"><h2 id="t-pw">내 계정 · 비밀번호 변경</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="grid"><div class="fld"><label for="pw1">새 비밀번호 (6자 이상)</label><input id="pw1" type="password" autocomplete="new-password"></div><div class="fld"><label for="pw2">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password"></div></div></div><div class="mf"><button class="btn danger" id="b-out">로그아웃</button><span class="sp"></span><button class="btn pri" id="b-pwsave">비밀번호 변경</button></div></div></div>
 <div class="ov" id="ov-renew"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-renew"><div class="mh"><h2 id="t-renew">연도 일괄 갱신</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="renew-body"></div><div class="mf"><button class="btn pri" id="b-renewgo">갱신 실행</button></div></div></div>
 
@@ -830,6 +841,7 @@ function render(){
     +'<button type="button" class="wide" disabled><span class="l">이번 달 견적 · 월 증감 합계</span><span class="v '+dcls(md)+'">'+(md?sgn(md):'0')+'<small>원 · '+mq+'건</small></span><span class="s">기존 금액 대비 · VAT 포함</span></button>';
   $('#chips').innerHTML=[['all','전체 '+all.length],['plan',ST.plan+' '+cnt.plan],['quote',ST.quote+' '+cnt.quote],['done',ST.done+' '+cnt.done],['end',ST.end+' '+cnt.end]].map(function(x){return '<button class="chip" data-st="'+x[0]+'" aria-pressed="'+(fSt===x[0])+'">'+x[1]+'</button>'}).join('');
   var reps={},tg={};all.forEach(function(c){String(c.rep||'').split('/').forEach(function(r){if(r)reps[r]=1});tagsOf(c).forEach(function(t){tg[t]=1})});
+  var nf=(fRep!=='all'?1:0)+(fTag!=='all'?1:0)+(fSort!=='end'?1:0);var fe=$('#fltn');if(fe)fe.innerHTML=nf?'<b>'+nf+'</b>':'';
   fillSel('#fRep','영업담당 전체',Object.keys(reps).sort(function(a,b){return a.localeCompare(b,'ko')}),fRep);fillSel('#fTag','분류 전체',Object.keys(tg).sort(function(a,b){return a.localeCompare(b,'ko')}),fTag);
   var v=visible();
   $('#rows').innerHTML=v.length?v.map(function(c){
@@ -1517,7 +1529,9 @@ document.addEventListener('click',function(e){
     case 'b-out':close('ov-pw');logout();break;
     case 'b-pw':open('ov-pw');setTimeout(function(){$('#pw1').focus()},50);break;
     case 'b-pwsave':changePw();break;
-    case 'b-staff':open('ov-staff');renderStaff();break;
+    case 'b-staff':close('ov-more');open('ov-staff');renderStaff();break;
+    case 'b-more':open('ov-more');bakInfo();break;
+    case 'b-flt':var fl=$('#flt');fl.hidden=!fl.hidden;t.setAttribute('aria-expanded',String(!fl.hidden));break;
     case 'b-nsadd':addStaff();break;
     case 'b-nbadd':addBranch();break;
     case 'b-install':if(window.__bip){window.__bip.prompt();window.__bip=null;t.hidden=true}break;
@@ -1554,12 +1568,12 @@ $('#lines').insertAdjacentHTML('beforeend',lineRow());break;
     case 'b-qw':quoteWord();break;
     case 'b-qx':quoteXlsx();break;
     case 'b-fx':fullXlsx();break;
-    case 'b-set':openSet();break;
+    case 'b-set':close('ov-more');openSet();break;
     case 'b-setsave':saveSet();break;
     case 'b-renew':openRenew();break;
     case 'b-renewgo':if(periodMode)doPeriod();else doRenew();break;
     case 'b-selper':openPeriod();break;
-    case 'b-xlsx':exportXlsx();break;
+    case 'b-xlsx':close('ov-more');exportXlsx();break;
     case 'b-bak':case 'b-bak2':backup();break;
     case 'b-res':case 'b-res2':$('#f-res').click();break;
     case 'b-seldoc':openDocs(Array.from(sel));break;
