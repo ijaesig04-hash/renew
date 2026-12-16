@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219080000">
+<meta name="renew-ver" content="20261219090000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1280,7 +1280,7 @@ function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');if(!txt.trim())retu
     h.H.forEach(function(w,j){if(!w)return;Object.keys(ERPH).forEach(function(k){if(k==='a'){if(ERPH.a.test(w)&&!/단가/.test(w))am.push([j,w]);return}if(k==='p'){if(/단가/.test(w)&&mm.p===undefined){mm.p=j;hit++}return}if(mm[k]===undefined&&ERPH[k].test(w)){mm[k]=j;hit++}})});
     var gg=[];am.forEach(function(x){var c=erpCtx(x[1].split(' ')[0]);if(c&&h.two&&!gg.some(function(g){return g.k===c})){var pc=h.H.findIndex(function(w){return w&&/단가/.test(w)&&erpCtx(w.split(' ')[0])===c});gg.push({k:c,a:x[0],p:pc<0?undefined:pc})}});
     if(!h.two){h.H.forEach(function(w,j){if(!w||/단가/.test(w))return;var c=/^(자재비?|재료비|노무비|인건비|경비)$/.test(w)?erpCtx(w):'';if(c&&!gg.some(function(g){return g.k===c}))gg.push({k:c,a:j})})}
-    if(gg.length>=2){G=gg;GT=h.two;mm.a=gg[0].a;delete mm.p;hit++;HH=h.H}
+    if(gg.length>=2){G=gg;GT=h.two&&!am.some(function(x){return !erpCtx(x[1].split(' ')[0])});mm.a=gg[0].a;delete mm.p;hit++;HH=h.H}
     else if(am.length){var best=am.filter(function(x){return /견적|최종|공급가|합계금액/.test(x[1])})[0]||am[am.length-1];mm.a=best[0];hit++}
     if(hit>=2&&mm.a!==undefined){hi=h.two?i+1:i;m=mm;HH=h.H}}
   /* 병합 제목 칸: 값이 제목 칸 오른쪽에 있을 수 있어 다음 제목 칸 전까지 찾음 */
@@ -1289,7 +1289,7 @@ function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');if(!txt.trim())retu
   var cols=['q','p','a'].map(function(k){return m[k]}).concat(G.map(function(g){return g.a}),G.map(function(g){return g.p})).filter(function(x){return x!==undefined}),firstNum=cols.length?Math.min.apply(null,cols):99;
   var SV=R.some(function(r){return r.some(function(v){return /서비스료(산출|합계)|기기렌탈료/.test(sq(v))})});
   if(SV){TOT=/^(서비스료합계|월서비스료합계|합계)$/;SKIP=/^(서비스료|월서비스료|소계|계|부가세|부가가치세|vat|page)$/i}
-  var rows=[],tot=null,ctx='';
+  var rows=[],tot=null,ctx='',lastN='';
   R.slice(hi+1).forEach(function(r){var n='',s='',q=null,u='',p=null,a=null,kc='',labels=[],nt='';
     if(META.test(sq(r.filter(Boolean)[0]||'')))return;
     if(hi>=0){
@@ -1304,10 +1304,12 @@ function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');if(!txt.trim())retu
       if(nums.length>=3&&Math.abs(nums[nums.length-3]*nums[nums.length-2]-a)<=Math.max(1,a*.01)){q=nums[nums.length-3];p=nums[nums.length-2]}
     }
     labels.forEach(function(l){var c=erpCtx(l);if(c)ctx=c});
+    if(!sq(n)&&hi>=0&&r.some(function(v){return erpNum(v)!==null})){if(s){n=s;s=''}else if(r.some(function(v){return v&&erpNum(v)===null&&!/^[-–]$/.test(v)})){if(lastN)n=lastN}else{var tv0=G.length?G.reduce(function(t,g){return t+(vAt(r,g.a)||0)},0):a;if(tv0&&rows.length)tot=tv0;return}}
     var nn=sq(n);if(/^(\S\s)+\S$/.test(n))n=nn;
     if(TOT.test(nn)){var tv=G.length?G.reduce(function(t,g){return t+(vAt(r,g.a)||0)},0):a;if(tv)tot=tv;return}
     if(SKIP.test(nn.replace(/:$/,''))||!nn||META.test(nn))return;
     if(hi>=0&&rows.length&&!r.some(function(v){return erpNum(v)!==null})&&!/^\d+[.)]/.test(n)){var lr=rows[rows.length-1];rows.filter(function(x){return x.n===lr.n}).forEach(function(x){x.s=x.s?x.s+' · '+n:n});return}
+    lastN=n;
     if(G.length){G.forEach(function(g){var ga=vAt(r,g.a);if(!ga)return;rows.push({n:n,s:s||nt,q:q,u:u,p:g.p!==undefined?vAt(r,g.p):null,a:Math.round(ga),k:/관리비|이윤/.test(nn)?'관리':g.k,on:1})});return}
     if(erpCtx(nn)&&nn.length<=4&&!labels.length&&a===null){ctx=erpCtx(nn);return}
     if(a===null&&q!==null&&p!==null)a=q*p;if(a===null||a===0)return;
