@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261218020000">
+<meta name="renew-ver" content="20261218040000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -232,7 +232,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .shfile{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.shfile b{display:block;word-break:break-all;font-size:13.5px}.shfile span{font-size:12px;color:var(--mut)}
 .pdfic{flex:none;width:42px;height:50px;border-radius:6px;background:#e3122b;color:#fff;display:grid;place-items:center;font-weight:900;font-size:12px}
 .shtip{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--info-bg);color:var(--info);word-break:keep-all}.shtip.warn{background:var(--warn-bg);color:var(--warn)}
-.shf{justify-content:stretch}.shf .btn{flex:1 1 auto;justify-content:center}.shf .big{flex:1 1 100%;padding:13px;font-size:15px}
+.shf{justify-content:stretch}.shf .btn{flex:1 1 auto;justify-content:center}.shf{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.shf>.btn{grid-column:span 2;min-width:0;white-space:normal;text-align:center}.shf>.big{grid-column:span 3;padding:13px;font-size:15px}.shf:has(#b-shgo[hidden]) .shm{grid-column:span 6}.shf>[hidden]{display:none!important}@media(max-width:500px){.shf>.big{grid-column:span 6}}.shf .shm{background:#e3122b;border-color:#e3122b}.shf .shm:hover{background:#c40f24}
 .note.conf{background:var(--bad-bg);color:var(--bad);font-weight:600}
 .dmeta{grid-template-columns:90px 1fr 0}
 .dprev{max-width:100%;max-height:50vh;object-fit:contain;border:1px solid var(--line);border-radius:10px;display:block;margin:10px auto 0;background:#fff}
@@ -428,7 +428,7 @@ details .grid{padding-bottom:14px}
 </div></div>
 <div class="ov" id="ov-pd"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-pd"><div class="mh"><h2 id="t-pd">상품</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="pd-body"></div></div></div>
 <div class="ov" id="ov-doc"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-doc"><div class="mh"><h2 id="t-doc">서류</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="doc-body"></div></div></div>
-<div class="ov" id="ov-share"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-share"><div class="mh"><h2 id="t-share">견적서 바로 보내기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="share-body"></div><div class="mf shf" id="share-foot" hidden><button class="btn pri big" id="b-shgo">📤 톡·문자로 보내기</button><button class="btn" id="b-shsave">PDF 저장</button><button class="btn" id="b-shmail" hidden>📧 메일로 보내기</button><button class="btn" id="b-shsms">문자에 메시지만</button><button class="btn" id="b-shcopy">메시지 복사</button></div></div></div>
+<div class="ov" id="ov-share"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-share"><div class="mh"><h2 id="t-share">견적서 바로 보내기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="share-body"></div><div class="mf shf" id="share-foot" hidden><button class="btn pri big shm" id="b-shmail">📧 메일로 보내기</button><button class="btn pri big" id="b-shgo">📤 톡·문자로 보내기</button><button class="btn" id="b-shsave">PDF 저장</button><button class="btn" id="b-shsms">문자로 글만</button><button class="btn" id="b-shcopy">메시지 복사</button></div></div></div>
 <div class="ov" id="ov-staff"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-staff"><div class="mh"><h2 id="t-staff">직원 · 지사 관리</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="staff-body"></div></div></div>
 <div class="ov" id="ov-more"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-more"><div class="mh"><h2 id="t-more">더보기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb mnu">
  <button class="mi" id="b-xlsx"><b>📊 엑셀 내보내기</b><span>지금 목록(거른 결과)을 엑셀로 받기</span></button>
@@ -1004,7 +1004,7 @@ async function docUnfile(){var docs=(company.docs||[]).slice(),f=docs[docIdx]&&d
 async function docDelete(){var docs=(company.docs||[]).slice(),f=docs[docIdx]&&docs[docIdx].file;docs.splice(docIdx,1);try{await saveCompany({docs:docs});if(f)sb.storage.from('company-docs').remove([f.path]);close('ov-doc');toast('서류 칸을 지웠습니다')}catch(e){toast('지우지 못했습니다')}}
 async function docAdd(){var docs=(company.docs||settings.docs||[]).slice();docs.push({n:'새 서류',d:'',by:'',note:''});try{await saveCompany({docs:docs});openDoc(docs.length-1);setTimeout(function(){var x=$('.dadm');if(x)x.open=true},50)}catch(e){toast('추가하지 못했습니다')}}
 function docFile(){var d=(settings.docs||[])[docIdx];return docBlob?new File([docBlob],(d&&d.file&&d.file.name)||'서류.pdf',{type:docBlob.type||'application/pdf'}):null}
-function docView(){var f=docFile();if(!f)return;var u=URL.createObjectURL(f);var w=window.open(u,'_blank');if(!w)location.href=u}
+function docView(){var f=docFile();if(!f)return;var u=URL.createObjectURL(f)+(/pdf/.test(f.type||'')?'#view=Fit&zoom=page-fit':'');var w=window.open(u,'_blank');if(!w)location.href=u}
 function docPrint(){var f=docFile();if(!f)return;var u=URL.createObjectURL(f);
   if(/^image\//.test(f.type)){var w=window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 보기에서 출력해 주세요');return}w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(f.name)+'</title><style>@page{size:A4;margin:10mm}body{margin:0;text-align:center}img{max-width:100%;max-height:277mm;object-fit:contain}</style></head><body><img src="'+u+'" onload="setTimeout(function(){print()},300)"></body></html>');w.document.close();return}
   var fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0';fr.src=u;document.body.appendChild(fr);
@@ -1587,11 +1587,11 @@ async function buildPdf(){
   if(!window.html2canvas||!J)return null;
   var host=await fittedHost();
   try{
-    var pdf=new J({unit:'mm',format:'a4',compress:true}),pgs=host.querySelectorAll('.pg');
+    var pdf=new J({unit:'mm',format:'a4',compress:true}),pgs=host.querySelectorAll('.pg');try{pdf.setDisplayMode('fullpage','single','UseNone')}catch(e){}
     for(var i=0;i<pgs.length;i++){
-      var cv=await html2canvas(pgs[i],{scale:2,backgroundColor:'#fff',useCORS:true});
+      var cv=await html2canvas(pgs[i],{scale:3,backgroundColor:'#fff',useCORS:true,windowWidth:794});
       if(i)pdf.addPage();
-      pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
+      pdf.addImage(cv.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,'','MEDIUM')}
     return pdf.output('blob')
   }catch(e){return null}finally{host.remove()}}
 async function makePdf(){var b=await buildPdf();if(!b)return false;return await saveFile(prevName()+'.pdf',b)?true:'cancel'}
@@ -1617,12 +1617,20 @@ async function quickSend(ids){
   if(!shareBlob){$('#share-body').innerHTML='<div class="empty">PDF를 만들지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</div>';return}
   var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([shareBlob],shareName,{type:'application/pdf'})]}))}catch(e){}
   $('#share-body').innerHTML='<div class="shfile"><div class="pdfic">PDF</div><div><b>'+esc(shareName)+'</b><span>'+Math.max(1,Math.round(shareBlob.size/1024))+'KB · '+(cov.on?'표지 포함':'표지 없음')+(cov.intro?' · 회사 소개 포함':'')+'</span></div></div>'
+   +'<div class="fld"><label for="sh-em">받는 메일 주소</label><input id="sh-em" type="email" inputmode="email" autocomplete="email" value="'+esc(mailOf())+'" placeholder="예) office@school.go.kr"></div>'
    +'<div class="fld"><label for="sh-msg">함께 보낼 메시지 (고칠 수 있어요)</label><textarea id="sh-msg" rows="6">'+esc(shareText())+'</textarea></div>'
-   +(can?'<div class="shtip">아래 <b>톡·문자로 보내기</b>를 누르고 <b>카카오톡</b>이나 <b>메시지</b>를 고르면 PDF가 바로 첨부됩니다.</div>'
+   +(can?'<div class="shtip"><b>메일로 보내기</b>를 누르고 <b>Gmail</b> 등 메일 앱을 고르면 PDF가 첨부돼요. 받는 주소는 복사돼 있으니 받는 사람 칸에 붙여 넣으세요. 톡·문자도 같은 방법이에요.</div>'
         :'<div class="shtip warn">이 브라우저는 파일 바로 보내기를 지원하지 않습니다. <b>PDF 저장</b> 후 카카오톡·문자에서 파일을 첨부해 주세요. (폰의 크롬·삼성 인터넷에서는 바로 보낼 수 있어요)</div>');
-  $('#share-foot').hidden=false;$('#b-shgo').hidden=!can;var em=mailOf();$('#b-shmail').hidden=!em;if(em)$('#b-shmail').title=em;}
+  $('#share-foot').hidden=false;$('#b-shgo').hidden=!can;shareCan=can;}
 function mailOf(){if(prevIds.length!==1)return '';var c=contracts.find(function(x){return x.id===prevIds[0]});return (c&&c.email)||''}
-async function doMail(){var em=mailOf();if(!em||!shareBlob)return;var msg=$('#sh-msg').value;if(!(await saveFile(shareName,shareBlob)))return;toast('PDF를 저장했어요. 메일에 첨부해 주세요');afterSent('메일 ('+em+')');setTimeout(function(){location.href='mailto:'+encodeURIComponent(em).replace(/%40/g,'@')+'?subject='+encodeURIComponent(shareName.replace(/\.pdf$/,''))+'&body='+encodeURIComponent(msg+'\n\n(첨부: '+shareName+')')},600)}
+var shareCan=false;
+async function doMail(){if(!shareBlob)return;var inp=$('#sh-em'),em=(inp&&inp.value||'').trim(),msg=$('#sh-msg').value,sub=shareName.replace(/\.pdf$/,'');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('받는 메일 주소를 넣어 주세요');if(inp)inp.focus();return}
+  if(prevIds.length===1){var c=contracts.find(function(x){return x.id===prevIds[0]});if(c&&c.email!==em){put(Object.assign({},c,{email:em})).catch(function(){})}}
+  if(shareCan){try{navigator.clipboard&&navigator.clipboard.writeText(em)}catch(e){}
+    try{await navigator.share({files:[new File([shareBlob],shareName,{type:'application/pdf'})],title:sub,text:msg});close('ov-share');toast('보냈습니다');afterSent('메일 ('+em+')');return}
+    catch(e){if(e&&e.name==='AbortError')return}}
+  if(!(await saveFile(shareName,shareBlob)))return;toast('PDF를 저장했어요. 메일 창에 첨부해 주세요');afterSent('메일 ('+em+')');setTimeout(function(){location.href='mailto:'+encodeURIComponent(em).replace(/%40/g,'@')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(msg+'\n\n(첨부: '+shareName+')')},600)}
 async function afterSent(how){
   var ids=prevIds.slice();
   ids.forEach(function(x){logEv(x,'sent','견적서 보내기 ('+how+')')});addQuotes(ids,'sent',how);
