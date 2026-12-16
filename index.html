@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217020000">
+<meta name="renew-ver" content="20261217030000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1410,10 +1410,12 @@ async function restore(f){
 /* ---------- 공통 UI ---------- */
 function open(id){$('#'+id).classList.add('on')}
 function close(id){$('#'+id).classList.remove('on')}
+/* 창 바깥(어두운 곳)을 '눌렀다 뗀' 경우만 닫기 — 칸 안에서 글자를 끌어 선택하다 바깥에서 놓으면 닫히지 않게 */
+var ovDown=null;document.addEventListener('mousedown',function(e){ovDown=e.target});document.addEventListener('touchstart',function(e){ovDown=e.target},{passive:true});
 document.addEventListener('click',function(e){
   var dr0=e.target.closest&&e.target.closest('tr[data-docx]');if(dr0&&e.target.closest('[data-docup]'))dr0=null;if(dr0&&!e.target.closest('button')){openDoc(dr0.dataset.docx);return}
   var cr0=e.target.closest&&e.target.closest('[data-cvo]');if(cr0){cvF.open=cvF.open===cr0.dataset.cvo?null:cr0.dataset.cvo;renderCv();return}
-  var t=e.target.closest('button,input[type=checkbox]');if(!t){if(e.target.classList&&e.target.classList.contains('ov'))e.target.classList.remove('on');return}
+  var t=e.target.closest('button,input[type=checkbox]');if(!t){if(e.target.classList&&e.target.classList.contains('ov')&&ovDown===e.target)e.target.classList.remove('on');return}
   if(t.hasAttribute('data-close')){t.closest('.ov').classList.remove('on');return}
   if(t.dataset.edit){openEdit(t.dataset.edit);return}
   if(t.dataset.qt){qSetType(t.dataset.qt);chgCheck();return}
