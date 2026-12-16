@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217150000">
+<meta name="renew-ver" content="20261217160000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -52,6 +52,7 @@ body::before{content:'';display:block;height:4px;background:linear-gradient(90de
 .top .sub{color:var(--mut);font-size:12.5px}
 .top .sp{flex:1}
 .fld[hidden]{display:none!important}
+@media (max-width:700px){#pcat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#pcat .chip{justify-content:center;text-align:center;padding-left:4px;padding-right:4px}}
 .hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:700px){.top .sp{display:none}.top>div:nth-child(2){flex:1 1 calc(100% - 100px)}.hact{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.hact>*{width:100%;min-width:0;justify-content:center;text-align:center}.hact>[hidden]{display:none}.fld[hidden]{display:none}.hact .sel{text-align:left}}
 @media (min-width:701px) and (max-width:1199px){.kpis:has(>.kpi:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi{grid-column:span 2}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi:nth-child(n+4){grid-column:span 3}}
@@ -1088,7 +1089,8 @@ function openEdit(id){
    F('reason','변경 사유',c.reason||'',{type:'area',full:1,ph:'위 버튼을 누르거나 직접 입력'})+
    F('memo','특이사항 · 고객 요청',c.memo||'',{type:'area',full:1,ph:'예) 3월 1일부터 적용 희망, 계약서 원본 회수 필요'})+
    
-   F('bellKind','비상벨 제안서 (방식)',c.bellKind||'',{type:'select',opts:[['','선택 안 함'],['유선','유선'],['무선','무선']]})+
+   '<div class="fld full"><label>제안 상품 <span class="h" style="font-weight:600">(고르면 그 상품 제안서로 만들어져요)</span></label><div class="chips" id="pcat">'+PCATS.map(function(n){return '<button type="button" class="chip" data-pcat="'+esc(n)+'" aria-pressed="'+(pcatOf(c)===n)+'">'+esc(n)+'</button>'}).join('')+'</div></div>'+
+   F('bellKind','설치 방식',c.bellKind||'',{type:'select',opts:[['','표시 안 함'],['유선','유선'],['무선','무선']]})+
    F('bellMode','견적 방식',c.bellMode||'rent',{type:'select',opts:[['rent','렌탈 (월 서비스료 + 설치비)'],['sale','매각 (기기비 + 설치비)'],['both','렌탈 · 매각 비교']]})+
    F('bellNote','구성 (견적표 비고)',c.bellNote||'',{full:1,ph:'예) 비상버튼 20개 + 리더기 7개'})+
    F('bsiL','매각 설치비 · 견적 (비교일 때)',c.bsiL||0,{type:'money'})+F('bsi','매각 설치비 · 제안 (비교일 때)',c.bsi||0,{type:'money'})+
@@ -1134,7 +1136,7 @@ function qSumText(){var v=qVal(),d=v.svc-v.b.svc,one=v.inst+v.equip;
   L.push('계약기간 총액: '+won(v.svc*v.months+one)+'원');
   if(v.reason)L.push('사유: '+v.reason);if(v.memo)L.push('특이사항: '+v.memo.replace(/\n/g,' / '));
   return L.join('\n')}
-function bellVis(){var k=$('#f-bellKind');if(!k)return;var on=!!k.value,both=on&&$('#f-bellMode').value==='both';[['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]})}
+function bellVis(){var k=$('#f-bellKind');if(!k)return;var on=!!document.querySelector('#pcat [aria-pressed="true"]'),both=on&&$('#f-bellMode').value==='both';[['bellKind',on],['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]})}
 function qRender(){bellVis();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
   K.forEach(function(k){var dk=v.l[k]&&v.l[k]>v[k]?v.l[k]-v[k]:0,de=$('#dc-'+k);if(de)de.textContent=dk?'견적 대비 −'+won(dk)+(v.l[k]?' ('+Math.round(dk/v.l[k]*1000)/10+'%)':''):'';var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
   var ex=vatEx?' (별도)':'',shw=function(n){return won(vatEx?Math.round(n/1.1):n)};
@@ -1163,7 +1165,7 @@ async function saveEdit(then){
   c.name=name;c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
   c.addr=g('addr');c.quoteNo=g('quoteNo');c.qdate=g('qdate');c.title=g('title');c.months=parseInt(g('months'),10)||12;c.structure=g('structure');
   c.svcList=amt('p-svc');c.instList=amt('p-inst');c.equip=amt('equip');c.equipList=amt('p-equip');
-  c.bellKind=g('bellKind');c.bellMode=c.bellKind?g('bellMode'):'';c.bellNote=g('bellNote');c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
+  var pc=document.querySelector('#pcat [data-pcat][aria-pressed="true"]');c.pcat=pc?pc.dataset.pcat:'';c.bellKind=c.pcat?g('bellKind'):'';c.bellMode=c.pcat?g('bellMode'):'';c.bellNote=g('bellNote');c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
   c.cost={mat:num(g('mat')),labor:num(g('labor')),exp:num(g('exp')),admin:num(g('admin'))};
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');
@@ -1241,6 +1243,10 @@ var ICONS={
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><circle cx="12" cy="11" r="1.6"/>',
  lock:'<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/>',
  car:'<path d="M5 16V12l2-5h10l2 5v4M3 16h18v3H3z"/><circle cx="7.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/><path d="M5 12h14"/>',
+ robot:'<rect x="6" y="7" width="12" height="10" rx="3"/><circle cx="10" cy="12" r="1.2"/><circle cx="14" cy="12" r="1.2"/><path d="M12 7V4M10.5 3.5h3M4 11v3M20 11v3M9 20h6M12 17v3"/>',
+ aed:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 16.5s-4-2.4-4-5.2A2.2 2.2 0 0 1 12 10a2.2 2.2 0 0 1 4 1.3c0 2.8-4 5.2-4 5.2z"/><path d="M12.6 11.2l-1.4 2h1.6l-1.2 2"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><circle cx="10.5" cy="10.5" r="2"/>',
+ safe:'<rect x="4" y="4" width="16" height="15" rx="1.5"/><circle cx="12" cy="11.5" r="3.2"/><path d="M12 8.3v1.2M12 13.5v1.2M8.8 11.5H10M14 11.5h1.2M6 19v2M18 19v2"/>',
  btn:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r="1.6"/><path d="M9 18h6"/>',
  reader:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><rect x="9" y="5" width="6" height="4" rx=".6"/><path d="M9.5 12h1M12 12h1M14.5 12h0M9.5 14.5h1M12 14.5h1M9.5 17h1M12 17h1"/>',
  center:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M6.5 12l3-3 2.5 2 5-4.5"/>',
@@ -1255,7 +1261,7 @@ var artReady=Promise.all([
   toPng('art2',ART2SVG,1588,640)]
  .concat(Object.keys(ICONS).map(function(k){return toPng('i_'+k,ico(ICONS[k],'#123f99'),192,192)}))
  .concat(['cal','trophy','chart','medal'].map(function(k,i){return toPng('r_'+k,ico(ICONS[k],['#e3122b','#123f99','#0a6fe0','#15bfb0'][i]),192,192)}))
- .concat(['bell','btn','shield','chip','people','pin'].map(function(k){return toPng('wb_'+k,ico(ICONS[k],'#ffffff'),192,192)}))
+ .concat(Object.keys(ICONS).map(function(k){return toPng('wb_'+k,ico(ICONS[k],'#ffffff'),192,192)}))
  .concat(['cal','trophy','chart','medal'].map(function(k){return toPng('w_'+k,ico(ICONS[k],'#ffffff'),192,192)}))
  .concat(BANDC.map(function(c,i){return toPng('band'+i,bandSvg(c),1360,164)})));
 async function fittedHost(extra){
@@ -1265,9 +1271,19 @@ async function fittedHost(extra){
   host.innerHTML='<style>'+DOCCSS+'.pg{box-shadow:none!important;margin:0!important;max-width:none!important;width:794px!important}'+(extra||'')+'</style>'+docsHtml(prevIds);document.body.appendChild(host);
   await Promise.all(Array.prototype.map.call(host.querySelectorAll('img'),function(im){return im.decode?im.decode().catch(function(){}):0}));
   fitPages(host);return host}
-var TPLS=[['auto','자동'],['basic','기본형'],['bell','비상벨 제안서'],['prop','제안형'],['work','공사형'],['form','양식형']];
+var TPLS=[['auto','자동'],['basic','기본형'],['prop','제안형'],['work','공사형'],['form','양식형']];
 function eff(c){var s=settings;function p(k){return String(c[k]||s[k]||'').replace('손해가 발생시','손해가 발생할 경우')}return {scope:p('scope'),pay:p('pay'),deposit:p('deposit'),damage:p('damage'),special:p('special')}}
-function isBell(c){if(c.bellKind||c.bellMode)return true;if((c.svcs||[]).indexOf('비상벨')>=0)return true;if((c.prods||[]).some(function(id){var p=prodOf(id);return p&&/비상벨/.test(p.n)}))return true;return /비상벨/.test((c.name||'')+' '+(c.title||'')+' '+tagsOf(c).join(' '))}
+var PCATS=['로봇','CCTV','비상벨','AED','근태','방범','몰카점검','금고'];
+var PCAT={
+'비상벨':{ic:'btn',doc:'보안시스템 제안서',svc:'비상통보',svi:'bell',h:['위급할 때 한 번만 누르면,','에스원이 바로 달려갑니다'],ld:'첨단 보안시스템 · 관제센터 · 출동요원이 하나로 연결된 비상통보 서비스입니다.',d:'위급상황 발생 시 비상버튼을 누르면 관제센터에 즉시 신호가 전송되고, 실상황으로 판단되면 112 · 119에 통보하고 출동요원이 현장으로 갑니다.',fl:[['btn','비상버튼','위급상황 시<br>버튼을 누름'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응'],['siren','112 · 119 통보','실상황이면<br>경찰 · 소방 출동']],eq:[['chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송'],['btn','비상버튼','위급상황 시 누르면<br>비상신호 전송'],['lamp','비상램프','이상 발생 시<br>점멸로 알림'],['reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비']]},
+'CCTV':{ic:'cam',doc:'보안시스템 제안서',svc:'영상보안',svi:'cam',h:['언제 어디서나,','현장을 눈으로 확인합니다'],ld:'고화질 카메라와 녹화 장비, 모바일 앱으로 현장을 지키는 영상보안 서비스입니다.',d:'카메라가 현장을 24시간 촬영 · 녹화하고, 휴대폰 앱으로 실시간 영상과 지난 영상을 언제든 확인할 수 있습니다.',fl:[['cam','촬영','카메라가<br>24시간 촬영'],['chip','녹화 저장','녹화기에<br>영상 보관'],['center','원격 확인','앱 · 모니터로<br>실시간 확인'],['car','이상 시 대응','필요 시<br>출동 · 조치']],eq:[['cam','카메라','실내 · 실외<br>고화질 촬영'],['chip','녹화기','영상 저장<br>및 재생'],['center','모니터','현장 영상<br>한눈에 확인'],['reader','모바일 앱','어디서나<br>영상 확인']]},
+'방범':{ic:'shield',doc:'보안시스템 제안서',svc:'무인경비',svi:'shield',h:['침입이 감지되면,','에스원이 바로 출동합니다'],ld:'감지기 · 관제센터 · 출동요원이 하나로 연결된 무인경비 서비스입니다.',d:'경비 구역에 침입이나 이상 상황이 감지되면 관제센터에 즉시 신호가 전송되고, 출동요원이 현장으로 가서 대응합니다.',fl:[['chip','감지','감지기가<br>이상 신호 감지'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응'],['siren','112 통보','실상황이면<br>경찰 출동']],eq:[['chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송'],['shield','감지기','침입 · 움직임<br>문 열림 감지'],['lamp','경보 장치','이상 발생 시<br>경보 · 점멸'],['reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비']]},
+'근태':{ic:'reader',doc:'보안시스템 제안서',svc:'출입 · 근태',svi:'reader',h:['출퇴근 기록을,','정확하고 간편하게'],ld:'출입 인증과 근태 기록을 한 번에 처리하는 출입 · 근태관리 서비스입니다.',d:'카드나 지문으로 출입을 인증하면 출퇴근 시간이 자동으로 기록되고, 관리 프로그램에서 근태 현황을 바로 확인할 수 있습니다.',fl:[['reader','인증','카드 · 지문으로<br>출입 인증'],['chip','자동 기록','출퇴근 시간<br>자동 저장'],['center','현황 확인','관리 프로그램에서<br>근태 확인'],['chart','자료 활용','근태 자료<br>내려받기']],eq:[['reader','리더기','카드 · 지문<br>인증'],['door','출입문 연동','인증 시<br>문 열림'],['chip','관리 장치','기록 저장<br>및 전송'],['center','관리 프로그램','근태 현황<br>조회 · 관리']]},
+'금고':{ic:'safe',doc:'보안시스템 제안서',svc:'금고 보안',svi:'safe',h:['중요한 자산을,','안전하게 지킵니다'],ld:'튼튼한 금고와 감지기, 관제센터가 함께 지키는 금고 보안 서비스입니다.',d:'금고에 충격 · 문 열림 같은 이상이 감지되면 관제센터에 즉시 신호가 전송되고, 출동요원이 현장으로 갑니다.',fl:[['safe','보관','중요 자산<br>금고 보관'],['chip','감지','충격 · 문 열림<br>감지'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응']],eq:[['safe','금고','중요 자산<br>안전 보관'],['chip','금고 감지기','충격 · 문 열림<br>감지'],['lock','잠금장치','허가된 사람만<br>열 수 있게'],['center','관제 연동','이상 시<br>관제센터 전송']]},
+'AED':{ic:'aed',doc:'안심 서비스 제안서',svc:'AED',svi:'aed',h:['심정지 골든타임,','누구나 바로 대응할 수 있게'],ld:'자동심장충격기(AED) 설치부터 점검 · 관리까지 맡는 안심 서비스입니다.',d:'심정지 환자가 생기면 누구나 음성 안내에 따라 자동심장충격기를 쓸 수 있도록 설치하고, 정기 점검으로 늘 쓸 수 있게 관리합니다.',fl:[['aed','장비 꺼냄','보관함에서<br>AED 꺼냄'],['people','음성 안내','안내에 따라<br>패드 부착 · 사용'],['siren','119 신고','동시에<br>119 신고'],['clock','점검 · 관리','정기 점검으로<br>항상 준비']],eq:[['aed','자동심장충격기','음성 안내로<br>누구나 사용'],['bldg','보관함','눈에 잘 띄는 곳<br>설치'],['clock','소모품 관리','패드 · 배터리<br>교체'],['shield','정기 점검','작동 상태<br>확인']]},
+'로봇':{ic:'robot',doc:'보안시스템 제안서',svc:'로봇 순찰',svi:'robot',h:['사람 대신 순찰하고,','이상이 보이면 바로 알립니다'],ld:'순찰 로봇과 관제센터가 함께 현장을 지키는 로봇 보안 서비스입니다.',d:'로봇이 정해진 경로를 스스로 순찰하며 영상으로 현장을 살피고, 이상이 보이면 관제센터와 담당자에게 바로 알립니다.',fl:[['robot','자율 순찰','정해진 경로<br>스스로 순찰'],['cam','영상 확인','카메라로<br>현장 살핌'],['center','관제센터','이상 시<br>즉시 알림'],['car','출동 · 조치','필요 시<br>현장 대응']],eq:[['robot','순찰 로봇','자율 주행<br>순찰'],['cam','카메라','현장 영상<br>촬영'],['pin','순찰 경로','구역 · 시간<br>설정'],['center','관제 연동','상황 확인<br>및 알림']]},
+'몰카점검':{ic:'search',doc:'안심 서비스 제안서',svc:'불법촬영 점검',svi:'search',h:['보이지 않는 불안까지,','전문 장비로 찾아냅니다'],ld:'전문 인력과 탐지 장비로 불법촬영 카메라를 찾아내는 점검 서비스입니다.',d:'화장실 · 탈의실 등 점검이 필요한 곳을 전문 인력이 탐지 장비로 꼼꼼히 확인하고, 결과를 보고서로 드립니다.',fl:[['pin','일정 협의','점검 장소<br>일정 협의'],['search','탐지','전문 장비로<br>꼼꼼히 점검'],['shield','확인 · 조치','의심 기기<br>확인 · 조치'],['chart','결과 보고','점검 결과<br>보고서 제공']],eq:[['search','전파 탐지기','숨은 기기의<br>전파 탐지'],['cam','렌즈 탐지기','숨은 렌즈<br>반사광 확인'],['people','전문 인력','교육받은<br>점검 요원'],['chart','점검 보고서','장소별<br>결과 정리']]}};
+function pcatOf(c){var k=c.pcat||((c.bellKind||c.bellMode)&&c.pcat===undefined?'비상벨':'');return PCAT[k]?k:''}
 function bellD(c){var s=settings,e=eff(c),m=c.months||12;
   var per=m%12===0?(m/12)+'년':m+'개월';
   var dmg=(s.dmgPer||s.dmgObj)?('대인 '+(s.dmgPer||'-')+' / 대물 '+(s.dmgObj||'-')).replace(/(\d)\s+억/g,'$1억'):(e.damage||'협의');
@@ -1276,9 +1292,9 @@ function bellHd(n,t,pg){return '<div class="bh"><div><span class="n">'+n+'</span
 function bellPn(t,n){return '<div class="pn"><span>'+t+'</span><span>'+n+'</span></div>'}
 function docBell(c){
   var d=bellD(c),A=awards(),F2=facts(),fx=function(i){return (F2[i]&&F2[i].n||'')+(F2[i]&&F2[i].u||'')};
-  var kindTxt=d.kind?'비상벨('+d.kind+')':'비상벨';
-  var p1='<section class="pg blc c1"><div class="tp"></div><div class="ln"></div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="ek">SECURITY SYSTEM PROPOSAL</div><div class="bic2"></div><div class="bic"><img src="'+(IMG.wb_btn||'')+'" alt=""></div><div class="bp"></div><div class="rd"></div>'
-   +'<div class="tx"><i></i><div class="a">'+esc(d.to)+' '+esc(kindTxt)+'</div><div class="b">보안시스템 제안서</div><div class="d">'+esc(d.dt)+'</div></div>'
+  var cat=pcatOf(c)||'비상벨',P=PCAT[cat],kindTxt=cat+(d.kind?'('+d.kind+')':'');
+  var p1='<section class="pg blc c1"><div class="tp"></div><div class="ln"></div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="ek">SECURITY SYSTEM PROPOSAL</div><div class="bic2"></div><div class="bic"><img src="'+(IMG['wb_'+P.ic]||'')+'" alt=""></div><div class="bp"></div><div class="rd"></div>'
+   +'<div class="tx"><i></i><div class="a">'+esc(d.to)+' '+esc(kindTxt)+'</div><div class="b">'+P.doc+'</div><div class="d">'+esc(d.dt)+'</div></div>'
    +'<div class="inf"><b>소속</b><span>'+esc(d.dept)+'</span><b>연락처</b><span>'+esc(d.tel)+'</span><b>성명</b><span>'+esc(d.name)+'</span><b>이메일</b><span>'+esc(d.mail||'-')+'</span></div><div class="sl">언제나 안심<b>에스원</b></div></section>';
   var box=function(ic,lb,t,L){return '<div><div class="lb"><img src="'+IMG['wb_'+ic]+'" alt="">'+lb+'</div><div><b>'+t+'</b><ul>'+L.filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>'};
   var p2='<section class="pg bl">'+bellHd('01','회사 강점')+'<div class="bb"><div class="g"><h2>믿을 수 있는 <em>브랜드</em>, 한 차원 높은 <em>서비스</em></h2><p class="ld">1977년 국내 최초 보안회사로 출발해 고객의 안전과 안심을 지켜 왔습니다.</p></div><div class="st">'
@@ -1289,10 +1305,10 @@ function docBell(c){
    +'</div><div class="g"><h4>주요 수상 실적</h4><div class="aw4">'+A.map(function(a,i){return '<div><img src="'+IMG['r_'+['cal','trophy','chart','medal'][i]]+'" alt=""><b>'+esc(a.y)+'</b>'+nl(a.t)+(a.h?' '+esc(a.h):'')+'</div>'}).join('')+'</div></div></div>'+bellPn('에스원 · '+esc(kindTxt)+' 제안서','2')+'</section>';
   var st=function(ic,k,t,x){return '<div class="s"><img src="'+IMG['i_'+ic]+'" alt=""><div class="k">'+k+'</div><b>'+t+'</b><span>'+x+'</span></div>'};
   var eq=function(ic,t,x){return '<div><img src="'+IMG['i_'+ic]+'" alt=""><b>'+t+'</b><span>'+x+'</span></div>'};
-  var p3='<section class="pg bl">'+bellHd('02','제안 서비스')+'<div class="bb"><div class="g"><h2>위급할 때 한 번만 누르면,<br><em>에스원이 바로 달려갑니다</em></h2><p class="ld">첨단 보안시스템 · 관제센터 · 출동요원이 하나로 연결된 비상통보 서비스입니다.</p></div>'
-   +'<div class="sv1"><div class="bx">비상통보<img src="'+IMG.wb_bell+'" alt=""></div><div>'+(d.kind?'<span class="tg">'+esc(d.kind)+' 비상벨</span>':'')+'<p>위급상황 발생 시 비상버튼을 누르면 관제센터에 즉시 신호가 전송되고, 실상황으로 판단되면 112 · 119에 통보하고 출동요원이 현장으로 갑니다.</p></div></div>'
-   +'<div class="g"><h4>서비스 흐름</h4><div class="fl">'+st('btn','1','비상버튼','위급상황 시<br>버튼을 누름')+'<div class="a">›</div>'+st('center','2','관제센터','24시간 신호 접수<br>상황 확인')+'<div class="a">›</div>'+st('car','3','긴급출동','출동요원이<br>현장 대응')+'<div class="a">›</div>'+st('siren','4','112 · 119 통보','실상황이면<br>경찰 · 소방 출동')+'</div></div>'
-   +'<div class="g"><h4>시스템 구성</h4><div class="eq">'+eq('chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송')+eq('btn','비상버튼','위급상황 시 누르면<br>비상신호 전송')+eq('lamp','비상램프','이상 발생 시<br>점멸로 알림')+eq('reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비')+'</div></div></div>'+bellPn('에스원 · '+esc(kindTxt)+' 제안서','3')+'</section>';
+  var p3='<section class="pg bl">'+bellHd('02','제안 서비스')+'<div class="bb"><div class="g"><h2>'+P.h[0]+'<br><em>'+P.h[1]+'</em></h2><p class="ld">'+P.ld+'</p></div>'
+   +'<div class="sv1"><div class="bx">'+P.svc+'<img src="'+IMG['wb_'+P.svi]+'" alt=""></div><div>'+(d.kind?'<span class="tg">'+esc(d.kind)+' '+esc(cat)+'</span>':'')+'<p>'+P.d+'</p></div></div>'
+   +'<div class="g"><h4>서비스 흐름</h4><div class="fl">'+P.fl.map(function(x,i){return st(x[0],String(i+1),x[1],x[2])}).join('<div class="a">›</div>')+'</div></div>'
+   +'<div class="g"><h4>'+(cat==='몰카점검'?'점검 장비 · 인력':'시스템 구성')+'</h4><div class="eq">'+P.eq.map(function(x){return eq(x[0],x[1],x[2])}).join('')+'</div></div></div>'+bellPn('에스원 · '+esc(kindTxt)+' 제안서','3')+'</section>';
   // quote
   var mode=c.bellMode||'rent',L=function(l,v){return l||v||0};
   var rs={svc:[L(c.svcList,c.svc),c.svc||0],inst:[L(c.instList,c.inst),c.inst||0],eq:[L(c.equipList,c.equip),c.equip||0],si:[L(c.bsiL,c.bsi||c.inst),c.bsi||c.inst||0]};
@@ -1315,7 +1331,7 @@ function docBell(c){
    +'<div class="mg"><h5>영업 담당자 정보</h5><table><tr><th>부 서</th><td>'+esc(d.dept)+'</td></tr><tr><th>성 명</th><td>'+esc(d.name)+'</td></tr><tr><th>연락처</th><td>'+esc(d.tel)+'</td></tr><tr><th>E-mail</th><td>'+esc(d.mail||'-')+'</td></tr></table></div>'
    +'<div class="tel"><div class="k">대표전화<b>'+esc(d.main)+'</b></div>'+(settings.hq?'<div>'+esc(settings.hq)+'</div>':'')+'<div>www.s1.co.kr</div></div></section>';
   return p1+p2+p3+p4+p5}
-function pickTpl(c){if(isBell(c))return 'bell';return (c.title||(c.cost&&(c.cost.mat||c.cost.labor)))?'work':'prop'}
+function pickTpl(c){if(pcatOf(c))return 'pcat';return (c.title||(c.cost&&(c.cost.mat||c.cost.labor)))?'work':'prop'}
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
 function moneyCell(n){return n?won(n)+'원':'-'}
 function itemsTable(c){var it=(c.items||[]).filter(function(x){return x.n||x.a});if(!it.length)return '';return '<h3>추가 품목</h3><table><tr><th>품목</th><th class="r" style="width:180px">금액 (VAT 포함)</th></tr>'+it.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td class="r">'+moneyCell(x.a)+'</td></tr>'}).join('')+'</table>'}
@@ -1402,7 +1418,7 @@ function docIntro(c){
    +'<h3>'+(sel.length?'제안 서비스 구성':'에스원 서비스')+'</h3><div class="sv">'+list.map(function(s){return '<div><img src="'+IMG['i_'+s[2]]+'" alt=""><b>'+esc(s[0])+'</b><span>'+nl(s[1])+'</span></div>'}).join('')+'</div>'
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='bell')return docBell(c)+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'')}).join('')}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c)+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'')}).join('')}
 function openDocs(ids){
   if(!ids.length)return;prevIds=ids;tpl='auto';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev');var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
 function renderPrev(){
@@ -1607,6 +1623,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.cdel){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말?';return}delRec('contract_changes',t.dataset.cdel,t.dataset.cid);return}
   if(t.id==='b-mqadd'){addManualQuote(t.dataset.cid);return}
   if(t.id==='b-mcadd'){addManualChange(t.dataset.cid);return}
+  if(t.dataset.pcat){var was=t.getAttribute('aria-pressed')==='true';document.querySelectorAll('#pcat [data-pcat]').forEach(function(b){b.setAttribute('aria-pressed','false')});if(!was)t.setAttribute('aria-pressed','true');bellVis();return}
   if(t.dataset.pdp){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));return}
   if(t.dataset.pdo!==undefined){openPd(t.dataset.pdo);return}
   if(t.dataset.pfdel!==undefined){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말?';return}pdFile(t.dataset.pfdel,'del');return}
