@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219040000">
+<meta name="renew-ver" content="20261219050000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1254,28 +1254,68 @@ function qChain(cid){var L=(QH[cid]||[]).slice().reverse(),R=[];L.forEach(functi
   return '<div class="qch">'+R.map(function(q,i){var p=R[i-1],d=p?q.svc-p.svc:0;return (i?'<i>→</i>':'')+'<span><em>'+(i+1)+'차</em> '+esc(dshort(q.qdate))+' <b>'+won(q.svc)+'</b>'+(d?' <u class="'+(d<0?'dn':'up')+'">'+(d<0?'▼':'▲')+won(Math.abs(d))+'</u>':'')+'</span>'}).join('')+(st==='done'?'<i>→</i><span class="ok">✓ 계약 '+won(c.svc||0)+'</span>':'')+'</div>'}
 /* ---------- ERP 내역 붙여 넣기 (자재 · 기기 · 설치비) — 앱 안에서 바로 읽고 합계 ---------- */
 var ERPD=null,ERPK=[['자재','자재 · 기기'],['노무','노무비'],['경비','경비'],['관리','일반관리비']];
-var ERPH={n:/품명|자재명|품목|명칭|항목|내역|모델명/,s:/규격|사양|모델|형식/,q:/수량/,u:/단위/,p:/단가/,a:/금액|공급가|합계금액/,k:/구분|분류|공종/};
-function erpNum(v){var t=String(v==null?'':v).replace(/[^\d.\-]/g,'');var n=parseFloat(t);return isNaN(n)?null:n}
-function erpKind(k,n){var t=String(k||'')+' '+String(n||'');if(/관리비/.test(t))return '관리';if(/노무|인건|인부|시공비|설치비|공임|인력/.test(t))return '노무';if(/경비|운반|장비|출장|식대|공구|차량/.test(t))return '경비';return '자재'}
-function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');var L=txt.split('\n').filter(function(l){return l.trim()});if(!L.length)return null;
-  var tab=L.some(function(l){return l.indexOf('\t')>=0}),R=L.map(function(l){return (tab?l.split('\t'):l.split(/\s{2,}|,/)).map(function(x){return x.trim()})});
-  var hi=-1,m={};for(var i=0;i<Math.min(R.length,6)&&hi<0;i++){var mm={},hit=0;R[i].forEach(function(v,j){Object.keys(ERPH).forEach(function(k){if(mm[k]===undefined&&v&&ERPH[k].test(v)){mm[k]=j;hit++}})});if(hit>=2){hi=i;m=mm}}
-  var rows=[],tot=null;
-  R.slice(hi+1).forEach(function(r){var g=function(k){return m[k]===undefined?'':r[m[k]]||''},n,s,q,u,p,a,k;
-    if(hi>=0){n=g('n');s=g('s');u=g('u');k=g('k');q=erpNum(g('q'));p=erpNum(g('p'));a=erpNum(g('a'))}
-    else{var nums=[],txts=[];r.forEach(function(v){var x=erpNum(v);if(v&&x!==null&&/^[\d,.\-\s원₩]+$/.test(v))nums.push(x);else if(v)txts.push(v)});n=txts[0]||'';s=txts[1]||'';u='';k='';a=nums.length?nums[nums.length-1]:null;p=nums.length>1?nums[nums.length-2]:null;q=nums.length>2?nums[nums.length-3]:null}
-    if(!n&&a===null)return;
-    if(/소\s*계|합\s*계|총\s*계|총\s*액/.test(n+' '+k)){if(a!==null&&/합\s*계|총\s*계|총\s*액/.test(n+' '+k))tot=a;return}
-    if(a===null&&q!==null&&p!==null)a=q*p;if(a===null)return;
-    rows.push({n:n,s:s,q:q,u:u,p:p,a:Math.round(a),k:erpKind(k,n),on:1})});
+var ERPH={n:/품명|자재명|품목|명칭|항목|내역|모델명/,s:/규격|사양|모델|형식/,q:/수량/,u:/단위/,p:/단가/,a:/금액|공급가/,k:/구분|분류|공종/,nt:/산출\s*기준|비고|적요/};
+function erpNum(v){var t=String(v==null?'':v).trim();if(!t||!/^[-−]?[\d,]+(\.\d+)?\s*원?$/.test(t))return null;if(t.indexOf(',')<0&&t.replace(/\D/g,'').length>=9)return null;var n=parseFloat(t.replace(/[^\d.\-]/g,''));return isNaN(n)?null:n}
+function erpKind(k,n){var t=String(k||'')+' '+String(n||'');if(/관리비|이윤/.test(t))return '관리';if(/노무|인건|인부|시공비|설치비|공임|인력|배관|배선/.test(t))return '노무';if(/경비|운반|장비|출장|식대|공구|차량|보험|안전/.test(t))return '경비';return '자재'}
+function erpCtx(t){t=String(t||'').replace(/\s/g,'');if(/재료|자재/.test(t))return '자재';if(/노무|인건/.test(t))return '노무';if(/경비/.test(t))return '경비';return ''}
+/* 엑셀 복사 글: 탭 구분, 칸 안 줄바꿈은 "..."로 감싸 옴 (세로 병합 글자 '재\n료\n비' 등) */
+function erpTsv(txt){var R=[],r=[],f='',q=false,i=0,ch;
+  var cell=function(x){var seg=x.split('\n').map(function(s){return s.trim()}).filter(Boolean);return seg.every(function(s){return s.length===1})?seg.join(''):seg.join(' ')};
+  while(i<txt.length){ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i+=2;continue}q=false;i++;continue}f+=ch;i++;continue}
+    if(ch==='"'&&f===''){q=true;i++;continue}
+    if(ch==='\t'){r.push(cell(f));f='';i++;continue}
+    if(ch==='\n'){r.push(cell(f));R.push(r);r=[];f='';i++;continue}
+    f+=ch;i++}
+  r.push(cell(f));R.push(r);return R}
+function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');if(!txt.trim())return null;
+  var R=txt.indexOf('\t')>=0?erpTsv(txt):txt.split('\n').map(function(l){return l.split(/\s{2,}/).map(function(x){return x.trim()})});
+  R=R.filter(function(r){return r.some(function(v){return v})});if(!R.length)return null;
+  var sq=function(v){return String(v||'').replace(/\s/g,'')},isPA=function(v){return /단가|금액/.test(sq(v))};
+  /* 제목 줄: 한 줄 또는 두 줄(위 '자재 | 노무비', 아래 '단가 | 금액') */
+  var hd=function(i){var T=R[i],B=R[i+1]||[],two=B.filter(isPA).length>=2&&T.filter(isPA).length<2,H=[],carry='',n=Math.max(T.length,two?B.length:0);
+    for(var j=0;j<n;j++){var t=sq(T[j]),b=two?sq(B[j]):'';if(t)carry=t;H.push(two?(b?(t||carry)+' '+b:t):t)}return {H:H,two:two}};
+  var hi=-1,m={},G=[];
+  for(var i=0;i<Math.min(R.length,20)&&hi<0;i++){var h=hd(i),mm={},hit=0,am=[];
+    h.H.forEach(function(w,j){if(!w)return;Object.keys(ERPH).forEach(function(k){if(k==='a'){if(ERPH.a.test(w)&&!/단가/.test(w))am.push([j,w]);return}if(k==='p'){if(/단가/.test(w)&&mm.p===undefined){mm.p=j;hit++}return}if(mm[k]===undefined&&ERPH[k].test(w)){mm[k]=j;hit++}})});
+    var gg=[];am.forEach(function(x){var c=erpCtx(x[1].split(' ')[0]);if(c&&h.two&&!gg.some(function(g){return g.k===c})){var pc=h.H.findIndex(function(w){return w&&/단가/.test(w)&&erpCtx(w.split(' ')[0])===c});gg.push({k:c,a:x[0],p:pc<0?undefined:pc})}});
+    if(gg.length>=2){G=gg;mm.a=gg[0].a;delete mm.p;hit++}
+    else if(am.length){var best=am.filter(function(x){return /견적|최종|공급가|합계금액/.test(x[1])})[0]||am[am.length-1];mm.a=best[0];hit++}
+    if(hit>=2&&mm.a!==undefined){hi=h.two?i+1:i;m=mm}}
+  var SKIP=/^(소계|계|합계|총계|총액|누계|총합계|부가세|부가가치세|vat|공급가액|page)$/i,TOT=/^(합계|총계|총액|총합계|견적금액|최종금액)$/,META=/견적번호|제공처|담당자|일자|날짜|작성일|고객명|현장명|공사명|수신|발신|전화|사업자|주소/,NOTE=/%|\s\+\s|=/;
+  var cols=['q','p','a'].map(function(k){return m[k]}).concat(G.map(function(g){return g.a}),G.map(function(g){return g.p})).filter(function(x){return x!==undefined}),firstNum=cols.length?Math.min.apply(null,cols):99;
+  var rows=[],tot=null,ctx='';
+  R.slice(hi+1).forEach(function(r){var n='',s='',q=null,u='',p=null,a=null,kc='',labels=[],nt='';
+    if(META.test(sq(r.filter(Boolean)[0]||'')))return;
+    if(hi>=0){
+      var tx=[],nts=[];r.forEach(function(v,j){if(v&&j<firstNum&&j!==m.s&&j!==m.u&&j!==m.k&&j!==m.nt&&erpNum(v)===null)(NOTE.test(v)?nts:tx).push(v)});
+      if(m.n!==undefined&&m.s!==undefined&&r[m.n]){n=r[m.n];labels=tx.filter(function(x){return x!==n})}else{n=tx.length?tx[tx.length-1]:'';labels=tx.slice(0,-1)}
+      s=m.s!==undefined?r[m.s]||'':'';u=m.u!==undefined?r[m.u]||'':'';kc=m.k!==undefined?r[m.k]||'':'';
+      q=m.q!==undefined?erpNum(r[m.q]):null;p=m.p!==undefined?erpNum(r[m.p]):null;a=m.a!==undefined?erpNum(r[m.a]):null;
+      if(m.nt!==undefined&&r[m.nt])nt=r[m.nt];else if(nts.length)nt=nts[0];else if(!G.length){for(var j=m.a+1;j<r.length;j++)if(r[j]&&erpNum(r[j])===null){nt=r[j];break}}
+    }else{
+      var nums=[],tx2=[];r.forEach(function(v){var x=erpNum(v);if(x!==null)nums.push(x);else if(v)tx2.push(v)});
+      n=tx2[0]||'';s=tx2[1]||'';a=nums.length?nums[nums.length-1]:null;
+      if(nums.length>=3&&Math.abs(nums[nums.length-3]*nums[nums.length-2]-a)<=Math.max(1,a*.01)){q=nums[nums.length-3];p=nums[nums.length-2]}
+    }
+    labels.forEach(function(l){var c=erpCtx(l);if(c)ctx=c});
+    var nn=sq(n);if(/^(\S\s)+\S$/.test(n))n=nn;
+    if(TOT.test(nn)){var tv=G.length?G.reduce(function(t,g){return t+(erpNum(r[g.a])||0)},0):a;if(tv)tot=tv;return}
+    if(SKIP.test(nn)||!nn||META.test(nn))return;
+    if(G.length){G.forEach(function(g){var ga=erpNum(r[g.a]);if(!ga)return;rows.push({n:n,s:s||nt,q:q,u:u,p:g.p!==undefined?erpNum(r[g.p]):null,a:Math.round(ga),k:/관리비|이윤/.test(nn)?'관리':g.k,on:1})});return}
+    if(erpCtx(nn)&&nn.length<=4&&!labels.length&&a===null){ctx=erpCtx(nn);return}
+    if(a===null&&q!==null&&p!==null)a=q*p;if(a===null||a===0)return;
+    var k=/관리비|이윤/.test(nn)?'관리':ctx||(kc?erpKind(kc,''):erpKind('',n));
+    rows.push({n:n,s:s||nt,q:q,u:u,p:p,a:Math.round(a),k:k,on:1})});
   if(!rows.length)return null;return {rows:rows,tot:tot,vatEx:1,page:1,at:isoD()}}
-function erpSum(d){var S={자재:0,노무:0,경비:0,관리:0};(d.rows||[]).forEach(function(r){if(r.on)S[r.k]=(S[r.k]||0)+r.a});S.all=S.자재+S.노무+S.경비+S.관리;S.inc=d.vatEx?Math.round(S.all*1.1):S.all;return S}
+function erpSum(d){var S={자재:0,노무:0,경비:0,관리:0};(d.rows||[]).forEach(function(r){if(r.on)S[r.k]=(S[r.k]||0)+r.a});S.raw=S.자재+S.노무+S.경비+S.관리;S.cut=0;
+  if(d.tot&&d.tot%1000===0&&S.raw-d.tot>0&&S.raw-d.tot<1000)S.cut=S.raw-d.tot;S.all=S.raw-S.cut;S.inc=d.vatEx?Math.round(S.all*1.1):S.all;return S}
 function erpBox(c){var d=c&&c.erp;return '<details class="erp" id="erpbox"'+(d?'':'')+'><summary>📋 ERP 내역 붙여 넣기 <span>자재 · 기기 · 설치비</span>'+(d?'<em>저장된 '+d.rows.length+'줄</em>':'')+'</summary>'
   +'<ol class="erps"><li>ERP 엑셀에서 표를 끌어서 고르고 <b>Ctrl+C</b></li><li>아래 칸을 누르고 <b>Ctrl+V</b></li><li>확인 후 <b>설치비 칸에 넣기</b> → <b>저장</b></li></ol>'
   +'<textarea id="erp-in" rows="3" placeholder="여기에 붙여 넣기 (Ctrl+V)"></textarea><div id="erp-res">'+(d?erpRes(d):'')+'</div></details>'}
 function erpRes(d){var S=erpSum(d),dif=d.tot!==null&&d.tot!==undefined?d.tot-S.all:null;
   return '<div class="erpsum"><div><span>자재 · 기기</span><b>'+won(S.자재)+'</b></div><div><span>노무비</span><b>'+won(S.노무)+'</b></div><div><span>경비 · 관리비</span><b>'+won(S.경비+S.관리)+'</b></div><div class="t"><span>합계 '+(d.vatEx?'(VAT 별도)':'(VAT 포함)')+'</span><b>'+won(S.all)+'</b></div></div>'
-   +(dif!==null?'<div class="erpck '+(Math.abs(dif)<10?'ok':'bad')+'">'+(Math.abs(dif)<10?'✓ ERP 합계 '+won(d.tot)+'원과 같아요':'⚠ ERP 합계 '+won(d.tot)+'원과 '+won(Math.abs(dif))+'원 달라요 (빠진 줄이 있는지 확인)')+'</div>':'')
+   +(dif!==null?'<div class="erpck '+(Math.abs(dif)<10?'ok':'bad')+'">'+(Math.abs(dif)<10?'✓ ERP 합계 '+won(d.tot)+'원과 같아요'+(S.cut?' (천원 미만 절사 '+won(S.cut)+'원)':''):'⚠ ERP 합계 '+won(d.tot)+'원과 '+won(Math.abs(dif))+'원 달라요 (빠진 줄이 있는지 확인)')+'</div>':'')
    +'<div class="erpt"><table><colgroup><col class="c1"><col class="c2"><col><col class="c4"><col class="c5"><col class="c6"></colgroup><tr><th></th><th>구분</th><th>품명 · 규격</th><th>수량</th><th>단가</th><th>금액</th></tr>'+d.rows.map(function(r,i){return '<tr class="'+(r.on?'':'off')+'"><td><input type="checkbox" data-erpon="'+i+'"'+(r.on?' checked':'')+' aria-label="포함"></td><td><select data-erpk="'+i+'">'+ERPK.map(function(k){return '<option value="'+k[0]+'"'+(r.k===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></td><td><b>'+esc(r.n)+'</b>'+(r.s?'<span>'+esc(r.s)+'</span>':'')+(r.q!==null&&r.q!==undefined?'<span class="erq">'+esc(String(r.q))+(r.u?' '+esc(r.u):'')+(r.p!==null&&r.p!==undefined?' × '+won(r.p):'')+'</span>':'')+'</td><td>'+(r.q!==null&&r.q!==undefined?esc(String(r.q))+(r.u?' '+esc(r.u):''):'-')+'</td><td>'+(r.p!==null&&r.p!==undefined?won(r.p):'-')+'</td><td><b>'+won(r.a)+'</b></td></tr>'}).join('')+'</table></div>'
    +'<div class="erpop"><label class="ck"><input type="checkbox" id="erp-vat"'+(d.vatEx?' checked':'')+'> ERP 금액은 VAT 별도</label><label class="ck"><input type="checkbox" id="erp-page"'+(d.page?' checked':'')+'> 견적서 뒤에 산출 내역 쪽 붙이기</label></div>'
    +'<div class="erpb"><button type="button" class="btn" id="b-erpclr">비우기</button><button type="button" class="btn pri" id="b-erpput">설치비 칸에 넣기 · '+won(S.inc)+'원 (VAT 포함)</button></div>'}
@@ -1283,14 +1323,16 @@ function erpShow(){var e=$('#erp-res');if(e)e.innerHTML=ERPD?erpRes(ERPD):''}
 function erpPut(){if(!ERPD)return;var S=erpSum(ERPD),f=ERPD.vatEx?1:1/1.1,set=function(id,v){var e=$('#f-'+id);if(e)e.value=v?won(Math.round(v*f)):''};
   set('mat',S.자재);set('labor',S.노무);set('exp',S.경비);set('admin',S.관리);setAmt('inst',S.inc);chgCheck();qRender();toast('설치비 '+won(S.inc)+'원 (VAT 포함)을 넣었어요. 저장을 눌러야 남아요',5000)}
 function docErp(c,k){var d=c.erp;if(!d||!d.page)return '';var R=d.rows.filter(function(r){return r.on}),S=erpSum(d),PER=k==='basic'?20:24,out='',np=Math.ceil(R.length/PER);if(!R.length)return '';
-  var cls=k==='basic'?'pg bs erpd':k==='form'?'pg fm erpd':'pg erpd',vt=d.vatEx?'부가가치세 별도':'부가가치세 포함',kn=function(r){return (ERPK.find(function(x){return x[0]===r.k})||[0,''])[1]};
+  var qd=R.some(function(r){return (r.q!==null&&r.q!==undefined)||(r.p!==null&&r.p!==undefined)}),cls=k==='basic'?'pg bs erpd':k==='form'?'pg fm erpd':'pg erpd',vt=d.vatEx?'부가가치세 별도':'부가가치세 포함',kn=function(r){return (ERPK.find(function(x){return x[0]===r.k})||[0,''])[1]};
   for(var i=0;i<R.length;i+=PER){var last=i+PER>=R.length,pn=np>1?' ('+(i/PER+1)+'/'+np+')':'';
     var body=(k==='basic'?'<h1 class="eh">산출내역서</h1><p class="intro"><b>'+esc(c.name)+'</b> 설치 공사에 대한 설치비 산출 내역입니다.</p><h2>Ⅱ.설치비 산출 내역'+pn+'<span class="rt">(단위: 원, '+vt+')</span></h2>'
        :'<h1>산 출 내 역 서</h1><table class="einf"><tr><th>수 신</th><td><b>'+esc(c.name)+'</b>'+(c.title?' '+esc(c.title):'')+'</td><th>일 자</th><td>'+esc(cov.date||ymd())+'</td></tr><tr><th>건 명</th><td colspan="3">설치비 산출 내역'+pn+'</td></tr></table><div class="eu">(단위: 원, '+vt+')</div>')
-     +'<table class="etb"><colgroup><col style="width:6%"><col style="width:12%"><col><col style="width:15%"><col style="width:7%"><col style="width:7%"><col style="width:12%"><col style="width:14%"></colgroup><tr><th>No</th><th>구분</th><th>품명</th><th>규격</th><th>수량</th><th>단위</th><th>단가</th><th>금액</th></tr>'
+     +(qd?'<table class="etb"><colgroup><col style="width:6%"><col style="width:12%"><col><col style="width:15%"><col style="width:7%"><col style="width:7%"><col style="width:12%"><col style="width:14%"></colgroup><tr><th>No</th><th>구분</th><th>품명</th><th>규격</th><th>수량</th><th>단위</th><th>단가</th><th>금액</th></tr>'
      +R.slice(i,i+PER).map(function(r,j){return '<tr><td>'+(i+j+1)+'</td><td>'+kn(r)+'</td><td class="l">'+esc(r.n)+'</td><td class="l">'+esc(r.s||'')+'</td><td>'+(r.q!==null&&r.q!==undefined?esc(String(r.q)):'')+'</td><td>'+esc(r.u||'')+'</td><td class="r">'+(r.p!==null&&r.p!==undefined?won(r.p):'')+'</td><td class="r">'+won(r.a)+'</td></tr>'}).join('')
-     +(last?'<tr class="sm"><td colspan="7">소 계</td><td class="r">'+won(S.all)+'</td></tr>':'')+'</table>'
-     +(last?'<table class="esum"><tr><th>구 분</th><th>금 액</th></tr>'+[['자재 · 기기비',S.자재],['노 무 비',S.노무],['경 비',S.경비],['일반관리비',S.관리]].filter(function(x){return x[1]}).map(function(x){return '<tr><td>'+x[0]+'</td><td class="r">'+won(x[1])+'원</td></tr>'}).join('')
+     :'<table class="etb"><colgroup><col style="width:7%"><col style="width:16%"><col style="width:27%"><col><col style="width:18%"></colgroup><tr><th>No</th><th>구분</th><th>항목</th><th>산출 기준</th><th>금액</th></tr>'
+     +R.slice(i,i+PER).map(function(r,j){return '<tr><td>'+(i+j+1)+'</td><td>'+kn(r)+'</td><td class="l">'+esc(r.n)+'</td><td class="l">'+esc(r.s||'')+'</td><td class="r">'+won(r.a)+'</td></tr>'}).join(''))
+     +(last?'<tr class="sm"><td colspan="'+(qd?7:4)+'">소 계</td><td class="r">'+won(S.raw)+'</td></tr>':'')+'</table>'
+     +(last?'<table class="esum"><tr><th>구 분</th><th>금 액</th></tr>'+[['자재 · 기기비',S.자재],['노 무 비',S.노무],['경 비',S.경비],['일반관리비',S.관리],['천원 미만 절사',-S.cut]].filter(function(x){return x[1]}).map(function(x){return '<tr><td>'+x[0]+'</td><td class="r">'+won(x[1])+'원</td></tr>'}).join('')
        +'<tr class="'+(d.vatEx?'':'new')+'"><td><b>합 계</b>'+(d.vatEx?' (VAT 별도)':' (VAT 포함)')+'</td><td class="r"><b>'+won(S.all)+'원</b></td></tr>'+(d.vatEx?'<tr class="new"><td><b>설치비 (VAT 포함)</b></td><td class="r"><b>'+won(S.inc)+'원</b></td></tr>':'')+'</table><div class="enote">* 위 금액은 견적서의 설치비(1회)와 같습니다.</div>':'');
     out+='<section class="'+cls+'">'+(k==='form'?'<div class="hd"></div><div class="bd">'+body+'</div>':body)+'</section>'}
   return out}
