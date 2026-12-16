@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217170000">
+<meta name="renew-ver" content="20261217180000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -267,9 +267,9 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .qcmp{padding:9px 16px;font-size:13px;background:var(--info-bg);color:var(--ink);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;word-break:keep-all}
 .qcmp[hidden]{display:none}
 .selbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--acc2);border-radius:10px;font-weight:600}
-.pdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pdgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:700px){.pdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pdcard{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0;font:inherit;color:var(--ink)}
-.pdcard:hover{border-color:var(--acc);background:var(--acc2)}.pdcard b{font-size:15px}.pdcard .s{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdcard .pl{display:flex;gap:6px;flex-wrap:wrap}
+.pdcard:hover{border-color:var(--acc);background:var(--acc2)}.pdcard b{font-size:15px}.pdcard .s{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdcard .pl{display:flex;gap:6px;flex-wrap:wrap}.pdcard{flex-direction:row;align-items:center;gap:12px}.pdcard .pi{flex:none;width:44px;height:44px;border-radius:10px;background:var(--acc2);display:flex;align-items:center;justify-content:center}.pdcard .pi img{width:30px;height:30px}.pdcard .pt{display:flex;flex-direction:column;gap:5px;min-width:0}
 .pdprev{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#8b93a5}.pdsc{width:794px;transform-origin:top left}.pdsc .pg{margin:0 0 8px;box-shadow:none}
 .pdfl{display:flex;flex-direction:column;gap:6px}.pdfl>div{display:flex;gap:6px;align-items:center}.pdfl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .pdpick .chip .x{font-size:11px;color:var(--mut);margin-left:4px}.pdpick .chip[aria-pressed="true"] .x{color:inherit;opacity:.8}
@@ -912,12 +912,12 @@ function blobUrl(b){return new Promise(function(res){var r=new FileReader();r.on
 async function loadPimg(paths){await Promise.all(paths.filter(function(x){return x&&!PIMG[x]}).map(async function(x){try{var r=await sb.storage.from('company-docs').download(x);if(!r.error&&r.data)PIMG[x]=await blobUrl(r.data)}catch(e){}}))}
 function prodPaths(ids){var a=[];ids.forEach(function(id){var c=contracts.find(function(x){return x.id===id});(c&&c.prods||[]).forEach(function(pid){var p=prodOf(pid);(p&&p.files||[]).forEach(function(f){a.push(f.path)})})});return a}
 function renderPd(){
-  var adm=me&&me.role==='admin',L=products();
-  $('#v-pd').innerHTML='<div class="card"><h2>제안 상품 안내서 <span class="cnt">견적서 편집에서 상품을 고르면 견적서 뒤에 같이 붙습니다</span>'+(adm?'<span style="flex:1"></span><button class="btn sm" id="b-pdadd">+ 상품 추가</button>':'')+'</h2>'
-   +'<div class="pdgrid">'+L.map(function(p,i){var n=prodPages(p);return '<button type="button" class="pdcard" data-pdo="'+i+'"><b>'+esc(p.n)+'</b><span class="s">'+(p.d?esc(String(p.d).split('\n')[0]):'설명 없음')+'</span><span class="pl">'+(n?'<span class="pill done">안내 '+n+'쪽</span>':'<span class="pill far">자료 준비 중</span>')+(p.files&&p.files.length?'<span class="pill quote">사진 '+p.files.length+'장</span>':'')+'</span></button>'}).join('')+'</div>'
-   +'<div class="empty" style="margin-top:8px">'+(adm?'상품을 눌러 설명·좋아지는 점·설치 구성을 적거나, 안내 자료를 <b>사진(JPG·PNG)</b>으로 올리세요. 한 장이 견적서 한 쪽이 됩니다.':'자료는 전체 관리자가 올립니다.')+'</div></div>'}
+  $('#v-pd').innerHTML='<div class="card"><h2>제안 상품 안내서 <span class="cnt">상품을 누르면 안내서를 볼 수 있어요</span></h2>'
+   +'<div class="pdgrid">'+PCATS.map(function(n){var P=PCAT[n],k=P&&P.real?(docGuide(n).match(/<section/g)||[]).length:0;return '<button type="button" class="pdcard" data-pdo="'+esc(n)+'"><span class="pi"><img src="'+(IMG['i_'+(P&&P.ic||'shield')]||'')+'" alt=""></span><span class="pt"><b>'+esc(n)+'</b><span class="pl">'+(k?'<span class="pill done">안내서 '+k+'쪽</span>':'<span class="pill far">자료 준비 중</span>')+'</span></span></button>'}).join('')+'</div></div>'}
 async function savePd(L){await saveCompany({products:L})}
-async function openPd(i){prodIdx=+i;var p=products()[prodIdx];if(!p)return;$('#t-pd').textContent=p.n;open('ov-pd');renderPdModal();await loadPimg((p.files||[]).map(function(f){return f.path}));if(prodIdx===+i)renderPdModal()}
+async function openPd(n){var g=docGuide(n);$('#t-pd').textContent=n+' 상품 안내서';open('ov-pd');
+  $('#pd-body').innerHTML=g?'<div class="pdprev"><style>'+DOCCSS+'</style><div class="pdsc">'+g+'</div></div>':'<div class="empty">아직 자료가 없어요. 자료를 주시면 반영해 드려요.</div>';
+  var sc=$('.pdsc');if(sc){var lay=function(){var W=sc.parentNode.clientWidth,H=$('#pd-body').clientHeight-24,k=Math.min(1,W/794,H>300?H/1123:1);sc.style.transformOrigin='top left';sc.style.transform='scale('+k+')';sc.style.marginLeft=Math.max(0,(W-794*k)/2)+'px';sc.parentNode.style.height=(sc.offsetHeight*k)+'px'};lay();setTimeout(lay,60)}}
 function renderPdModal(){
   var p=products()[prodIdx];if(!p)return;var adm=me&&me.role==='admin';
   var prev=prodPages(p)?'<div class="pdprev"><style>'+DOCCSS+'</style><div class="pdsc">'+docProd(p)+'</div></div>':'<div class="empty dnone">아직 안내 자료가 없습니다.'+(adm?' 아래에서 설명을 적거나 사진을 올려 주세요.':'')+'</div>';
@@ -1060,7 +1060,14 @@ function openEdit(id){
    '<div class="qw"><div class="qmain">'+
    (id?recBox(c):'')+
    sec(1,'견적 유형')+'<div class="qt" id="qt">'+QTYPES.map(function(q){return '<button type="button" data-qt="'+q[0]+'" style="--qc:'+q[3]+';--qb:'+q[4]+'" aria-pressed="'+(q[0]===qType)+'"><b><i>'+q[2]+'</i>'+q[0]+'</b><span>'+q[1]+'</span></button>'}).join('')+'</div></div>'+
-   sec(2,'고객 · 계약 기본정보','','<button type="button" class="btn sm qrst" id="b-qrst" title="이 창에 입력한 칸을 모두 비웁니다">↺ 입력 초기화</button>')+'<div class="grid g3">'+
+   sec(2,'제안 상품','고르면 그 상품 제안서로 만들어져요')+'<div class="grid">'+
+   '<div class="fld full"><div class="chips" id="pcat">'+PCATS.map(function(n){return '<button type="button" class="chip" data-pcat="'+esc(n)+'" aria-pressed="'+(pcatOf(c)===n)+'">'+esc(n)+'</button>'}).join('')+'</div></div>'+
+   F('bellKind','설치 방식',c.bellKind||'',{type:'select',opts:[['','표시 안 함'],['유선','유선'],['무선','무선']]})+
+   F('bellMode','견적 방식',c.bellMode||'rent',{type:'select',opts:[['rent','렌탈 (월 서비스료 + 설치비)'],['sale','매각 (기기비 + 설치비)'],['both','렌탈 · 매각 비교']]})+
+   F('bellNote','구성 (견적표 비고)',c.bellNote||'',{full:1,ph:'예) 비상버튼 20개 + 리더기 7개'})+
+   F('bsiL','매각 설치비 · 견적 (비교일 때)',c.bsiL||0,{type:'money'})+F('bsi','매각 설치비 · 제안 (비교일 때)',c.bsi||0,{type:'money'})+
+   '</div></div>'+
+   sec(3,'고객 · 계약 기본정보','','<button type="button" class="btn sm qrst" id="b-qrst" title="이 창에 입력한 칸을 모두 비웁니다">↺ 입력 초기화</button>')+'<div class="grid g3">'+
    (id?F('name','고객명(계약처)',c.name||'',{req:1,full:1}):'<div class="fld full"><label for="f-name">고객명(계약처) 선택 <span class="req">*</span></label><input id="f-name" list="mlist" autocomplete="off" placeholder="이름이나 고객코드를 입력해 목록에서 고르세요">'+masterList()+'<span class="h">목록에서 고르면 고객코드, 담당, 계약번호, 서비스료가 자동으로 채워집니다. 목록에 없으면 이름을 직접 입력해도 됩니다.</span><div class="note" id="pickInfo" hidden style="background:var(--ok-bg);color:var(--ok)"></div></div>')+
    F('contractNo','계약번호',c.contractNo||'')+F('custCode','고객코드',c.custCode||'')+
    F('kind','업종',c.kind||KINDS[0],{type:'select',opts:KINDS.map(function(k){return [k,k]})})+
@@ -1075,7 +1082,7 @@ function openEdit(id){
    F('effDate','변경 적용일',c.effDate||'',{type:'date',hint:'새 금액이 적용되는 날'})+
    F('status','진행 상태',stOf(c),{type:'select',opts:Object.keys(ST).map(function(k){return [k,ST[k]]})})+
    '</div></div>'+
-   sec(3,'금액 비교','증감은 자동 계산')+
+   sec(4,'금액 비교','증감은 자동 계산')+
    '<div class="qtool"><div class="seg" id="vatseg"><span class="sl">입력 기준</span><button type="button" data-vat="in" aria-pressed="true">VAT 포함</button><button type="button" data-vat="ex" aria-pressed="false">VAT 별도</button></div>'+
    '<div class="qpct"><span>월 서비스료에</span><input id="q-pct" type="number" inputmode="decimal" value="5" min="0" step="0.5" aria-label="조정 비율"><span>%</span><select id="q-dir" aria-label="인상 또는 인하"><option value="up">인상</option><option value="down">인하</option></select><select id="q-unit" aria-label="절사 단위"><option value="1">원 단위</option><option value="10">십원 절사</option><option value="100" selected>백원 절사</option><option value="1000">천원 절사</option></select><button class="btn sm" type="button" id="b-qpct">적용</button></div>'+
    '<button class="btn sm" type="button" id="b-qsame">기존 금액 그대로</button></div>'+
@@ -1085,15 +1092,10 @@ function openEdit(id){
    '<div class="crow ct"><div class="cl"><b>1회성 합계</b></div><div class="ctv" id="co-b"></div><div class="ctv" id="co-l"></div><div class="ctv" id="co-n"></div><div class="cd" id="co-d"></div><div class="cp"></div></div></div>'+
    '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 · <b>견적</b> = 처음 낸 금액, <b>제안</b> = 최종 금액 (같으면 견적 칸은 비움)</div>'+
    '<div id="chgslot"></div></div>'+
-   sec(4,'사유 · 특이사항')+'<div class="chips" id="qrs"></div><div class="grid">'+
+   sec(5,'사유 · 특이사항')+'<div class="chips" id="qrs"></div><div class="grid">'+
    F('reason','변경 사유',c.reason||'',{type:'area',full:1,ph:'위 버튼을 누르거나 직접 입력'})+
    F('memo','특이사항 · 고객 요청',c.memo||'',{type:'area',full:1,ph:'예) 3월 1일부터 적용 희망, 계약서 원본 회수 필요'})+
    
-   '<div class="fld full"><label>제안 상품 <span class="h" style="font-weight:600">(고르면 그 상품 제안서로 만들어져요)</span></label><div class="chips" id="pcat">'+PCATS.map(function(n){return '<button type="button" class="chip" data-pcat="'+esc(n)+'" aria-pressed="'+(pcatOf(c)===n)+'">'+esc(n)+'</button>'}).join('')+'</div></div>'+
-   F('bellKind','설치 방식',c.bellKind||'',{type:'select',opts:[['','표시 안 함'],['유선','유선'],['무선','무선']]})+
-   F('bellMode','견적 방식',c.bellMode||'rent',{type:'select',opts:[['rent','렌탈 (월 서비스료 + 설치비)'],['sale','매각 (기기비 + 설치비)'],['both','렌탈 · 매각 비교']]})+
-   F('bellNote','구성 (견적표 비고)',c.bellNote||'',{full:1,ph:'예) 비상버튼 20개 + 리더기 7개'})+
-   F('bsiL','매각 설치비 · 견적 (비교일 때)',c.bsiL||0,{type:'money'})+F('bsi','매각 설치비 · 제안 (비교일 때)',c.bsi||0,{type:'money'})+
    '</div></div>'+
    '<details><summary>견적서에 더 넣을 내용 (선택)</summary><div class="grid">'+
    F('tags','분류 (쉼표로 구분)',tagsOf(c).join(', '),{full:1,ph:'예) 재계약(초중고), 매각상품'})+
@@ -1277,13 +1279,13 @@ var TPLS=[['auto','자동'],['basic','기본형'],['prop','제안형'],['work','
 function eff(c){var s=settings;function p(k){return String(c[k]||s[k]||'').replace('손해가 발생시','손해가 발생할 경우')}return {scope:p('scope'),pay:p('pay'),deposit:p('deposit'),damage:p('damage'),special:p('special')}}
 var PCATS=['로봇','CCTV','비상벨','AED','근태','방범','몰카점검','금고'];
 var PCAT={
-'비상벨':{ic:'btn',doc:'보안시스템 제안서',svc:'비상통보',svi:'bell',h:['위급할 때 한 번만 누르면,','에스원이 바로 달려갑니다'],ld:'첨단 보안시스템 · 관제센터 · 출동요원이 하나로 연결된 비상통보 서비스입니다.',d:'위급상황 발생 시 비상버튼을 누르면 관제센터에 즉시 신호가 전송되고, 실상황으로 판단되면 112 · 119에 통보하고 출동요원이 현장으로 갑니다.',fl:[['btn','비상버튼','위급상황 시<br>버튼을 누름'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응'],['siren','112 · 119 통보','실상황이면<br>경찰 · 소방 출동']],eq:[['chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송'],['btn','비상버튼','위급상황 시 누르면<br>비상신호 전송'],['lamp','비상램프','이상 발생 시<br>점멸로 알림'],['reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비']]},
+'비상벨':{real:1,ic:'btn',doc:'보안시스템 제안서',svc:'비상통보',svi:'bell',h:['위급할 때 한 번만 누르면,','에스원이 바로 달려갑니다'],ld:'첨단 보안시스템 · 관제센터 · 출동요원이 하나로 연결된 비상통보 서비스입니다.',d:'위급상황 발생 시 비상버튼을 누르면 관제센터에 즉시 신호가 전송되고, 실상황으로 판단되면 112 · 119에 통보하고 출동요원이 현장으로 갑니다.',fl:[['btn','비상버튼','위급상황 시<br>버튼을 누름'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응'],['siren','112 · 119 통보','실상황이면<br>경찰 · 소방 출동']],eq:[['chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송'],['btn','비상버튼','위급상황 시 누르면<br>비상신호 전송'],['lamp','비상램프','이상 발생 시<br>점멸로 알림'],['reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비']]},
 'CCTV':{ic:'cam',doc:'보안시스템 제안서',svc:'영상보안',svi:'cam',h:['언제 어디서나,','현장을 눈으로 확인합니다'],ld:'고화질 카메라와 녹화 장비, 모바일 앱으로 현장을 지키는 영상보안 서비스입니다.',d:'카메라가 현장을 24시간 촬영 · 녹화하고, 휴대폰 앱으로 실시간 영상과 지난 영상을 언제든 확인할 수 있습니다.',fl:[['cam','촬영','카메라가<br>24시간 촬영'],['chip','녹화 저장','녹화기에<br>영상 보관'],['center','원격 확인','앱 · 모니터로<br>실시간 확인'],['car','이상 시 대응','필요 시<br>출동 · 조치']],eq:[['cam','카메라','실내 · 실외<br>고화질 촬영'],['chip','녹화기','영상 저장<br>및 재생'],['center','모니터','현장 영상<br>한눈에 확인'],['reader','모바일 앱','어디서나<br>영상 확인']]},
 '방범':{ic:'shield',doc:'보안시스템 제안서',svc:'무인경비',svi:'shield',h:['침입이 감지되면,','에스원이 바로 출동합니다'],ld:'감지기 · 관제센터 · 출동요원이 하나로 연결된 무인경비 서비스입니다.',d:'경비 구역에 침입이나 이상 상황이 감지되면 관제센터에 즉시 신호가 전송되고, 출동요원이 현장으로 가서 대응합니다.',fl:[['chip','감지','감지기가<br>이상 신호 감지'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응'],['siren','112 통보','실상황이면<br>경찰 출동']],eq:[['chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송'],['shield','감지기','침입 · 움직임<br>문 열림 감지'],['lamp','경보 장치','이상 발생 시<br>경보 · 점멸'],['reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비']]},
 '근태':{ic:'reader',doc:'보안시스템 제안서',svc:'출입 · 근태',svi:'reader',h:['출퇴근 기록을,','정확하고 간편하게'],ld:'출입 인증과 근태 기록을 한 번에 처리하는 출입 · 근태관리 서비스입니다.',d:'카드나 지문으로 출입을 인증하면 출퇴근 시간이 자동으로 기록되고, 관리 프로그램에서 근태 현황을 바로 확인할 수 있습니다.',fl:[['reader','인증','카드 · 지문으로<br>출입 인증'],['chip','자동 기록','출퇴근 시간<br>자동 저장'],['center','현황 확인','관리 프로그램에서<br>근태 확인'],['chart','자료 활용','근태 자료<br>내려받기']],eq:[['reader','리더기','카드 · 지문<br>인증'],['door','출입문 연동','인증 시<br>문 열림'],['chip','관리 장치','기록 저장<br>및 전송'],['center','관리 프로그램','근태 현황<br>조회 · 관리']]},
 '금고':{ic:'safe',doc:'보안시스템 제안서',svc:'금고 보안',svi:'safe',h:['중요한 자산을,','안전하게 지킵니다'],ld:'튼튼한 금고와 감지기, 관제센터가 함께 지키는 금고 보안 서비스입니다.',d:'금고에 충격 · 문 열림 같은 이상이 감지되면 관제센터에 즉시 신호가 전송되고, 출동요원이 현장으로 갑니다.',fl:[['safe','보관','중요 자산<br>금고 보관'],['chip','감지','충격 · 문 열림<br>감지'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응']],eq:[['safe','금고','중요 자산<br>안전 보관'],['chip','금고 감지기','충격 · 문 열림<br>감지'],['lock','잠금장치','허가된 사람만<br>열 수 있게'],['center','관제 연동','이상 시<br>관제센터 전송']]},
 'AED':{ic:'aed',doc:'안심 서비스 제안서',svc:'AED',svi:'aed',h:['심정지 골든타임,','누구나 바로 대응할 수 있게'],ld:'자동심장충격기(AED) 설치부터 점검 · 관리까지 맡는 안심 서비스입니다.',d:'심정지 환자가 생기면 누구나 음성 안내에 따라 자동심장충격기를 쓸 수 있도록 설치하고, 정기 점검으로 늘 쓸 수 있게 관리합니다.',fl:[['aed','장비 꺼냄','보관함에서<br>AED 꺼냄'],['people','음성 안내','안내에 따라<br>패드 부착 · 사용'],['siren','119 신고','동시에<br>119 신고'],['clock','점검 · 관리','정기 점검으로<br>항상 준비']],eq:[['aed','자동심장충격기','음성 안내로<br>누구나 사용'],['bldg','보관함','눈에 잘 띄는 곳<br>설치'],['clock','소모품 관리','패드 · 배터리<br>교체'],['shield','정기 점검','작동 상태<br>확인']]},
-'로봇':{ic:'robot',ek:'AI PATROL ROBOT PROPOSAL',kt:'순찰로봇',doc:'지능형 순찰로봇<br>도입 제안서',svc:'로봇 순찰',svi:'robot',h:['검증된 순찰로봇 + 에스원 관제,','감지부터 통보까지 끊김 없이'],ld:'운행안전인증을 받은 AI 순찰로봇에 에스원 보안관제센터 이중관제를 더한 보안 순찰 서비스입니다.',d:'순찰로봇(R3 뉴비 쉴드)이 정해진 스케줄로 외곽 · 경계 구역을 스스로 순찰하고, AI가 화재 · 쓰러짐 · 군집을 감지하면 관제센터가 영상을 다시 확인해 고객과 유관기관에 알립니다.',fl:[['robot','자율 순찰','스케줄에 따라<br>스스로 순찰'],['cam','AI 위험 감지','화재 · 쓰러짐<br>군집 · 킥보드'],['center','이중관제','관제센터가<br>영상 재확인'],['siren','고객 · 기관 통보','실상황이면<br>즉시 통보']],eq:[['robot','로봇 본체','R3 뉴비 쉴드<br>라이다 · PTZ CCTV'],['bldg','뉴비하우스','야외 무선충전<br>스테이션'],['chip','운영 S/W','배차 · 경로 관리<br>원격 제어 · 알림'],['center','SVMS','실시간 영상<br>모니터링 · 분석']],
+'로봇':{real:1,ga:'AI 보안 순찰 서비스',gd:'지능형 순찰로봇<br>상품 안내서',ic:'robot',ek:'AI PATROL ROBOT PROPOSAL',kt:'순찰로봇',doc:'지능형 순찰로봇<br>도입 제안서',svc:'로봇 순찰',svi:'robot',h:['검증된 순찰로봇 + 에스원 관제,','감지부터 통보까지 끊김 없이'],ld:'운행안전인증을 받은 AI 순찰로봇에 에스원 보안관제센터 이중관제를 더한 보안 순찰 서비스입니다.',d:'순찰로봇(R3 뉴비 쉴드)이 정해진 스케줄로 외곽 · 경계 구역을 스스로 순찰하고, AI가 화재 · 쓰러짐 · 군집을 감지하면 관제센터가 영상을 다시 확인해 고객과 유관기관에 알립니다.',fl:[['robot','자율 순찰','스케줄에 따라<br>스스로 순찰'],['cam','AI 위험 감지','화재 · 쓰러짐<br>군집 · 킥보드'],['center','이중관제','관제센터가<br>영상 재확인'],['siren','고객 · 기관 통보','실상황이면<br>즉시 통보']],eq:[['robot','로봇 본체','R3 뉴비 쉴드<br>라이다 · PTZ CCTV'],['bldg','뉴비하우스','야외 무선충전<br>스테이션'],['chip','운영 S/W','배차 · 경로 관리<br>원격 제어 · 알림'],['center','SVMS','실시간 영상<br>모니터링 · 분석']],
  nt:'본체 · 뉴비하우스(무선충전) · 조종기 포함\n통신 · 보험 · 정기점검 포함\n초기 셋업(운송 · 설치 · 래핑) 포함\n관제용 PC · 모니터 미포함',
  fn:['계약기간 만료 후 연장 시 유지보수 조건은 당사와 협의','중도 해약 시 잔여 서비스료의 20%를 위약금으로 부담 (자동연장 기간 중 해지 제외)']},
 '몰카점검':{ic:'search',doc:'안심 서비스 제안서',svc:'불법촬영 점검',svi:'search',h:['보이지 않는 불안까지,','전문 장비로 찾아냅니다'],ld:'전문 인력과 탐지 장비로 불법촬영 카메라를 찾아내는 점검 서비스입니다.',d:'화장실 · 탈의실 등 점검이 필요한 곳을 전문 인력이 탐지 장비로 꼼꼼히 확인하고, 결과를 보고서로 드립니다.',fl:[['pin','일정 협의','점검 장소<br>일정 협의'],['search','탐지','전문 장비로<br>꼼꼼히 점검'],['shield','확인 · 조치','의심 기기<br>확인 · 조치'],['chart','결과 보고','점검 결과<br>보고서 제공']],eq:[['search','전파 탐지기','숨은 기기의<br>전파 탐지'],['cam','렌즈 탐지기','숨은 렌즈<br>반사광 확인'],['people','전문 인력','교육받은<br>점검 요원'],['chart','점검 보고서','장소별<br>결과 정리']]}};
@@ -1312,11 +1314,11 @@ function robotSpec(kt){
    +'<div class="as"><b>사후 관리</b><span>24시간 A/S 접수</span><span>정기 점검</span><span>원격 지원</span><span>A/S 무상 보증</span></div></div></div>'+bellPn('에스원 · '+esc(kt)+' 제안서','4')+'</section>'}
 function bellHd(n,t,pg){return '<div class="bh"><div><span class="n">'+n+'</span><span class="t">'+t+'</span></div><img src="'+LOGO+'" alt="에스원"></div>'}
 function bellPn(t,n){return '<div class="pn"><span>'+t+'</span><span>'+n+'</span></div>'}
-function docBell(c){
+function docBell(c,gm){
   var d=bellD(c),A=awards(),F2=facts(),fx=function(i){return (F2[i]&&F2[i].n||'')+(F2[i]&&F2[i].u||'')};
   var cat=pcatOf(c)||'비상벨',P=PCAT[cat],rb=cat==='로봇',kindTxt=(P.kt||cat)+(d.kind&&!rb?'('+d.kind+')':'');
-  var p1='<section class="pg blc c1"><div class="tp"></div><div class="ln"></div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="ek">'+(P.ek||'SECURITY SYSTEM PROPOSAL')+'</div><div class="bic2"></div><div class="bic"><img src="'+(IMG['wb_'+P.ic]||'')+'" alt=""></div><div class="bp"></div><div class="rd"></div>'
-   +'<div class="tx"><i></i><div class="a">'+esc(d.to)+' '+esc(kindTxt)+'</div><div class="b'+(P.doc.indexOf('<br>')>0?' b2':'')+'">'+P.doc+'</div><div class="d">'+esc(d.dt)+'</div></div>'
+  var p1='<section class="pg blc c1"><div class="tp"></div><div class="ln"></div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="ek">'+(gm?'SECURITY SERVICE GUIDE':(P.ek||'SECURITY SYSTEM PROPOSAL'))+'</div><div class="bic2"></div><div class="bic"><img src="'+(IMG['wb_'+P.ic]||'')+'" alt=""></div><div class="bp"></div><div class="rd"></div>'
+   +'<div class="tx"><i></i><div class="a">'+(gm?esc(P.ga||kindTxt):esc(d.to)+' '+esc(kindTxt))+'</div><div class="b'+((gm?(P.gd||''):P.doc).indexOf('<br>')>0?' b2':'')+'">'+(gm?(P.gd||'상품 안내서'):P.doc)+'</div><div class="d">'+esc(d.dt)+'</div></div>'
    +'<div class="inf"><b>소속</b><span>'+esc(d.dept)+'</span><b>연락처</b><span>'+esc(d.tel)+'</span><b>성명</b><span>'+esc(d.name)+'</span><b>이메일</b><span>'+esc(d.mail||'-')+'</span></div><div class="sl">언제나 안심<b>에스원</b></div></section>';
   var box=function(ic,lb,t,L){return '<div><div class="lb"><img src="'+IMG['wb_'+ic]+'" alt="">'+lb+'</div><div><b>'+t+'</b><ul>'+L.filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>'};
   var p2='<section class="pg bl">'+bellHd('01','회사 강점')+'<div class="bb"><div class="g"><h2>믿을 수 있는 <em>브랜드</em>, 한 차원 높은 <em>서비스</em></h2><p class="ld">1977년 국내 최초 보안회사로 출발해 고객의 안전과 안심을 지켜 왔습니다.</p></div><div class="st">'
@@ -1354,8 +1356,10 @@ function docBell(c){
   var p5='<section class="pg blc c9"><div class="in"><div class="h"><b>BEYOND SECURITY</b><span>언제나 안심<b>에스원</b></span></div><p>고객의 안전과 행복을 지키는 일<br>고객 자산에 새로운 가치를 불어넣는 일<br>전통을 지키고 사회에 공헌하는 일</p><p class="s">기술을 넘어, 가치를 넘어,<br>에스원이 우리 삶 속 모든 것을 지켜<br>더 큰 내일을 만들어 갑니다.</p></div>'
    +'<div class="mg"><h5>영업 담당자 정보</h5><table><tr><th>부 서</th><td>'+esc(d.dept)+'</td></tr><tr><th>성 명</th><td>'+esc(d.name)+'</td></tr><tr><th>연락처</th><td>'+esc(d.tel)+'</td></tr><tr><th>E-mail</th><td>'+esc(d.mail||'-')+'</td></tr></table></div>'
    +'<div class="tel"><div class="k">대표전화<b>'+esc(d.main)+'</b></div>'+(settings.hq?'<div>'+esc(settings.hq)+'</div>':'')+'<div>www.s1.co.kr</div></div></section>';
+  if(gm)return (rb?p1+robotBg(kindTxt)+p3+robotSpec(kindTxt)+p5:p1+p2+p3+p5).replace(/ 제안서<\/span>/g,' 상품 안내서</span>');
   if(rb)return p1+robotBg(kindTxt)+p3+robotSpec(kindTxt)+p4+p5;
   return p1+p2+p3+p4+p5}
+function docGuide(cat){return PCAT[cat]&&PCAT[cat].real?docBell({name:'',pcat:cat},1):''}
 function pickTpl(c){if(pcatOf(c))return 'pcat';return (c.title||(c.cost&&(c.cost.mat||c.cost.labor)))?'work':'prop'}
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
 function moneyCell(n){return n?won(n)+'원':'-'}
@@ -1443,7 +1447,7 @@ function docIntro(c){
    +'<h3>'+(sel.length?'제안 서비스 구성':'에스원 서비스')+'</h3><div class="sv">'+list.map(function(s){return '<div><img src="'+IMG['i_'+s[2]]+'" alt=""><b>'+esc(s[0])+'</b><span>'+nl(s[1])+'</span></div>'}).join('')+'</div>'
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c)+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod?(c.prods||[]).map(function(pid){var p=prodOf(pid);return p?docProd(p):''}).join(''):'')}).join('')}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c);return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod&&pcatOf(c)?docGuide(pcatOf(c)):'')}).join('')}
 function openDocs(ids){
   if(!ids.length)return;prevIds=ids;tpl='auto';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev');var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
 function renderPrev(){
