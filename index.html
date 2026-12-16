@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261218110000">
+<meta name="renew-ver" content="20261218120000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -107,7 +107,7 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
     <input type="file" id="f-res" accept=".json,application/json" hidden>
   </div>
   <div id="storeNote" class="note" hidden></div>
-  <div class="seg tabs" id="tabs"><button data-tab="c" aria-pressed="true">계약처</button><button data-tab="cv" aria-pressed="false">CCTV 법제화</button><button data-tab="pd" aria-pressed="false">제안 상품 안내서</button><button data-tab="co" aria-pressed="false">회사 서류 · 자료</button></div>
+  <div class="seg tabs" id="tabs"><button data-tab="c" aria-pressed="true">계약처</button><button data-tab="pd" aria-pressed="false">제안 상품 안내서</button><button data-tab="cv" aria-pressed="false">CCTV 법제화</button><button data-tab="co" aria-pressed="false">회사 서류 · 자료</button></div>
 <div id="v-c" class="vw">
   <div id="seedBar" class="note" style="background:var(--info-bg);color:var(--info);display:flex;gap:12px;align-items:center;flex-wrap:wrap" hidden></div>
 
@@ -1470,7 +1470,7 @@ function pcatOf(c){var k=c.pcat||((c.bellKind||c.bellMode)&&c.pcat===undefined?'
 function bellD(c){var s=settings,e=eff(c),m=c.months||12;
   var per=m%12===0?(m/12)+'년':m+'개월';
   var dmg=(s.dmgPer||s.dmgObj)?('대인 '+(s.dmgPer||'-')+' / 대물 '+(s.dmgObj||'-')).replace(/(\d)\s+억/g,'$1억'):(e.damage||'협의');
-  return {to:(prevIds.length===1&&cov.to)?cov.to:c.name,kind:c.bellKind||'',dept:cov.dept||covDept(),name:cov.name||s.mgr||'',tel:cov.tel||s.mgrTel||'',mail:cov.email||'',per:per,pay:e.pay||'협의',dmg:dmg,sp:e.special||'-',main:s.main||'1588-3112',dt:cov.date||ymd()}}
+  return {to:(prevIds.length===1&&cov.to)?cov.to:c.name,kind:c.bellKind||'',dept:cov.dept||covDept(),name:cov.name||s.mgr||'',tel:cov.tel||s.mgrTel||'',mail:covMail(),per:per,pay:e.pay||'협의',dmg:dmg,sp:e.special||'-',main:s.main||'1588-3112',dt:cov.date||ymd()}}
 function hanAmt(n){n=Math.round(n||0);if(!n)return '영';var D='영일이삼사오육칠팔구'.split(''),U=['','십','백','천'],B=['','만','억','조'],o='',g=0;while(n>0){var p=n%10000,t='';for(var i=0;p>0;i++,p=Math.floor(p/10)){var x=p%10;if(x)t=(x===1&&i>0?'':D[x])+U[i]+t}if(t)o=t+B[g]+o;n=Math.floor(n/10000);g++}return o}
 function robotBg(kt){
   var lim=function(ic,t,x){return '<div><img src="'+IMG['wb_'+ic]+'" alt=""><b>'+t+'</b><span>'+x+'</span></div>'};
@@ -1637,7 +1637,7 @@ function docBell(c,gm,lite){
 /* 원본 안내서: 재식 님이 준 슬라이드(og/상품/NN.jpg, 테두리·담당자 칸만 다듬음) + 담당자는 미리보기 설정값으로 덮어 씀 */
 var OGS={"AED":{"k":"aed","s":[[1120,772],[1129,781],[1101,761],[1125,778],[1120,775],[1118,773],[1121,775],[1112,769],[1119,774],[1118,773],[1127,779],[1132,783],[1128,780],[1120,775],[1109,767],[1096,758]],"o":{"1":[[12.05,68.6,1.4,"L","#222"]]}},"얼굴인식리더":{"k":"face","s":[[544,791],[546,638]],"o":{}},"비상벨":{"k":"bell","s":[[1101,827],[1012,827],[1102,826],[1102,826],[1102,826],[1101,827],[1102,826],[1102,826],[1102,826],[1100,825]],"o":{"1":[[8.0,55.0,3.27,"T","#fff","비상벨",400],[8.0,85.6,1.36,"G","#fff"]],"10":[[8.0,73.6,1.36,"H","#fff"]]}},"로봇":{"k":"robot","s":[[1200,829],[1200,830],[1191,824],[1200,829],[1183,818],[1200,830],[1200,830],[1200,830],[1200,830],[1199,829],[1200,830],[1200,830],[1200,830],[1200,830],[1200,830],[1200,830],[1200,830],[1200,830],[1200,830],[1200,830],[1196,827],[1200,829]],"o":{"1":[[12.0,73.5,1.56,"L","#fff"]]}},"방문예약":{"k":"kiosk","s":[[1195,827],[1194,828],[1195,827],[1195,827],[1194,827],[1194,827],[1195,827],[1194,827],[1194,828],[1194,827],[1195,827],[1195,828],[1194,827],[1194,828],[1192,825],[1194,826],[1192,825]],"o":{"1":[[12.1,68.0,1.34,"L","#fff"]],"17":[[3.9,72.5,1.43,"P","#fff"]]}},"CCTV":{"k":"svms","s":[[1138,792],[1155,796],[1145,809],[1145,799],[1144,799],[1139,816],[1138,814],[1138,802],[1140,811],[1141,811],[1141,805],[1145,799],[1145,807],[1145,814],[1143,813],[1140,794],[1141,802],[1145,814],[1143,810],[1141,811],[1147,809],[1149,799],[1149,800],[1140,790],[1141,790],[1140,791],[1149,809],[1149,805],[1149,803],[1140,816],[1141,808],[1140,811],[1142,790],[1138,791]],"o":{"1":[[0,95.0,1.23,"B","#222"]],"34":[[3.9,73.1,1.41,"P","#fff"]]}},"학교안전":{"k":"school","s":[[1138,789],[1140,790],[1140,791],[1140,790],[1140,790],[1140,790],[1140,790],[1141,790],[1141,790],[1140,791],[1140,790],[1141,791],[1141,790],[1141,790],[1141,791],[1138,788]],"o":{"1":[[0,95.0,1.23,"B","#222"]],"16":[[3.9,72.8,1.41,"P","#fff"]]}}};
 bsOgs();
-function docOrig(cat,a4,v){var G=ogsOf(cat,v);if(!G)return '';var s=settings||{},d={dept:cov.dept||covDept(),name:cov.name||s.mgr||'',tel:cov.tel||s.mgrTel||'',mail:cov.email||''};
+function docOrig(cat,a4,v){var G=ogsOf(cat,v);if(!G)return '';var s=settings||{},d={dept:cov.dept||covDept(),name:cov.name||s.mgr||'',tel:cov.tel||s.mgrTel||'',mail:covMail()};
   var L=function(a){return a.map(function(x){return '<div>'+x+'</div>'}).join('')};
   var ov=function(o){var t=o[3],h;
     if(t==='T')h=esc(o[5]);
@@ -1655,7 +1655,7 @@ function pickTpl(c){if(pcatOf(c))return 'pcat';return (c.title||(c.cost&&(c.cost
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
 function moneyCell(n){return n?won(n)+'원':'-'}
 function itemsTable(c){var it=(c.items||[]).filter(function(x){return x.n||x.a});if(!it.length)return '';return '<h3>추가 품목</h3><table><tr><th>품목</th><th class="r" style="width:180px">금액 (VAT 포함)</th></tr>'+it.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td class="r">'+moneyCell(x.a)+'</td></tr>'}).join('')+'</table>'}
-function signBlock(){var s=settings;return '<div class="sign">'+esc(ymd())+'<br><b>'+esc(s.co)+'</b><br>'+(s.coAddr?esc(s.coAddr)+'<br>':'')+'대표이사 '+esc(s.ceo)+(s.bizNo?'<br>사업자등록번호 '+esc(s.bizNo):'')+(s.icNo?' · 정보통신공사업 등록 '+esc(s.icNo):'')+'<br>담당 '+esc(s.mgr)+' · '+esc(s.mgrTel)+' · 대표번호 '+esc(s.main)+'</div>'}
+function signBlock(){var s=settings;return '<div class="sign">'+esc(ymd())+'<br><b>'+esc(s.co)+'</b><br>'+(s.coAddr?esc(s.coAddr)+'<br>':'')+'대표이사 '+esc(s.ceo)+(s.bizNo?'<br>사업자등록번호 '+esc(s.bizNo):'')+(s.icNo?' · 정보통신공사업 등록 '+esc(s.icNo):'')+'<br>담당 '+esc(s.mgr)+' · '+esc(s.mgrTel)+(s.mgrEmail?' · '+esc(s.mgrEmail):'')+' · 대표번호 '+esc(s.main)+'</div>'}
 function docProp(c){
   var e=eff(c),s=settings,parts=[];
   if(c.svc)parts.push('월 서비스료 '+won(c.svc)+'원');
@@ -1701,6 +1701,7 @@ function awards(){var a=settings.awards;return (Array.isArray(a)&&a.length===4)?
 function facts(){var a=settings.facts;return (Array.isArray(a)&&a.length===5)?a:FACTS0}
 function nl(t){return esc(t).replace(/\n|\\n/g,'<br>')}
 try{var cs0=JSON.parse(localStorage.getItem('cr_cover')||'null');if(cs0)Object.assign(cov,cs0)}catch(e){}
+function covMail(){return (cov.email||(settings&&settings.mgrEmail)||'').trim()}
 function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({lite:cov.lite,prod:cov.prod,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel,email:cov.email,dept:cov.dept}))}catch(e){}}
 function brandBlock(){return '<img class="lg" src="'+LOGO+'" alt="에스원">'}
 function docCover(c){
@@ -1711,9 +1712,9 @@ function docCover(c){
     else body='<div class="bands">'+A.map(function(a,i){var m=/^(\S+)\s?(.*)$/.exec(a.l||'')||['',a.l,''];return '<div class="bd"><img class="bg" src="'+IMG['band'+i]+'" alt=""><img class="ic" src="'+IMG['w_'+['cal','trophy','chart','medal'][i]]+'" alt=""><div class="tx"><div>'+(i===0?'<b>'+esc(m[1])+'</b> '+esc(m[2]):'<b>'+esc(m[1])+'</b> '+esc(m[2])+'<br>'+esc(a.t)+' <b>'+esc(a.h)+'</b>')+'</div></div></div>'}).join('')+'</div>';
     return '<section class="pg cv cv2 '+cov.style+'"><img class="art2" src="'+IMG.art2+'" alt="">'+brandBlock()
      +'<div class="flow"><div class="k1">에스원</div><div class="k2">'+esc(cov.title)+'</div>'+(cov.style==='stat4'&&cov.en?'<div class="en">'+esc(cov.en)+'</div>':'')+'<i class="rb"></i>'+(cov.tag?'<div class="tgl">'+nl(cov.style==='band'?cov.tag.split(/\n|\\n/).pop():cov.tag)+'</div>':'')+body+'</div>'
-     +'<div class="rcp"><div class="to2"><u>'+esc(to)+'</u> 귀중</div><div class="mt">'+esc(dt)+'</div><div class="mt">담당자 '+esc(cov.name)+' · '+esc(cov.tel)+'</div></div></section>'}
+     +'<div class="rcp"><div class="to2"><u>'+esc(to)+'</u> 귀중</div><div class="mt">'+esc(dt)+'</div><div class="mt">담당자 '+esc(cov.name)+' · '+esc(cov.tel)+(covMail()?' · '+esc(covMail()):'')+'</div></div></section>'}
   var art='<img class="art" src="'+ARTURL+'" alt="">';
-  return '<section class="pg cv">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(to)+'</u> &nbsp;귀중</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+'</div><div class="ft2">에스원</div></section>'}
+  return '<section class="pg cv">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(to)+'</u> &nbsp;귀중</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+(covMail()?'<br>이메일 &nbsp;: &nbsp;'+esc(covMail()):'')+'</div><div class="ft2">에스원</div></section>'}
 function covBar(){
   var b=$('#covbar');if(!b)return;
   b.innerHTML='<details class="cvd"'+(window.innerWidth>700?' open':'')+'><summary>⚙️ 표지 · 제목 · 담당자 설정 ▾</summary><div class="cvb"><label class="ck"><input type="checkbox" id="cv-on"'+(cov.on?' checked':'')+'>표지</label>'
@@ -1726,7 +1727,7 @@ function covBar(){
    +'<label>담당자<input id="cv-name" value="'+esc(cov.name)+'"></label>'
    +'<label>연락처<input id="cv-tel" data-tel inputmode="tel" value="'+esc(cov.tel)+'"></label>'
    +'<label>소속<input id="cv-dept" value="'+esc(cov.dept||covDept())+'"></label>'
-   +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(cov.email||'')+'" placeholder="비상벨 제안서에 들어가요"></label></div></details>'}
+   +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(covMail())+'" placeholder="제안서에 들어가요"></label></div></details>'}
 var CVMAP={'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel','cv-dept':'dept','cv-email':'email'};
 function covDept(){var b=brName(curBr);return '에스원 '+(b||'')}
 function docIntro(c){
@@ -1786,7 +1787,7 @@ function shareText(){
     if(c.inst)lines.push('· 설치비 '+won(c.inst)+'원 (VAT 포함)');
     if(c.start)lines.push('· 계약기간 '+dot(c.start)+' ~ '+dot(c.end));}
   lines.push('첨부한 PDF를 확인해 주세요.');
-  lines.push('문의: '+(cov.name||(me&&me.name)||'')+(cov.tel?' '+cov.tel:''));
+  lines.push('문의: '+(cov.name||(me&&me.name)||'')+(cov.tel?' '+cov.tel:'')+(covMail()?' · '+covMail():''));
   return lines.join('\n')}
 async function quickSend(ids){
   if(!ids||!ids.length)return;
@@ -1899,10 +1900,10 @@ async function doRenew(){
   b.disabled=false}
 
 /* ---------- 설정 / 내보내기 / 백업 ---------- */
-var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자'],['mgrTel','담당자 연락처'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['damage','기본 손해배상'],['special','기본 스페셜 보상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
+var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자'],['mgrTel','담당자 연락처'],['mgrEmail','담당자 이메일'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['special','기본 스페셜 보상'],['damage','기본 손해배상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
 function openSet(){
   var adm=me&&me.role==='admin',A=awards(),FX=facts();
-  $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0})}).join('')+'</div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
+  $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0,type:f[0]==='mgrEmail'?'email':undefined,ph:f[0]==='mgrEmail'?'예) name@samsung.com':undefined})}).join('')+'</div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
    +(adm?'<details><summary>제안서 표지 실적 · 회사 소개 수치 (전체 관리자, 전 지사 공통)</summary><div class="grid">'
      +'<div class="sec">표지 실적 4개 — 해마다 수상 연도·순위를 바꿔 주세요</div>'
      +A.map(function(a,i){return F('aw'+i+'y','실적 '+(i+1)+' 제목',a.y)+F('aw'+i+'h','강조 (예: 5년 연속 1위)',a.h)+F('aw'+i+'t','설명 (줄바꿈은 \\n)',String(a.t||'').replace(/\n/g,'\\n'))+F('aw'+i+'l','띠 표지용 긴 이름',a.l)}).join('')
