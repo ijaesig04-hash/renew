@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217080000">
+<meta name="renew-ver" content="20261217090000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -287,8 +287,8 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .qpct input,.qpct select{border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:var(--sf);color:var(--ink)}
 .qpct input{width:58px;text-align:right}
 .cmp{border-top:1px solid var(--line)}
-.crow{display:grid;grid-template-columns:minmax(96px,1.1fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(74px,.8fr) minmax(56px,.6fr);gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.crow.ch{font-size:12px;color:var(--mut);font-weight:700;padding:8px 4px}.crow.ch>div:nth-child(n+4){text-align:right}
+.crow{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(70px,.8fr) minmax(54px,.6fr);gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.crow.ch{font-size:12px;color:var(--mut);font-weight:700;padding:8px 4px}.crow.ch>div:nth-child(n+5){text-align:right}.crow .dc{display:block;font-size:11px;color:var(--bad);font-weight:700;text-align:right;min-height:0}
 .cl{display:flex;flex-direction:column;min-width:0}.cl b{font-size:13.5px}.cl span{font-size:11.5px;color:var(--mut)}
 .ci{display:flex;flex-direction:column;min-width:0}.ci em{display:none;font-style:normal;font-size:11.5px;color:var(--mut);font-weight:700}
 .ci input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0;text-align:right;background:var(--sf);font-variant-numeric:tabular-nums}
@@ -316,10 +316,10 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
  .qmini .qmn{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%}.qmini .qmv{margin-left:auto;white-space:nowrap}.qmini s{color:var(--mut)}}
 @media (max-width:760px){.grid.g3{grid-template-columns:1fr 1fr}.qt{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){.qmini{margin:-18px -20px 0}
- .crow.ch{display:none}.crow{grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 2px}
- .crow .cl{grid-column:1/-1;flex-direction:row;gap:8px;align-items:baseline}.ci em{display:block}
- .crow .cd{grid-column:1}.crow .cd,.crow .cp{text-align:left}.crow .cp{text-align:right}
- .crow.ct{grid-template-columns:auto 1fr 1fr;padding:10px 8px}.crow.ct .cl{grid-column:1/-1}.crow.ct .ctv{padding:0;text-align:left}.crow.ct .ctv::before{content:'기존 ';color:var(--mut);font-weight:600;font-size:11.5px}.crow.ct .ctv+.ctv::before{content:'변경 '}.crow.ct .cd{grid-column:auto;text-align:right}.crow.ct .cp{display:none}}
+ .crow.ch{display:none}.crow{grid-template-columns:1fr 1fr 1fr;gap:6px 8px;padding:10px 2px}
+ .crow .cl{grid-column:1/-1;flex-direction:row;gap:8px;align-items:baseline}.ci em{display:block}.ci input{padding:8px 7px}
+ .crow .cd{grid-column:1/3}.crow .cd,.crow .cp{text-align:left}.crow .cp{text-align:right}
+ .crow.ct{grid-template-columns:1fr 1fr 1fr;padding:10px 8px}.crow.ct .cl{grid-column:1/-1}.crow.ct .ctv{padding:0;text-align:left;font-size:12.5px}.crow.ct .ctv::before{content:'기존 ';color:var(--mut);font-weight:600;font-size:11px}.crow.ct .ctv+.ctv::before{content:'제안 '}.crow.ct .ctv+.ctv+.ctv::before{content:'할인 '}.crow.ct .cd{grid-column:1/-1;text-align:right}.crow.ct .cp{display:none}}
 @media (max-width:480px){.grid.g3{grid-template-columns:1fr}.qt span{display:none}.qt button{padding:10px}.qt button[aria-pressed="true"]{padding:9px}}
 .ktile{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .ktile button{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;font:inherit;color:var(--ink)}
@@ -570,7 +570,7 @@ function chgCheck(){var box=$('#chgbox');if(!box||!editId)return;var o=contracts
   box.hidden=false;$('#chg-amt').innerHTML='월 서비스료 '+won(o.svc||0)+'원 → <b>'+won(n.svc)+'원</b> '+dlt(o.svc||0,n.svc)+(n.inst!==(o.inst||0)?' · 설치비 '+won(o.inst||0)+' → '+won(n.inst)+'원':'')}
 
 /* --- 이력 --- */
-var FL={name:'계약처명',contractNo:'계약번호',kind:'구분',svc:'월 서비스료',inst:'설치비',start:'시작일',end:'종료일',status:'상태',rep:'영업담당',custCode:'고객코드',tags:'분류',addr:'주소',quoteNo:'견적번호',qdate:'견적일',title:'공사명',months:'기간(개월)',structure:'건물구조',svcList:'서비스료 견적가',instList:'설치비 견적가',equip:'기기비',equipList:'기기비 견적가',cost:'설치비 산출',items:'추가 품목',lines:'계약 물건',scope:'제공업무',pay:'납입방법',deposit:'보증금',damage:'손해배상',special:'스페셜 보상',memo:'특이사항',history:'지난 계약',svcs:'제안 서비스',qtype:'견적 유형',reason:'변경 사유',effDate:'적용일',prods:'제안 상품 안내서',cperson:'고객 담당자',email:'메일 주소',ctel:'고객 연락처'};
+var FL={name:'계약처명',contractNo:'계약번호',kind:'구분',svc:'월 서비스료',inst:'설치비',start:'시작일',end:'종료일',status:'상태',rep:'영업담당',custCode:'고객코드',tags:'분류',addr:'주소',quoteNo:'견적번호',qdate:'견적일',title:'공사명',months:'기간(개월)',structure:'건물구조',svcList:'제안 서비스료',instList:'제안 설치비',equip:'기기비',equipList:'제안 기기비',cost:'설치비 산출',items:'추가 품목',lines:'계약 물건',scope:'제공업무',pay:'납입방법',deposit:'보증금',damage:'손해배상',special:'스페셜 보상',memo:'특이사항',history:'지난 계약',svcs:'제안 서비스',qtype:'견적 유형',reason:'변경 사유',effDate:'적용일',prods:'제안 상품 안내서',cperson:'고객 담당자',email:'메일 주소',ctel:'고객 연락처'};
 var MONEY=['svc','inst','svcList','instList','equip','equipList'];
 function fv(k,v){if(v===null||v===undefined||v==='')return '(없음)';if(k==='status')return ST[v]||v;if(MONEY.indexOf(k)>=0)return won(v)+'원';if(k==='start'||k==='end'||k==='qdate'||k==='effDate')return dot(v);if(typeof v==='object')return null;var t=String(v);return t.length>40?t.slice(0,40)+'…':t}
 var UNDOABLE=['update','status','renew','create','delete'];
@@ -1033,7 +1033,8 @@ function sgn(x){return (x>0?'+':x<0?'−':'')+won(Math.abs(x))}
 function dcls(x){return x>0?'pos':x<0?'neg':'zer'}
 function cmpRow(k,label,cyc){return '<div class="crow"><div class="cl"><b>'+label+'</b><span>'+cyc+'</span></div>'
   +'<label class="ci"><em>기존</em><input id="f-b-'+k+'" class="m" inputmode="numeric" aria-label="'+label+' 기존 금액"></label>'
-  +'<label class="ci"><em>변경</em><input id="f-'+k+'" class="m" inputmode="numeric" aria-label="'+label+' 변경 금액"></label>'
+  +'<label class="ci"><em>제안</em><input id="f-p-'+k+'" class="m" inputmode="numeric" aria-label="'+label+' 제안 금액" placeholder="선택"></label>'
+  +'<label class="ci"><em>할인(최종)</em><input id="f-'+k+'" class="m" inputmode="numeric" aria-label="'+label+' 할인 금액(최종)"><span class="dc" id="dc-'+k+'"></span></label>'
   +'<div class="cd" id="cd-'+k+'"></div><div class="cp" id="cp-'+k+'"></div></div>'}
 function monthsOpts(m){var a=[12,24,36,48,60];if(a.indexOf(m)<0)a.push(m);a.sort(function(x,y){return x-y});return a.map(function(x){return [x,x+'개월']})}
 function openEdit(id){
@@ -1070,11 +1071,11 @@ function openEdit(id){
    '<div class="qtool"><div class="seg" id="vatseg"><span class="sl">입력 기준</span><button type="button" data-vat="in" aria-pressed="true">VAT 포함</button><button type="button" data-vat="ex" aria-pressed="false">VAT 별도</button></div>'+
    '<div class="qpct"><span>월 서비스료에</span><input id="q-pct" type="number" inputmode="decimal" value="5" min="0" step="0.5" aria-label="조정 비율"><span>%</span><select id="q-dir" aria-label="인상 또는 인하"><option value="up">인상</option><option value="down">인하</option></select><select id="q-unit" aria-label="절사 단위"><option value="1">원 단위</option><option value="10">십원 절사</option><option value="100" selected>백원 절사</option><option value="1000">천원 절사</option></select><button class="btn sm" type="button" id="b-qpct">적용</button></div>'+
    '<button class="btn sm" type="button" id="b-qsame">기존 금액 그대로</button></div>'+
-   '<div class="cmp"><div class="crow ch"><div>구분</div><div>기존 금액</div><div>변경 금액</div><div>증감액</div><div>증감률</div></div>'+
+   '<div class="cmp"><div class="crow ch"><div>구분</div><div>기존 금액</div><div>제안 금액</div><div>할인 금액 (최종)</div><div>증감액</div><div>증감률</div></div>'+
    cmpRow('svc','월 서비스료','매월')+cmpRow('inst','설치비','1회')+cmpRow('equip','기기비 (매각)','1회')+
-   '<div class="crow ct"><div class="cl"><b>월 합계</b></div><div class="ctv" id="ct-b"></div><div class="ctv" id="ct-n"></div><div class="cd" id="ct-d"></div><div class="cp" id="ct-p"></div></div>'+
-   '<div class="crow ct"><div class="cl"><b>1회성 합계</b></div><div class="ctv" id="co-b"></div><div class="ctv" id="co-n"></div><div class="cd" id="co-d"></div><div class="cp"></div></div></div>'+
-   '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 기준으로 저장됩니다. 기존이 없는 신규 항목은 기존 금액을 0으로 두세요. 추가 품목·계약 물건별 금액은 아래 「견적서에 더 넣을 내용」에서 넣습니다.</div>'+
+   '<div class="crow ct"><div class="cl"><b>월 합계</b></div><div class="ctv" id="ct-b"></div><div class="ctv" id="ct-l"></div><div class="ctv" id="ct-n"></div><div class="cd" id="ct-d"></div><div class="cp" id="ct-p"></div></div>'+
+   '<div class="crow ct"><div class="cl"><b>1회성 합계</b></div><div class="ctv" id="co-b"></div><div class="ctv" id="co-l"></div><div class="ctv" id="co-n"></div><div class="cd" id="co-d"></div><div class="cp"></div></div></div>'+
+   '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 기준으로 저장됩니다. <b>제안 금액</b>은 할인 전 정가, <b>할인 금액</b>은 실제 받을 최종 금액이에요(할인이 없으면 제안 칸은 비워 두세요). 기존이 없는 신규 항목은 기존 금액을 0으로 두세요. 추가 품목·계약 물건별 금액은 아래 「견적서에 더 넣을 내용」에서 넣습니다.</div>'+
    '<div id="chgslot"></div></div>'+
    sec(4,'사유 · 특이사항')+'<div class="chips" id="qrs"></div><div class="grid">'+
    F('reason','변경 사유',c.reason||'',{type:'area',full:1,ph:'위 버튼을 누르거나 직접 입력'})+
@@ -1086,9 +1087,6 @@ function openEdit(id){
    F('tags','분류 (쉼표로 구분)',tagsOf(c).join(', '),{full:1,ph:'예) 재계약(초중고), 매각상품'})+
    F('quoteNo','견적번호',c.quoteNo||'')+F('structure','건물구조',c.structure||'')+
    F('title','공사명 (공사형 견적서)',c.title||'',{full:1,ph:'예) 카메라 3대 추가'})+
-   '<div class="sec">정상 견적가 (있으면 견적서에 같이 표시됩니다)</div>'+
-   F('svcList','월 서비스료 견적가',c.svcList||0,{type:'money'})+F('instList','설치비 견적가',c.instList||0,{type:'money'})+
-   F('equipList','기기비 견적가',c.equipList||0,{type:'money'})+
    '<div class="sec">설치비 산출 내역 (공사형 견적서)</div>'+
    F('mat','자재비',cost.mat||0,{type:'money'})+F('labor','노무비',cost.labor||0,{type:'money'})+F('exp','경비',cost.exp||0,{type:'money'})+F('admin','일반관리비',cost.admin||0,{type:'money'})+
    '<div class="sec">추가 품목</div><div class="pre" id="presets">'+PRESETS.map(function(p,i){return '<button class="btn sm" type="button" data-preset="'+i+'">+ '+esc(p[0])+'</button>'}).join('')+'<button class="btn sm" type="button" id="b-itadd">+ 직접 입력</button></div><div id="items" style="display:contents">'+(c.items||[]).map(function(it){return itemRow(it.n,it.a)}).join('')+'</div>'+
@@ -1100,7 +1098,7 @@ function openEdit(id){
    '</div><aside class="qsum" id="qsum"></aside></div>';
   $('#edit-foot').innerHTML=(id?'<button class="btn danger" id="b-del">삭제</button>':'')+'<span class="sp"></span>'+(id?'<button class="btn" id="b-editdoc">견적서 보기</button>':'')+'<button class="btn" id="b-save">저장</button>'+'<button class="btn pri" id="b-savesend">저장하고 보내기</button>';
   var b0=c.base?baseOf(c):(id?{svc:c.svc||0,inst:c.inst||0,equip:c.equip||0}:{svc:0,inst:0,equip:0});
-  ['svc','inst','equip'].forEach(function(k){setAmt('b-'+k,b0[k]);setAmt(k,c[k]||0)});
+  ['svc','inst','equip'].forEach(function(k){setAmt('b-'+k,b0[k]);setAmt(k,c[k]||0);setAmt('p-'+k,c[k+'List']||0)});
   if(id){$('#chgslot').innerHTML='<div class="chg" id="chgbox" hidden><div class="ct">금액·물건이 바뀌었어요 — <b>계약 변경 이력</b>에 남깁니다</div><div id="chg-amt" class="ca"></div><div class="grid">'+F('ch-t','구분','인상',{type:'select',opts:CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]}).concat([['','단순 정정 (이력에 안 남김)']])})+F('ch-d','적용일',c.effDate||new Date(Date.now()+324e5).toISOString().slice(0,10),{type:'date'})+F('ch-x','내용','',{full:1,ph:'예) 급식실 카메라 2대 추가'})+'</div></div>'}
   open('ov-edit');if(id)renderRec(id);
   qChips();qRender();$('#edit-body').scrollTop=0;
@@ -1110,13 +1108,14 @@ function qChips(){var b=$('#qrs');if(b)b.innerHTML=(QRS[qType]||[]).map(function
 function qSetType(t){qType=t;document.querySelectorAll('#qt [data-qt]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.qt===t))});qChips();qRender()}
 function qVal(){var g=function(i){var e=$('#f-'+i);return e?e.value.trim():''};
   return {name:g('name'),no:g('contractNo'),start:g('start'),end:g('end'),eff:g('effDate'),months:parseInt(g('months'),10)||12,reason:g('reason'),memo:g('memo'),
-   svc:amt('svc'),inst:amt('inst'),equip:amt('equip'),b:{svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')}}}
+   svc:amt('svc'),inst:amt('inst'),equip:amt('equip'),b:{svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')},l:{svc:amt('p-svc'),inst:amt('p-inst'),equip:amt('p-equip')}}}
 function qIssues(v){var m=[],w=[];if(!v.name)m.push('고객명');if(!v.no)m.push('계약번호');if(!v.svc)m.push('변경 월 서비스료');if(!v.start||!v.end)m.push('계약 기간');
   if(qType==='인상'&&v.b.svc&&v.svc<=v.b.svc)w.push('인상인데 월 서비스료가 오르지 않았어요');if(qType==='인하'&&v.b.svc&&v.svc>=v.b.svc)w.push('인하인데 월 서비스료가 내려가지 않았어요');
   if((qType==='인상'||qType==='인하')&&!v.reason)w.push('변경 사유를 넣어 주세요');return {m:m,w:w}}
 function qSumText(){var v=qVal(),d=v.svc-v.b.svc,one=v.inst+v.equip;
   var L=['['+qType+' 견적] '+(v.name||'(고객명 없음)')+(v.no?' (계약 '+v.no+')':''),
    '월 서비스료(VAT 포함): '+(v.b.svc?won(v.b.svc)+'원 → ':'')+won(v.svc)+'원'+(v.b.svc?' ('+(d?sgn(d)+'원, '+pctTxt(v.b.svc,v.svc):'변동 없음')+')':'')];
+  if(v.l.svc>v.svc)L.push('제안 월 '+won(v.l.svc)+'원 → 할인 월 '+won(v.svc)+'원 (−'+won(v.l.svc-v.svc)+'원)');if(v.l.inst>v.inst)L.push('제안 설치비 '+won(v.l.inst)+'원 → 할인 '+won(v.inst)+'원');
   if(v.inst||v.b.inst)L.push('설치비: '+(v.b.inst&&v.b.inst!==v.inst?won(v.b.inst)+'원 → ':'')+won(v.inst)+'원');
   if(v.equip||v.b.equip)L.push('기기비: '+won(v.equip)+'원');
   if(d)L.push('연간 영향: '+sgn(d*12)+'원 · 계약기간('+v.months+'개월) 영향: '+sgn(d*v.months)+'원');
@@ -1126,20 +1125,20 @@ function qSumText(){var v=qVal(),d=v.svc-v.b.svc,one=v.inst+v.equip;
   if(v.reason)L.push('사유: '+v.reason);if(v.memo)L.push('특이사항: '+v.memo.replace(/\n/g,' / '));
   return L.join('\n')}
 function qRender(){if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
-  K.forEach(function(k){var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
+  K.forEach(function(k){var dk=v.l[k]&&v.l[k]>v[k]?v.l[k]-v[k]:0,de=$('#dc-'+k);if(de)de.textContent=dk?'할인 −'+won(dk)+(v.l[k]?' ('+Math.round(dk/v.l[k]*1000)/10+'%)':''):'';var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
   var ex=vatEx?' (별도)':'',shw=function(n){return won(vatEx?Math.round(n/1.1):n)};
-  $('#ct-b').textContent=shw(v.b.svc);$('#ct-n').textContent=shw(v.svc);var dm=v.svc-v.b.svc;$('#ct-d').className='cd '+dcls(dm);$('#ct-d').textContent=dm?sgn(dm):'0';$('#ct-p').className='cp '+dcls(dm);$('#ct-p').textContent=pctTxt(v.b.svc,v.svc);
-  var ob=v.b.inst+v.b.equip,on=v.inst+v.equip,dd=on-ob;$('#co-b').textContent=shw(ob);$('#co-n').textContent=shw(on);$('#co-d').className='cd '+dcls(dd);$('#co-d').textContent=dd?sgn(dd):'0';
+  $('#ct-b').textContent=shw(v.b.svc);$('#ct-l').textContent=v.l.svc?shw(v.l.svc):'-';$('#ct-n').textContent=shw(v.svc);var dm=v.svc-v.b.svc;$('#ct-d').className='cd '+dcls(dm);$('#ct-d').textContent=dm?sgn(dm):'0';$('#ct-p').className='cp '+dcls(dm);$('#ct-p').textContent=pctTxt(v.b.svc,v.svc);
+  var ob=v.b.inst+v.b.equip,on=v.inst+v.equip,dd=on-ob;$('#co-b').textContent=shw(ob);var ol=(v.l.inst||v.inst)+(v.l.equip||v.equip);$('#co-l').textContent=(v.l.inst||v.l.equip)?shw(ol):'-';$('#co-n').textContent=shw(on);$('#co-d').className='cd '+dcls(dd);$('#co-d').textContent=dd?sgn(dd):'0';
   var sup=Math.round(v.svc/1.1),is=qIssues(v),ok=!is.m.length&&!is.w.length;
   var row=function(k,val,cl){return '<div class="qr"><span>'+k+'</span><b class="'+(cl||'')+'">'+val+'</b></div>'};
   $('#qsum').innerHTML='<h3>견적 요약</h3>'+qtPill(qType)+'<div class="qn">'+esc(v.name||'고객명 미입력')+'</div><div class="qsub">'+(v.no?'계약 '+esc(v.no):'계약번호 없음')+(v.eff?' · 적용 '+esc(dot(v.eff)):'')+'</div>'
    +'<div class="qbig"><span>월 서비스료 (VAT 포함)</span><div class="qbv">'+(v.b.svc&&v.b.svc!==v.svc?'<s>'+won(v.b.svc)+'</s><i>→</i>':'')+'<b>'+won(v.svc)+'<small>원</small></b></div><div class="qd '+dcls(dm)+'">'+(v.b.svc?(dm?sgn(dm)+'원 ('+pctTxt(v.b.svc,v.svc)+')':'변동 없음'):(v.svc?'신규 계약':'금액 미입력'))+'</div></div>'
-   +'<div class="qrs">'+row('연간 영향 (×12)',dm?sgn(dm*12)+'원':'-',dcls(dm))+row('계약기간 영향 (×'+v.months+')',dm?sgn(dm*v.months)+'원':'-',dcls(dm))+row('1회성 금액',won(on)+'원')+row('계약기간 총액',won(v.svc*v.months+on)+'원')+row('새 월 공급가 / 부가세',won(sup)+' / '+won(v.svc-sup))+row('계약기간',(v.start||v.end)?esc(dot(v.start))+' ~ '+esc(dot(v.end)):'미입력')+'</div>'
+   +'<div class="qrs">'+row('연간 영향 (×12)',dm?sgn(dm*12)+'원':'-',dcls(dm))+row('계약기간 영향 (×'+v.months+')',dm?sgn(dm*v.months)+'원':'-',dcls(dm))+((v.l.svc>v.svc||v.l.inst>v.inst||v.l.equip>v.equip)?row('할인 (월 / 1회)','<span class="neg">'+(v.l.svc>v.svc?'−'+won(v.l.svc-v.svc):'0')+' / '+((v.l.inst>v.inst?v.l.inst-v.inst:0)+(v.l.equip>v.equip?v.l.equip-v.equip:0)?'−'+won((v.l.inst>v.inst?v.l.inst-v.inst:0)+(v.l.equip>v.equip?v.l.equip-v.equip:0)):'0')+'</span>'):'')+row('1회성 금액',won(on)+'원')+row('계약기간 총액',won(v.svc*v.months+on)+'원')+row('새 월 공급가 / 부가세',won(sup)+' / '+won(v.svc-sup))+row('계약기간',(v.start||v.end)?esc(dot(v.start))+' ~ '+esc(dot(v.end)):'미입력')+'</div>'
    +'<div class="qck '+(ok?'ok':'')+'">'+(ok?'입력 확인 완료 — 견적서를 만들어도 됩니다.':(is.m.length?'<b>빠진 칸</b> '+esc(is.m.join(' · ')):'')+(is.w.length?(is.m.length?'<br>':'')+esc(is.w.join(' · ')):''))+'</div>'
    +'<div class="qbtn"><button class="btn" type="button" id="b-qcopy">요약 글 복사</button><button class="btn pri" type="button" id="b-qdoc">저장하고 견적서 보기</button></div>';
   $('#qmini').innerHTML=qtPill(qType)+'<span class="qmn">'+esc(v.name||'새 견적')+'</span><span class="qmv">'+(v.b.svc&&v.b.svc!==v.svc?'<s>'+won(v.b.svc)+'</s> → ':'')+'<b>월 '+won(v.svc)+'원</b></span><span class="qd '+dcls(dm)+'">'+(v.b.svc&&dm?sgn(dm)+' ('+pctTxt(v.b.svc,v.svc)+')':'')+'</span>';
   fitText('.qbv b',16)}
-function qVat(ex){if(ex===vatEx)return;var K=['svc','inst','equip','b-svc','b-inst','b-equip'],keep={};K.forEach(function(k){keep[k]=amt(k)});vatEx=ex;K.forEach(function(k){setAmt(k,keep[k])});
+function qVat(ex){if(ex===vatEx)return;var K=['svc','inst','equip','b-svc','b-inst','b-equip','p-svc','p-inst','p-equip'],keep={};K.forEach(function(k){keep[k]=amt(k)});vatEx=ex;K.forEach(function(k){setAmt(k,keep[k])});
   document.querySelectorAll('#vatseg [data-vat]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.vat==='ex')===ex))});qRender()}
 function qPct(){var p=parseFloat($('#q-pct').value)||0,up=$('#q-dir').value==='up',u=+$('#q-unit').value||1,b=amt('b-svc')||amt('svc');if(!b){toast('기존 월 서비스료를 먼저 넣어 주세요');return}
   var n=Math.floor(b*(1+(up?p:-p)/100)/u)*u;setAmt('svc',n);if(qType!=='변경추가')qSetType(up?'인상':'인하');chgCheck();qRender();toast('월 서비스료를 '+won(n)+'원으로 바꿨습니다')}
@@ -1152,7 +1151,7 @@ async function saveEdit(then){
   var c=Object.assign({},old||{id:uid()});
   c.name=name;c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
   c.addr=g('addr');c.quoteNo=g('quoteNo');c.qdate=g('qdate');c.title=g('title');c.months=parseInt(g('months'),10)||12;c.structure=g('structure');
-  c.svcList=num(g('svcList'));c.instList=num(g('instList'));c.equip=amt('equip');c.equipList=num(g('equipList'));
+  c.svcList=amt('p-svc');c.instList=amt('p-inst');c.equip=amt('equip');c.equipList=amt('p-equip');
   c.cost={mat:num(g('mat')),labor:num(g('labor')),exp:num(g('exp')),admin:num(g('admin'))};
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');c.svcs=Array.prototype.map.call(document.querySelectorAll('#svcs [data-svc][aria-pressed="true"]'),function(b){return b.dataset.svc});c.prods=Array.prototype.map.call(document.querySelectorAll('#prods [data-pdp][aria-pressed="true"]'),function(b){return b.dataset.pdp});
@@ -1176,9 +1175,9 @@ var BSCSS=".pg.bs{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans K
 function docBasic(c){
   var e=eff(c),s=settings,b=baseOf(c),y0=c.start?pd(c.start).getFullYear():new Date().getFullYear();
   var it=function(n,k,v){return v?'<div class="it"><b>'+n+'.'+k+'</b> : '+v+'</div>':''};
-  var rows=[];if(b.svc&&b.svc!==c.svc)rows.push(['old',(y0-1)+'년',b.svc]);rows.push(['new',y0+'년',c.svc||0]);
-  var one=[];if(c.inst)one.push(['설치비 (1회)',c.inst]);if(c.equip)one.push(['기기비 (1회)',c.equip]);
-  var cost='<table><tr><th>구 분</th><th>月 서비스료</th><th>年 서비스료</th></tr>'+rows.map(function(r){return '<tr class="'+r[0]+'"><td>'+r[1]+'</td><td>'+(r[2]?won(r[2])+'원':'-')+'</td><td>'+(r[2]?won(r[2]*12)+'원':'-')+'</td></tr>'}).join('')+one.map(function(r){return '<tr><td>'+r[0]+'</td><td colspan="2">'+won(r[1])+'원</td></tr>'}).join('')+'</table><div class="bnote">*납입방법 : '+esc(e.pay)+'</div>';
+  var rows=[];if(b.svc&&b.svc!==c.svc)rows.push(['old',(y0-1)+'년',b.svc]);var dsc=c.svcList&&c.svcList>(c.svc||0);if(dsc)rows.push(['',y0+'년 제안',c.svcList]);rows.push(['new',y0+'년'+(dsc?' 할인':''),c.svc||0]);
+  var one=[],o1=function(n,l,v){if(v||l)one.push([n,(l&&l>v?'제안 '+won(l)+'원 → 할인 ':'')+won(v)+'원'])};o1('설치비 (1회)',c.instList,c.inst||0);o1('기기비 (1회)',c.equipList,c.equip||0);
+  var cost='<table><tr><th>구 분</th><th>月 서비스료</th><th>年 서비스료</th></tr>'+rows.map(function(r){return '<tr class="'+r[0]+'"><td>'+r[1]+'</td><td>'+(r[2]?won(r[2])+'원':'-')+'</td><td>'+(r[2]?won(r[2]*12)+'원':'-')+'</td></tr>'}).join('')+one.map(function(r){return '<tr><td>'+r[0]+'</td><td colspan="2">'+r[1]+'</td></tr>'}).join('')+'</table><div class="bnote">*납입방법 : '+esc(e.pay)+'</div>';
   var yr=c.start?y0+'년('+dot(c.start)+(c.end?' ~ '+dot(c.end):'')+')':'';
   var n=0,N=function(){return ++n};
   return '<section class="pg bs"><h1>견적서</h1><p class="intro"><b>'+esc(c.name)+'</b> 경비대상물에 대한 감시업무계획을 다음과 같이 수립하여 제안합니다.</p><h2>Ⅰ.제안내역</h2>'
@@ -1269,7 +1268,7 @@ function docProp(c){
     if(c.svc||c.svcList)r.push(['서비스료 (월)',c.svcList,c.svc]);
     if(c.inst||c.instList)r.push(['설치비',c.instList,c.inst]);
     if(c.equip||c.equipList)r.push(['기기비',c.equipList,c.equip]);
-    amt='<h3>금액 안내 (단위: 원, VAT 포함)</h3><table><tr><th>구분</th><th class="r">견적가</th><th class="r">제안가</th></tr>'+r.map(function(x){return '<tr><td>'+x[0]+'</td><td class="r">'+(x[1]?won(x[1]):'-')+'</td><td class="r"><b>'+(x[2]?won(x[2]):'-')+'</b></td></tr>'}).join('')+'</table>'}
+    amt='<h3>금액 안내 (단위: 원, VAT 포함)</h3><table><tr><th>구분</th><th class="r">제안 금액</th><th class="r">할인</th><th class="r">할인 금액 (최종)</th></tr>'+r.map(function(x){var l=x[1]||x[2],d=l>x[2]?l-x[2]:0;return '<tr><td>'+x[0]+'</td><td class="r">'+(l?won(l):'-')+'</td><td class="r">'+(d?'−'+won(d):'-')+'</td><td class="r"><b>'+(x[2]?won(x[2]):'-')+'</b></td></tr>'}).join('')+'</table>'}
   var lnT='';var ln=(c.lines||[]).filter(function(l){return l.no||l.item||l.fee});if(ln.length){lnT='<h3>계약 내역 (월 서비스료, VAT 포함)</h3><table><tr><th>계약번호</th><th>물건명</th><th class="r" style="width:130px">월 서비스료</th></tr>'+ln.map(function(l){return '<tr><td>'+esc(l.no)+'</td><td>'+esc(l.item)+'</td><td class="r">'+(l.fee?won(l.fee)+'원':'-')+'</td></tr>'}).join('')+'<tr><td colspan="2"><b>합계</b></td><td class="r"><b>'+won(ln.reduce(function(a,l){return a+(l.fee||0)},0))+'원</b></td></tr></table>'}
   return '<section class="pg"><p class="lead">'+esc(c.name)+'의 안전과 안심을 책임지겠습니다.</p><h1>견 적 서</h1><p class="intro">'+esc(c.name)+' 경비대상물에 대한 감시업무계획을 다음과 같이 수립하여 제안합니다.</p><h3>Ⅰ. 제안내역</h3><table>'+rows.map(function(r,i){return '<tr><th>'+(i+1)+'. '+r[0]+'</th><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table>'+amt+lnT+itemsTable(c)+(c.contractNo?'<p class="fine">계약번호 '+esc(c.contractNo)+'</p>':'')+signBlock()+'</section>'}
 function docWork(c){
