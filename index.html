@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217180000">
+<meta name="renew-ver" content="20261217190000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -270,7 +270,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .pdgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:700px){.pdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pdcard{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0;font:inherit;color:var(--ink)}
 .pdcard:hover{border-color:var(--acc);background:var(--acc2)}.pdcard b{font-size:15px}.pdcard .s{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdcard .pl{display:flex;gap:6px;flex-wrap:wrap}.pdcard{flex-direction:row;align-items:center;gap:12px}.pdcard .pi{flex:none;width:44px;height:44px;border-radius:10px;background:var(--acc2);display:flex;align-items:center;justify-content:center}.pdcard .pi img{width:30px;height:30px}.pdcard .pt{display:flex;flex-direction:column;gap:5px;min-width:0}
-.pdprev{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#8b93a5}.pdsc{width:794px;transform-origin:top left}.pdsc .pg{margin:0 0 8px;box-shadow:none}
+.pdnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:10px}.pdnav b{min-width:64px;text-align:center;font-size:15px}.pdnav #b-pdpv{justify-self:end}.pdnav #b-pdnx{justify-self:start}.pdprev{flex:none;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#8b93a5}.pdsc{width:794px;transform-origin:top left}.pdsc .pg{margin:0 0 8px;box-shadow:none}
 .pdfl{display:flex;flex-direction:column;gap:6px}.pdfl>div{display:flex;gap:6px;align-items:center}.pdfl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .pdpick .chip .x{font-size:11px;color:var(--mut);margin-left:4px}.pdpick .chip[aria-pressed="true"] .x{color:inherit;opacity:.8}
 #ov-edit .md{max-width:1180px}
@@ -915,9 +915,13 @@ function renderPd(){
   $('#v-pd').innerHTML='<div class="card"><h2>제안 상품 안내서 <span class="cnt">상품을 누르면 안내서를 볼 수 있어요</span></h2>'
    +'<div class="pdgrid">'+PCATS.map(function(n){var P=PCAT[n],k=P&&P.real?(docGuide(n).match(/<section/g)||[]).length:0;return '<button type="button" class="pdcard" data-pdo="'+esc(n)+'"><span class="pi"><img src="'+(IMG['i_'+(P&&P.ic||'shield')]||'')+'" alt=""></span><span class="pt"><b>'+esc(n)+'</b><span class="pl">'+(k?'<span class="pill done">안내서 '+k+'쪽</span>':'<span class="pill far">자료 준비 중</span>')+'</span></span></button>'}).join('')+'</div></div>'}
 async function savePd(L){await saveCompany({products:L})}
-async function openPd(n){var g=docGuide(n);$('#t-pd').textContent=n+' 상품 안내서';open('ov-pd');
-  $('#pd-body').innerHTML=g?'<div class="pdprev"><style>'+DOCCSS+'</style><div class="pdsc">'+g+'</div></div>':'<div class="empty">아직 자료가 없어요. 자료를 주시면 반영해 드려요.</div>';
-  var sc=$('.pdsc');if(sc){var lay=function(){var W=sc.parentNode.clientWidth,H=$('#pd-body').clientHeight-24,k=Math.min(1,W/794,H>300?H/1123:1);sc.style.transformOrigin='top left';sc.style.transform='scale('+k+')';sc.style.marginLeft=Math.max(0,(W-794*k)/2)+'px';sc.parentNode.style.height=(sc.offsetHeight*k)+'px'};lay();setTimeout(lay,60)}}
+var pdPg=0;
+async function openPd(n){var g=docGuide(n);$('#t-pd').textContent=n+' 상품 안내서';open('ov-pd');pdPg=0;
+  $('#pd-body').innerHTML=g?'<div class="pdnav"><button type="button" class="btn" id="b-pdpv">◀ 이전</button><b id="pd-no"></b><button type="button" class="btn pri" id="b-pdnx">다음 ▶</button></div><div class="pdprev"><style>'+DOCCSS+'</style><div class="pdsc">'+g+'</div></div>':'<div class="empty">아직 자료가 없어요. 자료를 주시면 반영해 드려요.</div>';
+  pdShow(0)}
+function pdShow(d){var sc=$('.pdsc');if(!sc)return;var P=sc.querySelectorAll('.pg'),n=P.length;pdPg=Math.max(0,Math.min(n-1,pdPg+d));
+  P.forEach(function(x,i){x.style.display=i===pdPg?'':'none'});$('#pd-no').textContent=(pdPg+1)+' / '+n;$('#b-pdpv').disabled=pdPg===0;$('#b-pdnx').disabled=pdPg===n-1;
+  var lay=function(){var W=sc.parentNode.clientWidth,H=$('#pd-body').clientHeight-$('.pdnav').offsetHeight-62,k=Math.min(1,W/794,H>200?H/1123:1);sc.style.transformOrigin='top left';sc.style.transform='scale('+k+')';sc.style.marginLeft=Math.max(0,(W-794*k)/2)+'px';sc.parentNode.style.height=(1123*k)+'px'};lay();setTimeout(lay,60)}
 function renderPdModal(){
   var p=products()[prodIdx];if(!p)return;var adm=me&&me.role==='admin';
   var prev=prodPages(p)?'<div class="pdprev"><style>'+DOCCSS+'</style><div class="pdsc">'+docProd(p)+'</div></div>':'<div class="empty dnone">아직 안내 자료가 없습니다.'+(adm?' 아래에서 설명을 적거나 사진을 올려 주세요.':'')+'</div>';
@@ -1681,6 +1685,8 @@ document.addEventListener('click',function(e){
     case 'b-save':saveEdit();break;
     case 'b-qdoc':saveEdit('doc');break;
     case 'b-pdadd':pdAdd();break;
+    case 'b-pdpv':pdShow(-1);break;
+    case 'b-pdnx':pdShow(1);break;
     case 'b-pdsave':pdSave();break;
     case 'b-pddel':if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말 삭제할까요?';break}pdDel();break;
     case 'b-qpct':qPct();break;
@@ -1766,7 +1772,7 @@ document.addEventListener('change',function(e){
   if(t.closest&&t.closest('#edit-body'))qRender();
 });
 document.addEventListener('focusout',function(e){var t=e.target;if(t.classList&&t.classList.contains('m')&&t.tagName==='INPUT'){var n=num(t.value);t.value=n?won(n):''}});
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('#login').hidden&&e.target.closest&&e.target.closest('#lgform')){e.preventDefault();doLogin();return}if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(function(o){o.classList.remove('on')})});
+document.addEventListener('keydown',function(e){if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&$('.pdsc')&&$('#ov-pd').classList.contains('on')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){pdShow(e.key==='ArrowRight'?1:-1);return}if(e.key==='Enter'&&!$('#login').hidden&&e.target.closest&&e.target.closest('#lgform')){e.preventDefault();doLogin();return}if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(function(o){o.classList.remove('on')})});
 document.querySelectorAll('[data-logo]').forEach(function(i){i.src=LOGO});
 artReady.then(function(){var L=$('#login');if(L){L.style.backgroundImage='url('+IMG.art2+')';L.style.backgroundRepeat='no-repeat';L.style.backgroundPosition='left bottom';L.style.backgroundSize='min(620px,100%) auto'}});
 render();
