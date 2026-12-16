@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 재계약 관리</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217010000">
+<meta name="renew-ver" content="20261217020000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -432,7 +432,7 @@ window.__kor=kor;
 
 var KINDS=['초등학교','중학교','고등학교','유치원','기관·기타'];
 var ST={plan:'재계약 예정',quote:'견적 발송',done:'계약 완료',end:'종료·이관'};
-var DEF={bizNo:'',corpNo:'',hq:'',est:'',reps:'',bizTypes:'',icNo:'',icDate:'',icPlace:'',capital:'',shares:'',docs:[],refs:[],co:'주식회사 에스원',ceo:'정해린',coAddr:'서울 도봉구 도봉로 699 2층 (방학동)',mgr:'박광춘',mgrTel:'010-4572-9150',main:'1588-3112',scope:'방범/출입관리/노세트확인출동',terms:'공정거래위원회 인증 표준약관 이행',pay:'지로',deposit:'無',damage:'저희 회사의 귀책으로 손해가 발생할 경우 손해배상 책임',special:'일반 스페셜 1천만원',validProp:'제안서 제출 후 1개월',due:'계약일로부터 90일',valid:'발행일로부터 3개월',payTerm:'수급자의 수급조건에 의함',as:'1년'};
+var DEF={bizNo:'',corpNo:'',hq:'',est:'',reps:'',bizTypes:'',icNo:'',icDate:'',icPlace:'',capital:'',shares:'',docs:[],refs:[],co:'주식회사 에스원',ceo:'정해린',coAddr:'서울 도봉구 도봉로 699 2층 (방학동)',mgr:'박광춘',mgrTel:'010-4572-9150',main:'1588-3112',scope:'방범/출입관리/노세트확인출동',terms:'공정거래위원회 인증 표준약관 이행',pay:'지로',deposit:'無',damage:'저희 회사의 귀책으로 손해가 발생할 경우 손해배상 책임',special:'일반 스페셜 1천만원',validProp:'제안서 제출 후 1개월',dmgObj:'2 억',dmgPer:'3 억',dmgSum:'총 5 억',due:'계약일로부터 90일',valid:'발행일로부터 3개월',payTerm:'수급자의 수급조건에 의함',as:'1년'};
 var PRESETS=[['방문 사전예약 키오스크',7000000],['키오스크 전용 부스',5000000],['롤지(출입증용) 1롤',20000]];
 
 var contracts=[],settings=Object.assign({},DEF),dl=null,loaded=false,importing=false,master=[],mmap={};
@@ -1077,7 +1077,24 @@ var FITCSS='.pg.f1:not(.fm){padding:36px 50px}.pg.f1{line-height:1.55}.pg.f1 .le
  +'.pg.f2{font-size:12.5px;line-height:1.45}.pg.f2 h1{font-size:26px}.pg.f2 h3{font-size:14px;margin:12px 0 5px}.pg.f2 th,.pg.f2 td{padding:4px 9px}.pg.f2 .sign{margin-top:14px;line-height:1.6}.pg.fm.f2 .cn{margin-top:24px;line-height:1.8}'
  +'.pg.f3:not(.fm){padding:28px 44px}.pg.f3{font-size:12px;line-height:1.38}.pg.f3 h1{font-size:24px;margin:0 0 10px}.pg.f3 h3{font-size:13px;margin:9px 0 4px}.pg.f3 th,.pg.f3 td{padding:3px 8px}.pg.f3 .lead{margin:0 0 6px}.pg.f3 .intro{margin:0 0 8px}.pg.f3 .fine{margin-top:4px}'
  +'.sheetwrap{margin:0 auto}.sheet{width:794px;transform-origin:0 0}.sheet .pg{width:794px;max-width:none}';
-var DOCCSS=DOCCSS0+FMCSS+COVCSS+COV2CSS+FITCSS;
+var BSCSS=".pg.bs{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;padding:52px 64px}.pg.bs h1{border:0;font-size:32px;letter-spacing:34px;margin:10px 0 22px;padding:0 0 0 34px;font-weight:700}.pg.bs .intro{text-align:center;font-weight:700;margin:0 0 22px;font-size:14px}.pg.bs .intro b{color:#2e7d32}.pg.bs h2{font-size:19px;font-weight:700;margin:0 0 14px 18px}.pg.bs .it{margin:0 0 15px 40px}.pg.bs .it>b{font-weight:700}.pg.bs .sub{margin:2px 0 0 96px;font-size:13px;line-height:1.65}.pg.bs .rt{float:right;font-size:13px}.pg.bs table{width:86%;margin:8px 0 4px 18px;border:2px solid #111}.pg.bs th,.pg.bs td{border:1px solid #111;text-align:center;padding:7px 8px;font-size:14px;width:auto;background:none}.pg.bs th{font-weight:700;color:#111}.pg.bs tr.old td{background:#fde4e4}.pg.bs tr.new td{background:#ffff00}.pg.bs .bnote{text-align:right;width:86%;margin:4px 0 0 18px;font-size:13px}.pg.bs table.dm th{background:#a6a6a6;color:#1a33c8;letter-spacing:6px;font-weight:600}.pg.bs .sign{margin-top:26px}.pg.bs.f1{padding:40px 58px}.pg.bs.f1 .it{margin-bottom:10px}.pg.bs.f2 .it{margin-bottom:7px}.pg.bs.f2 th,.pg.bs.f2 td{padding:4px 8px}";
+function docBasic(c){
+  var e=eff(c),s=settings,b=baseOf(c),y0=c.start?pd(c.start).getFullYear():new Date().getFullYear();
+  var it=function(n,k,v){return v?'<div class="it"><b>'+n+'.'+k+'</b> : '+v+'</div>':''};
+  var rows=[];if(b.svc&&b.svc!==c.svc)rows.push(['old',(y0-1)+'년',b.svc]);rows.push(['new',y0+'년',c.svc||0]);
+  var one=[];if(c.inst)one.push(['설치비 (1회)',c.inst]);if(c.equip)one.push(['기기비 (1회)',c.equip]);
+  var cost='<table><tr><th>구 분</th><th>月 서비스료</th><th>年 서비스료</th></tr>'+rows.map(function(r){return '<tr class="'+r[0]+'"><td>'+r[1]+'</td><td>'+(r[2]?won(r[2])+'원':'-')+'</td><td>'+(r[2]?won(r[2]*12)+'원':'-')+'</td></tr>'}).join('')+one.map(function(r){return '<tr><td>'+r[0]+'</td><td colspan="2">'+won(r[1])+'원</td></tr>'}).join('')+'</table><div class="bnote">*납입방법 : '+esc(e.pay)+'</div>';
+  var yr=c.start?y0+'년('+dot(c.start)+(c.end?' ~ '+dot(c.end):'')+')':'';
+  var n=0,N=function(){return ++n};
+  return '<section class="pg bs"><h1>견적서</h1><p class="intro"><b>'+esc(c.name)+'</b> 경비대상물에 대한 감시업무계획을 다음과 같이 수립하여 제안합니다.</p><h2>Ⅰ.제안내역</h2>'
+   +'<div class="it"><b>'+N()+'.물&nbsp;&nbsp;&nbsp;&nbsp;건</b> : <b>'+esc(c.name)+'</b><div class="sub">'+(c.addr?'.주 소 지 : '+esc(c.addr)+'<br>':'')+'.경비대상물 : '+esc(c.name)+(c.structure?'<br>.건물 구조 : '+esc(c.structure):'')+'</div></div>'
+   +it(N(),'제공업무',esc(e.scope))+it(N(),'운영방법',esc(s.terms))
+   +'<div class="it"><b>'+N()+'.소요경비</b>: 협의 후 조정 가능 <span class="rt">(부가가치세포함)</span>'+cost+'</div>'
+   +it(N(),'보증금',esc(e.deposit))+it(N(),'계약년도',esc(yr))
+   +'<div class="it"><b>'+N()+'.손해배상</b>: '+esc(e.damage)+'<table class="dm"><tr><th>구 분</th><th>손해보상액</th><th>비 고</th></tr><tr><td>대물배상</td><td>'+esc(s.dmgObj)+'</td><td rowspan="2">'+esc(s.dmgSum)+'</td></tr><tr><td>대인배상</td><td>'+esc(s.dmgPer)+'</td></tr></table></div>'
+   +it(N(),'스페셜 보상',esc(e.special))+it(N(),'제안유효기간',esc(s.validProp))
+   +(c.contractNo?'<p class="fine" style="margin-left:40px">계약번호 '+esc(c.contractNo)+'</p>':'')+signBlock()+'</section>'}
+var DOCCSS=DOCCSS0+FMCSS+COVCSS+COV2CSS+FITCSS+BSCSS;
 /* 한 장(A4 794×1123)에 딱 맞추기: 넘치면 간격·글자를 단계적으로 줄이고, 그래도 넘치면 내용 전체를 비율 그대로 축소 */
 function fitPages(root){
   root.querySelectorAll('.pg').forEach(function(pg){
@@ -1134,7 +1151,7 @@ async function fittedHost(extra){
   host.innerHTML='<style>'+DOCCSS+'.pg{box-shadow:none!important;margin:0!important;max-width:none!important;width:794px!important}'+(extra||'')+'</style>'+docsHtml(prevIds);document.body.appendChild(host);
   await Promise.all(Array.prototype.map.call(host.querySelectorAll('img'),function(im){return im.decode?im.decode().catch(function(){}):0}));
   fitPages(host);return host}
-var TPLS=[['auto','자동'],['prop','제안형'],['work','공사형'],['form','양식형']];
+var TPLS=[['auto','자동'],['basic','기본형'],['prop','제안형'],['work','공사형'],['form','양식형']];
 function eff(c){var s=settings;function p(k){return String(c[k]||s[k]||'').replace('손해가 발생시','손해가 발생할 경우')}return {scope:p('scope'),pay:p('pay'),deposit:p('deposit'),damage:p('damage'),special:p('special')}}
 function pickTpl(c){return (c.title||(c.cost&&(c.cost.mat||c.cost.labor)))?'work':'prop'}
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
@@ -1219,7 +1236,7 @@ function docIntro(c){
    +'<h3>'+(sel.length?'제안 서비스 구성':'에스원 서비스')+'</h3><div class="sv">'+list.map(function(s){return '<div><img src="'+IMG['i_'+s[2]]+'" alt=""><b>'+esc(s[0])+'</b><span>'+nl(s[1])+'</span></div>'}).join('')+'</div>'
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):docProp(c))}).join('')}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))}).join('')}
 function openDocs(ids){
   if(!ids.length)return;prevIds=ids;tpl='auto';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev')}
 function renderPrev(){
@@ -1363,7 +1380,7 @@ async function doRenew(){
   b.disabled=false}
 
 /* ---------- 설정 / 내보내기 / 백업 ---------- */
-var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자'],['mgrTel','담당자 연락처'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['damage','기본 손해배상'],['special','기본 스페셜 보상'],['validProp','제안 유효기간 (제안형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
+var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자'],['mgrTel','담당자 연락처'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['damage','기본 손해배상'],['special','기본 스페셜 보상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
 function openSet(){
   var adm=me&&me.role==='admin',A=awards(),FX=facts();
   $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0})}).join('')+'</div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
