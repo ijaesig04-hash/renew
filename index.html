@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217070000">
+<meta name="renew-ver" content="20261217080000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -395,6 +395,8 @@ details .grid{padding-bottom:14px}
 .cvd{border:0;padding:0;flex:1 1 100%;border-radius:0}.cvd[open]>summary{border-bottom:0}
 @media (min-width:701px){.cvd>summary{display:none}}
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+/* 폰: 글자를 꾹 눌러도 선택·검색(구글/삼성 터치 검색)이 뜨지 않게. 입력칸만 선택 가능 */
+@media (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}}
 @media (max-width:700px){.ov{padding:8px 6px}.md{max-height:calc(100dvh - 16px)}#ov-prev .md{height:calc(100dvh - 16px)}.preview{padding:8px}.fld input,.fld select,.fld textarea,.covbar input,.covbar select,.search{font-size:16px}}
 .verbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:70;display:flex;gap:10px;align-items:center;background:var(--ink);color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-weight:700;font-size:13.5px;white-space:nowrap;max-width:calc(100vw - 24px)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}
