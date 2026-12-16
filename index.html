@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261217110000">
+<meta name="renew-ver" content="20261217120000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -51,6 +51,10 @@ body::before{content:'';display:block;height:4px;background:linear-gradient(90de
 .top h1{font-size:20px;font-weight:800;letter-spacing:-.4px}
 .top .sub{color:var(--mut);font-size:12.5px}
 .top .sp{flex:1}
+.hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){.top .sp{display:none}.top>div:nth-child(2){flex:1 1 calc(100% - 100px)}.hact{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.hact>*{width:100%;min-width:0;justify-content:center;text-align:center}.hact>[hidden]{display:none}.hact .sel{text-align:left}}
+@media (min-width:701px) and (max-width:1199px){.kpis:has(>.kpi:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi{grid-column:span 2}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi:nth-child(n+4){grid-column:span 3}}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 .btn{border:1px solid var(--line);background:var(--sf);border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{background:var(--sf2)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
@@ -91,11 +95,13 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
     <img class="brandlogo" data-logo alt="에스원">
     <div><h1>계약 견적서 대시보드</h1><div class="sub" id="brsub">계약처·계약번호·금액만 입력하면 견적서가 만들어집니다</div></div>
     <div class="sp"></div>
+    <div class="hact">
     <select class="sel" id="brSel" aria-label="지사 선택" hidden></select>
     <button class="btn pri" id="b-install" hidden>앱 설치</button>
     <button class="btn" id="b-reload" type="button" onclick="hardReload()">🔄 새로고침</button>
     <button class="btn" id="b-pw"><span id="who">내 계정</span> ▾</button>
     <button class="btn" id="b-more">☰ 더보기</button>
+    </div>
     <input type="file" id="f-res" accept=".json,application/json" hidden>
   </div>
   <div id="storeNote" class="note" hidden></div>
