@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219500000">
+<meta name="renew-ver" content="20261219510000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -87,7 +87,8 @@ tr.cv-d td{background:var(--sf2);padding:12px 16px}
 .cv-row{cursor:pointer}.cv-row:hover td{background:var(--sf2)}
 .cv-foot{font-size:12px;color:var(--mut)}
 .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}.tabs::-webkit-scrollbar{display:none}.tabs button{white-space:nowrap;flex:none}
-.mnu{gap:8px}.mi{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}.mi:hover{border-color:var(--acc);background:var(--acc2)}.mi[hidden]{display:none}.mi b{font-size:14.5px}.mi span{font-size:12.5px;color:var(--mut)}.mfold{margin-top:6px}.mfold .bakb{margin:6px 0 8px}.mfold .h{font-size:12px;color:var(--mut);padding-bottom:12px}.mfold .sub{font-size:12px;color:var(--mut)}
+.mnu{gap:8px}.mi{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}.mi:hover{border-color:var(--acc);background:var(--acc2)}.mi[hidden]{display:none}.seg.alseg{display:flex;width:100%;margin-bottom:10px}.seg.alseg button{flex:1 1 0;justify-content:center;text-align:center}@media(max-width:700px){.alt table{font-size:12px}.alt th,.alt td{padding:6px 5px;white-space:normal;word-break:keep-all}.alt td i{display:block}.alp th:nth-child(2),.alp td:nth-child(2){display:none}}.alk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.alk div{border:1px solid var(--line);border-top:3px solid #1f3b63;border-radius:10px;padding:8px 10px;background:#f4f7fc}.alk span{display:block;font-size:12px;color:var(--mut)}.alk b{font-size:22px}.alh{font-size:14px;margin:12px 0 6px}.alt{overflow:auto;max-height:42vh;border:1px solid var(--line);border-radius:10px}.alt table{width:100%;min-width:0;border-collapse:collapse;font-size:13px}.alt th{position:sticky;top:0;background:#eef2f8;text-align:left;padding:7px 8px;white-space:nowrap}.alt td{padding:7px 8px;border-top:1px solid var(--line);white-space:nowrap}.alt td i{font-style:normal;color:var(--mut);font-size:12px}.alt td.n{text-align:right;font-weight:700}.alt td.e{text-align:center;color:var(--mut)}
+.mi b{font-size:14.5px}.mi span{font-size:12.5px;color:var(--mut)}.mfold{margin-top:6px}.mfold .bakb{margin:6px 0 8px}.mfold .h{font-size:12px;color:var(--mut);padding-bottom:12px}.mfold .sub{font-size:12px;color:var(--mut)}
 .fold>summary{list-style:none;padding:0;border:0;margin:0}.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{margin:0}.fold[open]>summary{margin-bottom:12px;border:0}.fold>summary h2::after{content:"▾";margin-left:auto;color:var(--mut)}.fold[open]>summary h2::after{content:"▴"}details.fold{padding:16px}
 .flt{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.flt[hidden]{display:none}#fltn b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:var(--on-acc);font-size:11px;margin-left:4px;padding:0 5px}
 .bakp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 16px}.bakp h2{margin:0 0 2px}.bakp .sub{font-size:12px;color:var(--mut)}.bakb{display:flex;gap:8px;flex-wrap:wrap}
@@ -807,7 +808,7 @@ async function afterLogin(){
   var u=(await sb.auth.getUser()).data.user;if(!u){showLogin();return}
   var r=await sb.from('staff').select('*').eq('user_id',u.id).maybeSingle();
   if(!r.data||!r.data.active){await sb.auth.signOut();showLogin('사용이 중지되었거나 등록 정보가 없는 계정입니다. 지사 관리자에게 문의하세요');return}
-  me=r.data;$('#login').hidden=true;
+  me=r.data;$('#login').hidden=true;logAccess();ownerMenu();
   var b=await sb.from('branches').select('*').order('sort');branches=b.data||[];
   var pref=lsGet('cr_branch','');
   await loadBranch(me.role==='admin'&&branches.some(function(x){return x.id===pref})?pref:me.branch_id)}
@@ -818,9 +819,33 @@ function userBar(){
   $('#brsub').textContent=(brName(curBr)||'')+' · 계약처·계약번호·금액만 입력하면 견적서가 만들어집니다';
   $('#b-staff').hidden=!isMgr();$('#b-dedit').hidden=!(me&&me.role==='admin');
   document.querySelectorAll('[data-mgr]').forEach(function(x){x.hidden=!isMgr()})}
-async function logout(){try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null;await sb.auth.signOut();me=null;contracts=[];render();showLogin()}
+async function logout(){var ab=$('#b-alog');if(ab)ab.remove();try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null;await sb.auth.signOut();me=null;contracts=[];render();showLogin()}
 async function changePw(){var a=$('#pw1').value,b=$('#pw2').value;if(a.length<6){toast('6자 이상으로 정해 주세요');return}if(a!==b){toast('비밀번호 확인이 다릅니다');return}
   var r=await sb.auth.updateUser({password:a});if(r.error){toast('바꾸지 못했습니다. 다시 로그인한 뒤 시도하세요');return}$('#pw1').value='';$('#pw2').value='';close('ov-pw');toast('비밀번호를 바꿨습니다')}
+
+
+/* --- 접속 현황 (재식 님만: DB is_owner()가 참일 때만 메뉴를 만들고, 기록은 RLS로 본인만 읽음) --- */
+var AL={d:'1',rows:[]};
+async function logAccess(){try{var k='cr_al_'+me.id;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var ua=navigator.userAgent||'',ph=/Android|iPhone|iPad|Mobile/i.test(ua),sa=matchMedia('(display-mode: standalone)').matches;
+  await sb.from('access_log').insert({staff_id:me.id,name:me.name,login_id:me.login_id,branch_id:me.branch_id,dev:(ph?'폰':'PC')+(sa?' · 설치 앱':' · 웹'),ua:ua.slice(0,300)})}catch(e){}}
+async function ownerMenu(){try{var r=await sb.rpc('is_owner');if(r.error||r.data!==true||$('#b-alog'))return;
+  var b=document.createElement('button');b.className='mi';b.id='b-alog';b.innerHTML='<b>🔒 접속 현황</b><span>누가 언제 접속했는지 (재식 님만 보이는 메뉴)</span>';var m=$('#ov-more .mnu');m.insertBefore(b,m.firstChild);
+  if(!$('#ov-alog')){var o=document.createElement('div');o.className='ov';o.id='ov-alog';o.innerHTML='<div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-alog"><div class="mh"><h2 id="t-alog">🔒 접속 현황</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="alog-body"></div></div>';document.body.appendChild(o)}}catch(e){}}
+function alT(x){var d=new Date(x);return ('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+async function openAlog(){open('ov-alog');var bd=$('#alog-body');bd.innerHTML='<div class="h">불러오는 중…</div>';
+  var since=new Date();since.setHours(0,0,0,0);if(AL.d!=='1')since.setDate(since.getDate()-(+AL.d-1));
+  var r=await sb.from('access_log').select('at,name,login_id,branch_id,dev').gte('at',since.toISOString()).order('at',{ascending:false}).limit(3000);
+  if(r.error){bd.innerHTML='<div class="note">접속 기록을 읽지 못했어요. DB 설정(SQL)을 먼저 적용해 주세요.</div>';return}
+  AL.rows=r.data||[];renderAlog()}
+function renderAlog(){var R=AL.rows,P={};R.forEach(function(x){var k=x.login_id||x.name;var p=P[k]=P[k]||{n:x.name,id:x.login_id,br:x.branch_id,c:0,last:x.at,dev:{}};p.c++;p.dev[x.dev||'-']=1});
+  var L=Object.keys(P).map(function(k){return P[k]}).sort(function(a,b){return a.last<b.last?1:-1}),brs={};L.forEach(function(p){brs[p.br]=1});
+  var seg='<div class="seg alseg">'+[['1','오늘'],['7','7일'],['30','30일']].map(function(z){return '<button type="button" data-ald="'+z[0]+'" aria-pressed="'+(AL.d===z[0])+'">'+z[1]+'</button>'}).join('')+'</div>';
+  var kp='<div class="alk"><div><span>접속 수</span><b>'+R.length+'</b></div><div><span>접속한 사람</span><b>'+L.length+'</b></div><div><span>지사</span><b>'+Object.keys(brs).length+'</b></div></div>';
+  var th=function(h){return '<tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'};
+  var t1='<h3 class="alh">사람별</h3><div class="alt alp"><table>'+th(['이름 (사번)','지사','접속','마지막 접속','기기'])+(L.length?L.map(function(p){return '<tr><td>'+esc(p.n||'')+' <i>'+esc(p.id||'')+'</i></td><td>'+esc(brName(p.br)||p.br||'')+'</td><td class="n">'+p.c+'</td><td>'+alT(p.last)+'</td><td>'+Object.keys(p.dev).map(esc).join('<br>')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="e">기록 없음</td></tr>')+'</table></div>';
+  var t2='<h3 class="alh">최근 접속 기록</h3><div class="alt"><table>'+th(['시간','이름','지사','기기'])+(R.length?R.slice(0,200).map(function(x){return '<tr><td>'+alT(x.at)+'</td><td>'+esc(x.name||'')+'</td><td>'+esc(brName(x.branch_id)||x.branch_id||'')+'</td><td>'+esc(x.dev||'')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="e">기록 없음</td></tr>')+'</table></div>';
+  $('#alog-body').innerHTML=seg+kp+t1+t2}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ald]');if(!t)return;AL.d=t.dataset.ald;openAlog()});
 
 /* --- 직원 · 지사 관리 --- */
 function code6(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
@@ -2795,6 +2820,7 @@ $('#lines').insertAdjacentHTML('beforeend',lineRow());break;
     case 'b-renewgo':if(periodMode)doPeriod();else doRenew();break;
     case 'b-selper':openPeriod();break;
     case 'b-xlsx':close('ov-more');exportXlsx();break;
+    case 'b-alog':close('ov-more');openAlog();break;
     case 'b-bak':case 'b-bak2':backup();break;
     case 'b-res':case 'b-res2':$('#f-res').click();break;
     case 'b-seldoc':openDocs(Array.from(sel));break;
