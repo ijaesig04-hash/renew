@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219250000">
+<meta name="renew-ver" content="20261219260000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -300,7 +300,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 @media (max-width:480px){.dact{grid-template-columns:1fr 1fr}}
 .dnone{padding:14px;border:1px dashed var(--line);border-radius:10px;text-align:center}
 .rec{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--sf2);display:flex;flex-direction:column;gap:10px}
-.rsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rsum>div{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .rsum>div.hl{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}
 .rsum .k{display:block;font-size:11.5px;color:var(--mut);font-weight:700}
@@ -324,8 +324,6 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .chg .ct{font-weight:700;color:var(--warn);font-size:13px}.chg .ca{font-size:13px;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .lq{display:block;font-style:normal;font-size:12px;color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums}
 .mc .lq{font-size:12.5px}
-.qcmp{padding:9px 16px;font-size:13px;background:var(--info-bg);color:var(--ink);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;word-break:keep-all}
-.qcmp[hidden]{display:none}
 .selbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--acc2);border-radius:10px;font-weight:600}
 .pdgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(min-width:701px){.pdgrid>.pdcard.wide~.pdcard:last-child:nth-child(3n+2){grid-column:1/-1}.pdgrid>.pdcard.wide~.pdcard:last-child:nth-child(3n){grid-column:span 2}}.pdgrid>.pdcard.wide{grid-column:1/-1;border:1.5px solid #e3122b;background:linear-gradient(90deg,#fff5f6,var(--sf) 60%)}@media(max-width:700px){.pdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pdgrid>.pdcard:last-child:nth-child(odd){grid-column:1/-1}.pdgrid>.pdcard.wide~.pdcard:last-child:nth-child(even){grid-column:1/-1}}
 .pdcard{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0;font:inherit;color:var(--ink)}
@@ -471,7 +469,7 @@ details .grid{padding-bottom:14px}
 </style>
 
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
-<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><div class="seg" id="lvseg"></div><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="qcmp" id="qcmp" hidden></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
+<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><div class="seg" id="lvseg"></div><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
 <div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
 <div class="login" id="login" hidden><div class="lbox">
  <div class="lhd"><img class="brandlogo" data-logo alt="에스원"><div><h1>계약 견적서 대시보드</h1><div class="sub">에스원 지사 계약 · 견적 · 이력 관리</div></div></div>
@@ -648,10 +646,9 @@ function cTable(cid){
   return '<div class="rtbl"><table><thead><tr><th>적용일</th><th>구분</th><th class="num">월 서비스료</th><th class="num">설치비</th><th>내용 · 등록</th><th></th></tr></thead><tbody>'+L.map(function(x){var has=x.before_svc!==null&&x.before_svc!==undefined;return '<tr><td class="mono rd" data-l="적용일">'+esc(dot(x.eff_date))+'</td><td data-l="구분"><span class="pill '+(CCLS[x.type]||'far')+'">'+esc(x.type)+'</span></td><td class="num" data-l="월 서비스료">'+(has?'<span class="mono">'+won(x.before_svc)+' →</span><br>':'')+'<b>'+won(x.after_svc)+'</b>'+(has?'<br>'+dlt(x.before_svc,x.after_svc):'')+'</td><td class="num" data-l="설치비">'+(x.before_inst!==null&&x.before_inst!==undefined&&x.before_inst!==x.after_inst?'<span class="mono">'+won(x.before_inst)+' →</span><br>':'')+won(x.after_inst)+'</td><td data-l="내용">'+esc(x.detail||'')+(x.note?'<br><span class="mono">'+esc(x.note)+'</span>':'')+'<br><span class="mono">'+esc(x.by_name||'')+'</span></td><td class="rx">'+(x.type!=='기존 계약'&&canDelRec(x)?'<button class="btn sm danger" data-cdel="'+x.id+'" data-cid="'+esc(cid)+'">삭제</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'}
 var recTab='q';
 function recBox(c){
-  var q=lastQ(c.id),cc=(CH[c.id]||[])[0];
+  var cc=(CH[c.id]||[])[0];
   return '<div class="rec" id="rec">'
    +'<div class="rsum"><div><span class="k">지금 계약</span><b>월 '+won(c.svc||0)+'원</b><span class="s">'+(cc?esc(cc.type)+' · '+esc(dot(cc.eff_date)):'')+'</span></div>'
-   +'<div class="'+(q?'hl':'')+'"><span class="k">지난 견적 제출</span>'+(q?'<b>월 '+won(q.svc)+'원</b><span class="s">'+esc(dot(q.qdate))+' · 설치비 '+won(q.inst)+'원 · '+esc(q.by_name||'')+'</span>':'<b class="mut">없음</b><span class="s">처음 견적입니다</span>')+'</div>'
    +'<div><span class="k">이력</span><b>견적 '+(QH[c.id]||[]).length+'회 · 변경 '+(CH[c.id]||[]).length+'건</b><span class="s">아래에서 자세히</span></div></div>'
    +'<div class="seg rseg"><button type="button" data-rt="q" aria-pressed="'+(recTab==='q')+'">견적 제출 이력</button><button type="button" data-rt="c" aria-pressed="'+(recTab==='c')+'">계약 변경 이력</button><button type="button" data-rt="e" aria-pressed="'+(recTab==='e')+'">수정 기록</button></div>'
    +'<div id="rbody"></div></div>'}
@@ -973,7 +970,7 @@ function render(){
   $('#rows').innerHTML=v.length?v.map(function(c){
     var per=c.start||c.end?'<div class="per"><span>'+esc(dot(c.start))+' ~ '+esc(dot(c.end))+'</span>'+ddayPill(c)+'</div>':'<span class="mono">미입력</span>';
     return '<tr><td><input type="checkbox" data-sel="'+esc(c.id)+'" '+(sel.has(c.id)?'checked':'')+' aria-label="'+esc(c.name)+' 선택"></td>'+
-      '<td class="nm"><b>'+esc(c.name)+(qtOf(c)?' '+qtPill(qtOf(c)):'')+'</b>'+(lastQ(c.id)?'<em class="lq">지난 견적 '+esc(dshort(lastQ(c.id).qdate))+' · 월 '+won(lastQ(c.id).svc)+'원</em>':'')+'<span>'+tagsOf(c).map(function(t){return '<i class="tg" style="font-style:normal">'+esc(t)+'</i>'}).join('')+esc(c.kind||'')+(c.rep?' · '+esc(c.rep):'')+(c.addr?' · '+esc(c.addr):'')+'</span></td>'+
+      '<td class="nm"><b>'+esc(c.name)+(qtOf(c)?' '+qtPill(qtOf(c)):'')+'</b>'+'<span>'+tagsOf(c).map(function(t){return '<i class="tg" style="font-style:normal">'+esc(t)+'</i>'}).join('')+esc(c.kind||'')+(c.rep?' · '+esc(c.rep):'')+(c.addr?' · '+esc(c.addr):'')+'</span></td>'+
       '<td class="mono" title="'+esc(c.contractNo||'')+'">'+esc(noShort(c))+'</td><td>'+per+'</td>'+
       '<td class="num">'+(c.svc?won(c.svc)+'원':'<span class="mono">-</span>')+svcChg(c)+'</td><td class="num">'+(c.inst?won(c.inst)+'원':'<span class="mono">-</span>')+'</td>'+
       '<td><span class="pill '+stOf(c)+'">'+ST[stOf(c)]+'</span></td>'+
@@ -981,7 +978,6 @@ function render(){
     :'<tr><td colspan="8" class="empty">'+(loaded?(all.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다. 오른쪽 위 "+ 계약처 추가"로 시작하세요.'):'불러오는 중…')+'</td></tr>';
   $('#mrows').innerHTML=v.length?v.map(function(c){var d=dday(c);return '<div class="mc"><div class="mc1"><b>'+esc(c.name)+'</b><span class="pill '+stOf(c)+'">'+ST[stOf(c)]+'</span></div>'+(qtOf(c)||svcChg(c)?'<div class="mc2">'+qtPill(qtOf(c))+svcChg(c,1)+'</div>':'')
      +'<div class="mc2">'+(c.svc?'<span class="mv">월 '+won(c.svc)+'원</span>':'<span class="mv mut">금액 미입력</span>')+(c.end?'<span>'+esc(dot(c.end))+' 만료</span>'+ddayPill(c):'')+'</div>'
-     +(lastQ(c.id)?'<div class="lq">지난 견적 '+esc(dot(lastQ(c.id).qdate))+' · 월 '+won(lastQ(c.id).svc)+'원 '+dlt(lastQ(c.id).svc,c.svc)+'</div>':'')
      +'<div class="mc3"><span class="mono">'+esc(noShort(c))+(c.rep?' · '+esc(c.rep):'')+'</span></div>'
      +'<div class="mca"><button class="btn" data-edit="'+esc(c.id)+'">✏️ 수정</button><button class="btn" data-doc="'+esc(c.id)+'">견적서 보기</button><button class="btn pri" data-send="'+esc(c.id)+'">📤 보내기</button></div></div>'}).join(''):'<div class="empty">'+(loaded?(contracts.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다.'):'불러오는 중…')+'</div>';
   $('#all').checked=v.length>0&&v.every(function(c){return sel.has(c.id)});
@@ -2177,7 +2173,6 @@ function renderPrev(){
   var lay=function(){fitPages(sh);var pad=window.innerWidth<=700?16:32;var k=Math.min(1,(pb.clientWidth-pad)/794,(pb.clientHeight-pad)/1123);sh.style.transform='scale('+k+')';wr.style.width=(794*k)+'px';wr.style.height=(sh.offsetHeight*k)+'px'};
   window.__lay=lay;lay();artReady.then(function(){sh.querySelectorAll('img.art').forEach(function(i){i.src=ARTURL})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);setTimeout(lay,350);
   $('#prev-info').textContent=prevIds.length+'건 · 쪽마다 A4 한 장에 맞춤';
-  var qb=$('#qcmp');if(qb){if(prevIds.length===1){var c1=contracts.find(function(x){return x.id===prevIds[0]})||{},q1=lastQ(prevIds[0]);qb.hidden=false;qb.innerHTML=q1?'<b>지난 견적</b> '+esc(dot(q1.qdate))+' · 월 '+won(q1.svc)+'원 · 설치비 '+won(q1.inst)+'원 ('+esc(QK[q1.kind])+', '+esc(q1.by_name||'')+') → <b>이번</b> 월 '+won(c1.svc||0)+'원 '+dlt(q1.svc,c1.svc||0):'<b>처음 내는 견적입니다.</b> 저장하거나 보내면 이 금액이 견적 이력에 남습니다.'}else qb.hidden=true}
   $('#b-dl').disabled=false}
 function blobSave(name,data){
   try{var bl=data instanceof Blob?data:new Blob([data],{type:'text/html;charset=utf-8'});var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000);return true}catch(e){return false}}
