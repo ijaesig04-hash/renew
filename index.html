@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219200000">
+<meta name="renew-ver" content="20261219210000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1326,7 +1326,7 @@ function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');if(!txt.trim())retu
   if(!rows.length)return null;var o={rows:rows,tot:tot,vatEx:1,page:1,at:isoD()};if(SV)o.mode='v';else if(G.length&&GT)o.mode='m';return o}
 function erpSum(d){var S={자재:0,노무:0,경비:0,관리:0,서비스:0,렌탈:0};(d.rows||[]).forEach(function(r){if(r.on)S[r.k]=(S[r.k]||0)+r.a});S.raw=S.자재+S.노무+S.경비+S.관리+S.서비스+S.렌탈;S.cut=0;
   if(d.tot&&d.tot%1000===0&&S.raw-d.tot>0&&S.raw-d.tot<1000)S.cut=S.raw-d.tot;S.all=S.raw-S.cut;S.inc=d.vatEx?Math.round(S.all*1.1):S.all;return S}
-function erpBox(c){var d=c&&c.erp;return '<details class="erp" id="erpbox"'+(d?'':'')+'><summary>📋 ERP 내역 붙여 넣기 <span>설치비 · 서비스료 산출 내역</span>'+(d||(c&&(c.erpv||c.erpm))?'<em>저장됨</em>':'')+'</summary>'
+function erpBox(c){var d=c&&c.erp;return '<details class="erp" id="erpbox"'+(d?'':'')+'><summary>📋 ERP 내역 붙여 넣기 <span>자재비 · 노무비 · 기기 리스트 · 설치비 · 서비스료</span>'+(d||(c&&(c.erpv||c.erpm))?'<em>저장됨</em>':'')+'</summary>'
   +'<ol class="erps"><li>ERP 엑셀에서 표를 끌어서 고르고 <b>Ctrl+C</b></li><li>아래 칸을 누르고 <b>Ctrl+V</b></li><li>확인 후 <b>칸에 넣기</b> → <b>저장</b></li></ol>'
   +'<textarea id="erp-in" rows="3" placeholder="여기에 붙여 넣기 (Ctrl+V)"></textarea><div id="erp-res">'+erpAll(c&&c.erpv,d,c&&c.erpm)+'</div></details>'}
 function erpAll(v,d,m){return (v?erpRes(v,'v'):'')+(d?erpRes(d,'i'):'')+(m?erpRes(m,'m'):'')}
