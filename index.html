@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219320000">
+<meta name="renew-ver" content="20261219330000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1653,7 +1653,7 @@ function fitPages(root){
       w.style.position='relative';w.style.transform='scale('+k.toFixed(4)+')';w.style.transformOrigin='top center'}
   })}
 /* 표지 무늬: PDF 변환 도구가 SVG를 못 그려서 미리 PNG 그림으로 바꿔 둠 */
-var ARTSVG='<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="1040" viewBox="0 0 794 520"><polygon points="794,60 794,520 250,520 520,300" fill="#fbf8ef"/><polygon points="794,330 794,520 560,520" fill="#d3d6db"/><polygon points="330,300 290,520 130,520 190,390" fill="#c4d8c8"/><polygon points="0,400 110,470 0,520" fill="#df1a10"/><polygon points="0,400 130,350 190,440 70,520 0,520" fill="#ea1646"/><polygon points="120,360 210,420 100,520 40,500" fill="#fa3a42"/><polygon points="0,520 70,430 190,520" fill="#103a80"/><polygon points="190,400 330,470 250,520 140,520" fill="#0a47c9"/><polygon points="130,520 190,400 330,470 360,520" fill="#0072d0"/><polygon points="330,470 520,520 300,520" fill="#0a8de0"/><polygon points="250,520 330,470 420,430 520,520" fill="#0c55c6"/></svg>';
+var ARTSVG='<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="1400" viewBox="0 0 794 700"><polygon points="794,53 794,472 492,700 278,563 322,411" fill="#fbf7ee"/><polygon points="794,472 794,700 492,700" fill="#d6dbe3"/><polygon points="191,509 322,411 278,563" fill="#cde2d2"/><polygon points="0,387 191,509 0,637" fill="#d62f3b"/><polygon points="0,387 49,420 0,524" fill="#b3241c"/><polygon points="115,462 191,509 75,587 61,562" fill="#e04b4b"/><polygon points="31,524 75,587 42,608" fill="#9a1f16"/><polygon points="0,637 191,509 492,700 0,700" fill="#2366c6"/><polygon points="0,638 75,587 157,700 0,700" fill="#183a85"/><polygon points="75,587 191,509 202,516 109,630" fill="#1c45b8"/><polygon points="278,563 330,597 264,621" fill="#1c45b8"/><polygon points="260,637 248,700 216,700" fill="#3593d8"/><polygon points="302,700 437,662 492,700" fill="#3593d8"/></svg>';
 var ARTURL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ARTSVG);
 var IMG={};
 function ico(path,col,w){return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(w||96)+'" height="'+(w||96)+'" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'}
@@ -1698,7 +1698,7 @@ var BANDC=['#e3122b','#0a3fa8','#0a6fe0','#15bfb0'];
 function bandSvg(col){return '<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="164" viewBox="0 0 680 82"><polygon points="118,0 680,0 652,82 92,82" fill="#eceef3"/><polygon points="28,0 132,0 104,82 0,82" fill="'+col+'"/></svg>'}
 function toPng(key,svg,w,h){IMG[key]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return new Promise(function(res){try{var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);IMG[key]=c.toDataURL('image/png')}catch(e){}res()};im.onerror=function(){res()};im.src=IMG[key]}catch(e){res()}})}
 var artReady=Promise.all([
-  toPng('art',ARTSVG,1588,1040).then(function(){ARTURL=IMG.art}),
+  toPng('art',ARTSVG,1588,1400).then(function(){ARTURL=IMG.art}),
   toPng('art2',ART2SVG,1588,640)]
  .concat(Object.keys(ICONS).map(function(k){return toPng('i_'+k,ico(ICONS[k],'#123f99'),192,192)}))
  .concat(['cal','trophy','chart','medal'].map(function(k,i){return toPng('r_'+k,ico(ICONS[k],['#e3122b','#123f99','#0a6fe0','#15bfb0'][i]),192,192)}))
