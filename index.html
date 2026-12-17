@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219430000">
+<meta name="renew-ver" content="20261219440000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1030,7 +1030,7 @@ function renderCo(){
 var RNS=[['wait','대기','#8a94a6'],['req','견적 요청','#e8730c'],['quote','견적 제출','#2f6bff'],['docs','서류 제출','#6b3fc9'],['done','계약 완료','#14804a'],['lost','해지·미계약','#c0262d']];
 var RNR={up:['인상','#e3122b'],same:['동결','#5b6474'],down:['인하','#2f6bff']};
 var RNGEN=[['seal','사용인감계'],['integ','청렴계약 이행서약서'],['sole','수의계약 각서'],['priv','개인정보 보호 서약서'],['bond','계약보증금 지급각서']];
-var RNNEED=[['사업자등록증',/사업자등록/],['법인 인감증명서',/인감증명/],['국세 납세증명서',/국세/],['지방세 납세증명서',/지방세/],['4대보험 완납증명서',/4대|국민연금|건강보험|고용보험|산재/],['법인 등기사항전부증명서',/등기/],['통장 사본',/통장/]];
+var RNNEED=[['사업자등록증',/사업자등록/],['법인 인감증명서',/인감증명/],['국세 납세증명서',/국세/],['지방세 납세증명서',/지방세/],['4대보험 완납증명서',/4대|국민연금|건강보험|고용보험|산재/],['법인 등기사항전부증명서',/등기/],['통장 사본',/통장/],['정보통신공사업등록증',/정보통신공사/]];
 var rnY=0,rnF='all',rnQ='',rnSel=new Set(),rnIds=[],rnFin=null,RNFILE={};
 function rnSeason(){var d=new Date();return d.getMonth()>=2?d.getFullYear()+1:d.getFullYear()}
 function rnYear(){return rnY||rnSeason()}
