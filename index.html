@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219470000">
+<meta name="renew-ver" content="20261219500000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1158,7 +1158,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)
   if(t.dataset.rnst){var c=contracts.find(function(x){return x.id===t.dataset.rnst});if(!c)return;if(t.value==='done'){openRnFin(c.id);return}rnPut(c,rnYear(),{st:t.value}).then(function(){toast(c.name+' · '+rnS(t.value)[1])}).catch(function(){});return}
   if(t.dataset.rnbst&&t.value){var v=t.value,ids=Array.from(rnSel),bt=newBatch();(async function(){for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c){var rn=Object.assign({},c.rn||{});rn[rnYear()]=Object.assign({},rn[rnYear()]||{},{st:v,at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,{rn:rn}),bt)}}rnSel.clear();render();toast(ids.length+'곳을 「'+rnS(v)[1]+'」(으)로 바꿨어요')})().catch(function(){toast('일부만 바뀌었어요')});return}
   if(t.id==='f-rnm'){var p=findP(t.value);if(p&&$('#f-rnt'))$('#f-rnt').value=p.tel||'';return}});
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='rn-q'){rnQ=t.value.trim();var pos=t.selectionStart;render();var q=$('#rn-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR()});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='rn-q'){rnQ=t.value.trim();var pos=t.selectionStart;render();var q=$('#rn-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR();if(t.id==='f-imptx'){var tx=t.value;if(!tx.trim())return;var rr=erpTsv(tx).filter(function(r){return r.some(function(v){return String(v).trim()})});IMP.raw=rr;impParse(rr)}});
 
 /* ===== 제안 상품 안내서: 상품별 설명·사진을 견적서 뒤에 같이 붙임 ===== */
 var PRODS0=['비상벨','CCTV(영상보안)','출입통제','무인경비','화재감시'];
@@ -1333,10 +1333,11 @@ async function bkpApply(btn){var x=bkpRead(),ids=Array.from(BK.ids);if(!ids.leng
 var IMP={k:'cust',raw:null,rows:[]};
 function openImp(){IMP={k:'cust',raw:null,rows:[]};$('#imp-body').innerHTML='<div class="fch" style="grid-template-columns:1fr 1fr"><label class="ck" style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;justify-content:center;border:1.5px solid var(--line);border-radius:10px;padding:10px"><input type="radio" name="impk" value="cust" checked> 계약처 (고객)</label><label class="ck" style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;justify-content:center;border:1.5px solid var(--line);border-radius:10px;padding:10px"><input type="radio" name="impk" value="staff"> 직원 연락처</label></div>'
   +'<div class="fld" style="margin-top:10px"><label for="f-impfile">엑셀 파일 (xlsx · csv)</label><input type="file" id="f-impfile" accept=".xlsx,.xls,.csv"></div>'
+  +'<div class="fld"><label for="f-imptx">또는 표 붙여 넣기 (제목 줄까지 복사 → Ctrl+V)</label><textarea id="f-imptx" rows="4" style="width:100%;font-size:13px" placeholder="엑셀에서 표를 복사해 여기에 붙여 넣으세요"></textarea></div>'
   +'<div class="h" style="font-size:12.5px;color:var(--mut);line-height:1.6">첫 줄 제목으로 칸을 알아서 찾아요. 계약처: 학교명(고객명) · 고객코드 · 계약번호 · 월 서비스료 · 영업담당 · 메일 / 직원: 이름 · 직급 · 연락처 · 이메일 · 소속</div><div id="imp-res"></div>';
   var b=$('#b-impgo');b.disabled=true;b.textContent='저장';delete b.dataset.ok;open('ov-imp')}
 async function impFile(f){if(!f)return;try{var rows;if(/\.csv$/i.test(f.name)){rows=(await f.text()).split(/\r?\n/).map(function(l){return l.split(/[,\t]/)})}else{if(!window.XLSX){toast('엑셀 도구를 불러오지 못했습니다');return}var wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=[];wb.SheetNames.forEach(function(n){rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}))})}IMP.raw=rows;impParse(rows)}catch(e){toast('파일을 읽지 못했습니다')}}
-var IMPC={cust:{name:/학교명|고객명|계약처|상호|업체명|거래처|고객사|기관명|^이름$|^명칭$/,code:/고객코드|고객번호|^코드$/,no:/계약번호/,fee:/서비스료|월정액|월 ?요금|월 ?금액/,rep:/영업|담당/,em:/메일|e-?mail/i,item:/물건|설치장소/,addr:/주소/},staff:{n:/이름|성명/,t:/직급|직위|직책/,tel:/휴대|핸드폰|연락처|전화|폰/,em:/메일|e-?mail/i,dept:/소속|부서|팀|지사/}};
+var IMPC={cust:{name:/학교명|고객명|계약처|상호|업체명|거래처|고객사|기관명|^이름$|^명칭$/,code:/고객코드|고객번호|^코드$/,no:/계약번호/,fee:/서비스료|월정액|월 ?요금|월 ?금액/,rep:/영업|^담당/,em:/메일|e-?mail/i,item:/물건|설치장소/,addr:/주소/,cp:/고객.?담당|담당자명|관리자/,tel:/전화|연락처|휴대/,ind:/업종|업태|고객구분/,st:/시작|개시/,en:/종료|만료/},staff:{n:/이름|성명/,t:/직급|직위|직책/,tel:/휴대|핸드폰|연락처|전화|폰/,em:/메일|e-?mail/i,dept:/소속|부서|팀|지사/}};
 function impParse(rows){var C=IMPC[IMP.k],hi=-1,map={};
   for(var i=0;i<Math.min(rows.length,10)&&hi<0;i++){var m={},hit=0;(rows[i]||[]).forEach(function(v,j){v=String(v||'').trim();Object.keys(C).forEach(function(k){if(m[k]===undefined&&v&&C[k].test(v)){m[k]=j;hit++}})});if(hit>=2){hi=i;map=m}}
   if(hi<0){map=IMP.k==='cust'?{name:0,code:1,no:2,fee:3}:{n:0,t:1,tel:2,em:3,dept:4}}
@@ -1345,18 +1346,19 @@ function impParse(rows){var C=IMPC[IMP.k],hi=-1,map={};
     var P=people();out.forEach(function(x){x.old=P.find(function(p){return p.n===x.n})||null});IMP.rows=out;
     var nw=out.filter(function(x){return !x.old}).length;
     $('#imp-res').innerHTML='<div class="note" style="background:var(--info-bg);color:var(--info);margin-top:8px">직원 <b>'+out.length+'명</b> · 새로 <b>'+nw+'명</b> · 정보 갱신 '+(out.length-nw)+'명</div>'+impTbl(out.slice(0,30).map(function(x){return [x.n+(x.t?' '+x.t:''),x.tel,x.em,x.dept,x.old?'갱신':'새로']}),['이름','연락처','이메일','소속',''])}
-  else{var G={};rows.slice(hi+1).forEach(function(r){var nm=g(r,'name'),cd=g(r,'code');if(!nm&&!cd)return;var key=cd||nm.replace(/\s+/g,'');var m=G[key]=G[key]||{name:nm,code:cd,rep:'',email:'',addr:'',lines:[],tags:[]};if(!m.name)m.name=nm;['rep','addr'].forEach(function(k){if(!m[k])m[k]=g(r,k)});if(!m.email)m.email=g(r,'em');var no=g(r,'no');if(no&&!m.lines.some(function(l){return l.no===no}))m.lines.push({no:no,fee:num(g(r,'fee')),item:g(r,'item')})});
+  else{var G={};rows.slice(hi+1).forEach(function(r){var nm=g(r,'name'),cd=g(r,'code');if(!nm&&!cd)return;var key=cd||nm.replace(/\s+/g,'');var m=G[key]=G[key]||{name:nm,code:cd,rep:'',email:'',addr:'',cp:'',tel:'',ind:'',st:'',en:'',lines:[],tags:[]};if(!m.name)m.name=nm;['rep','addr','cp','tel','ind'].forEach(function(k){if(!m[k])m[k]=g(r,k)});if(!m.email)m.email=g(r,'em');if(!m.st)m.st=impD(g(r,'st'));if(!m.en)m.en=impD(g(r,'en'));var no=g(r,'no');if(no&&!m.lines.some(function(l){return l.no===no}))m.lines.push({no:no,fee:num(g(r,'fee')),item:g(r,'item')})});
     out=Object.keys(G).map(function(k){var m=G[k];m.old=master.find(function(x){return (m.code&&x.code===m.code)||(!m.code&&x.name===m.name)})||null;m.reg=regOf(m)||null;return m}).filter(function(m){return m.name});IMP.rows=out;
     var nw=out.filter(function(m){return !m.old}).length;
     $('#imp-res').innerHTML='<div class="note" style="background:var(--info-bg);color:var(--info);margin-top:8px">계약처 <b>'+out.length+'곳</b> · 새로 <b>'+nw+'곳</b> · 이미 있음(빈 칸만 채움) '+(out.length-nw)+'곳</div>'+impTbl(out.slice(0,30).map(function(m){return [m.name,m.code,m.lines.map(function(l){return l.no}).join(', '),m.email,m.old?'있음':'새로']}),['계약처','고객코드','계약번호','메일',''])}
   var b=$('#b-impgo');b.disabled=!IMP.rows.length;b.textContent=IMP.rows.length?(IMP.k==='staff'?IMP.rows.length+'명 저장':IMP.rows.length+'곳 저장'):'저장';delete b.dataset.ok}
+function impD(v){v=String(v||'').trim();if(!v)return '';if(/^\d{5}$/.test(v)){var d=new Date(Date.UTC(1899,11,30)+(+v)*864e5);return d.toISOString().slice(0,10)}var m=v.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/)||v.match(/^(\d{4})(\d{2})(\d{2})$/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):''}
 function impTbl(R,H){return '<div style="overflow:auto;max-height:240px;margin-top:8px;border:1px solid var(--line);border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr>'+H.map(function(h){return '<th style="text-align:left;padding:6px 8px;background:var(--sf2);position:sticky;top:0">'+h+'</th>'}).join('')+'</tr>'+R.map(function(r){return '<tr>'+r.map(function(v){return '<td style="padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap">'+esc(v||'')+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
 async function impSave(b){b.disabled=true;b.textContent='저장하는 중…';try{
   if(IMP.k==='staff'){var P=people().slice();IMP.rows.forEach(function(x){var o=P.find(function(p){return p.n===x.n});var v={n:x.n,t:x.t,tel:x.tel,em:x.em,dept:x.dept};if(o)Object.keys(v).forEach(function(k){if(v[k])o[k]=v[k]});else P.push(v)});
     await putSettings(Object.assign({},brSet,{people:P}));applySettings();close('ov-imp');toast('직원 연락처 '+IMP.rows.length+'명을 저장했어요');return}
-  var add=[],upd=0;for(var i=0;i<IMP.rows.length;i++){var m=IMP.rows[i],d={name:m.name,code:m.code||'',rep:m.rep||'',email:m.email||'',addr:m.addr||'',lines:m.lines,tags:[]};
+  var add=[],upd=0;for(var i=0;i<IMP.rows.length;i++){var m=IMP.rows[i],d={name:m.name,code:m.code||'',rep:m.rep||'',email:m.email||'',addr:m.addr||'',cp:m.cp||'',tel:m.tel||'',ind:m.ind||'',st:m.st||'',en:m.en||'',lines:m.lines,tags:[]};
     if(!m.old){add.push({branch_id:curBr,code:m.code||null,data:d});continue}
-    var o=m.old,n=Object.assign({},o);['rep','email','addr'].forEach(function(k){if(!n[k]&&d[k])n[k]=d[k]});n.lines=(o.lines||[]).slice();d.lines.forEach(function(l){if(!n.lines.some(function(x){return String(x.no)===String(l.no)}))n.lines.push(l)});
+    var o=m.old,n=Object.assign({},o);['rep','email','addr','cp','tel','ind','st','en'].forEach(function(k){if(!n[k]&&d[k])n[k]=d[k]});n.lines=(o.lines||[]).slice();d.lines.forEach(function(l){if(!n.lines.some(function(x){return String(x.no)===String(l.no)}))n.lines.push(l)});
     if(JSON.stringify(n)!==JSON.stringify(o)){var q=sb.from('customers').update({data:n}).eq('branch_id',curBr);q=o.code?q.eq('code',o.code):q.eq('data->>name',o.name);var r0=await q;if(!r0.error){Object.assign(o,n);upd++}}
     if(m.reg&&!m.reg.email&&d.email){try{await put(Object.assign({},m.reg,{email:d.email}))}catch(e){}}}
   for(var j=0;j<add.length;j+=200){var r=await sb.from('customers').insert(add.slice(j,j+200));if(r.error)throw r.error}
@@ -1599,7 +1601,7 @@ function findMaster(v){v=String(v||'').trim();if(!v)return null;return mmap[v]||
 function pickMaster(m){
   var r=regOf(m);if(r){close('ov-edit');openEdit(r.id);toast('이미 등록된 계약처라 편집 화면을 열었습니다');return}
   var tot=m.lines.reduce(function(a,l){return a+(l.fee||0)},0);
-  $('#f-name').value=m.name;if(m.email&&$('#f-email'))$('#f-email').value=m.email;$('#f-kind').value=jkind(m.name);$('#f-custCode').value=m.code||'';$('#f-rep').value=m.rep||'';$('#f-tags').value=(m.tags||[]).join(', ');
+  $('#f-name').value=m.name;if(m.email&&$('#f-email'))$('#f-email').value=m.email;$('#f-kind').value=jkind(m.name);$('#f-custCode').value=m.code||'';$('#f-rep').value=m.rep||'';$('#f-tags').value=(m.tags||[]).join(', ');[['addr','addr'],['cperson','cp'],['ctel','tel'],['start','st'],['end','en']].forEach(function(z){var e=$('#f-'+z[0]);if(e&&m[z[1]]&&!e.value)e.value=m[z[1]]});
   $('#f-contractNo').value=m.lines.map(function(l){return l.no}).join(', ');setAmt('svc',tot);setAmt('b-svc',tot);qRender();
   $('#lines').innerHTML=m.lines.map(lineRow).join('');
   var pi=$('#pickInfo');pi.hidden=false;pi.textContent='불러온 정보: 고객코드 '+(m.code||'-')+' · 담당 '+(m.rep||'-')+' · 계약 '+m.lines.length+'건 · 월 서비스료 '+won(tot)+'원 (VAT 포함, 계약 내역은 아래 "더 입력"에서 확인)'}
