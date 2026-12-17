@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219160000">
+<meta name="renew-ver" content="20261219170000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -945,7 +945,7 @@ function render(){
   $('#qrbox').innerHTML='<div><span>견적 증감액 (월)</span><b>'+sgW(qamt)+'<small>원</small></b></div><div class="ok"><span>계약 실적 (월)</span><b>'+sgW(wamt)+'<small>원</small></b></div><div class="ok"><span>성공률</span><b>'+rate+'<small>%</small></b></div><div class="fx'+(eff<0?' neg':'')+'"><span>연간 매출 효과</span><b>'+(Math.abs(eff)>=1e4?(eff>0?'+':eff<0?'−':'')+won(Math.round(Math.abs(eff)/1e4))+'<small>만원</small>':won(eff)+'<small>원</small>')+'</b></div>';
   var tot=qn||1;
   $('#bar').innerHTML=qn?QR.map(function(k){return cnt[k]?'<i class="s-'+k+'" style="width:'+(cnt[k]/tot*100)+'%"></i>':''}).join(''):'';
-  renderTodo();renderFwhy(cnt.fail);renderStaff();
+  renderTodo();renderFwhy(cnt.fail);renderStaffPerf();
   $('#legend').innerHTML=QR.map(function(k){return '<div><span class="dot s-'+k+'"></span>'+ST[k]+' <b>'+cnt[k]+'</b></div>'}).join('')+'<div class="mut"><span class="dot s-plan"></span>견적 전 <b>'+cnt.plan+'</b></div>';
   var nowD=new Date(),mk=[];for(var mi=5;mi>=0;mi--){var md=new Date(nowD.getFullYear(),nowD.getMonth()-mi,1);mk.push([md.getFullYear()+'-'+String(md.getMonth()+1).padStart(2,'0'),(md.getMonth()+1)+'월'])}
   var cmap={};all.forEach(function(c){cmap[c.id]=c});
@@ -1148,7 +1148,7 @@ async function saveCall(b){var c=contracts.find(function(x){return x.id===editId
   var c2=Object.assign({},c,{fnext:nx});if(t)c2.calls=(c.calls||[]).concat([{d:isoD(),t:t,by:(me&&me.name)||''}]).slice(-30);if(!nx)delete c2.fnext;
   b.disabled=true;try{await put(c2);toast('메모를 저장했어요'+(nx?' · 다음 연락 '+dshort(nx):''));var bx=$('#cbox');if(bx){bx.outerHTML=callBox(c2);$('#cbox').open=true}}catch(e){}b.disabled=false}
 /* ---------- ⑤ 직원별 견적 실적 (관리자) ---------- */
-function renderStaff(){var sec=$('#staffsec');if(!sec)return;sec.hidden=!isMgr();if(!isMgr())return;var M={};
+function renderStaffPerf(){var sec=$('#staffsec');if(!sec)return;sec.hidden=!isMgr();if(!isMgr())return;var M={};
   Object.keys(QH).forEach(function(cid){var c=contracts.find(function(x){return x.id===cid});if(!c)return;var seen={};(QH[cid]||[]).forEach(function(q){var n=q.by_name||'(이름 없음)';if(seen[n])return;seen[n]=1;var m=M[n]=M[n]||{n:n,q:0,d:0,f:0,a:0};m.q++;if(stOf(c)==='done'){m.d++;m.a+=c.svc||0}if(stOf(c)==='fail')m.f++})});
   var L=Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return b.q-a.q||b.d-a.d});
   $('#stf').innerHTML=L.length?'<table><tr><th>직원</th><th>견적</th><th>완료</th><th>실패</th><th>성공률</th></tr>'+L.map(function(m){var dec=m.d+m.f;return '<tr><td><b>'+esc(m.n)+'</b></td><td>'+m.q+'곳</td><td>'+m.d+'곳</td><td>'+m.f+'곳</td><td class="r">'+(dec?Math.round(m.d/dec*100)+'%':'-')+'</td></tr>'}).join('')+'</table>':'<div class="empty">아직 견적 기록이 없어요</div>'}
