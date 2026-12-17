@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219190000">
+<meta name="renew-ver" content="20261219200000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2184,7 +2184,6 @@ async function quickSend(ids){
   var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([shareBlob],shareName,{type:'application/pdf'})]}))}catch(e){}
   $('#share-body').innerHTML='<div class="shfile"><div class="pdfic">PDF</div><div><b>'+esc(shareName)+'</b><span>'+Math.max(1,Math.round(shareBlob.size/1024))+'KB · '+(cov.on?'표지 포함':'표지 없음')+(cov.intro?' · 회사 소개 포함':'')+'</span></div></div>'
    +'<button type="button" class="shsv" id="b-shsave">💾 PDF 저장 <small>(메일 첨부용)</small></button>'
-   +'<ul class="shstep"><li><i>①</i>PDF 저장</li><li><i>②</i>메일 쓰기</li><li><i>③</i>PDF 첨부</li></ul>'
    +'<div class="fld"><label for="sh-em">받는 메일 주소</label><input id="sh-em" type="email" inputmode="email" autocomplete="email" value="'+esc(mailOf())+'" placeholder="예) office@school.go.kr"></div>'
    +'<div class="fld"><label for="sh-msg">함께 보낼 메시지 (고칠 수 있어요)</label><textarea id="sh-msg" rows="6">'+esc(shareText())+'</textarea></div>'
    +'<div class="shtip">회사 메일(싱글)은 보안상 앱에서 바로 첨부가 안 돼요. 아래 <b>메일 쓰기</b>를 누르면 주소 · 제목 · 메시지가 복사돼요.</div>';
