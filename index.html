@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219230000">
+<meta name="renew-ver" content="20261219240000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2034,6 +2034,15 @@ function docWork(c){
   var det=has?'<h3>설치비 산출 내역</h3><table><tr><th>자재비</th><td class="r">₩ '+won(k.mat||0)+'</td></tr><tr><th>노무비</th><td class="r">₩ '+won(k.labor||0)+'</td></tr><tr><th>경비</th><td class="r">₩ '+won(k.exp||0)+'</td></tr><tr><th>일반관리비</th><td class="r">₩ '+won(k.admin||0)+'</td></tr></table><p class="fine">* 총 설치비는 천원 미만 절사하여 표기됩니다.</p>':'';
   var head=[['견적번호',c.quoteNo],['견적일',dot(c.qdate)||ymd()],['공사명',c.title||c.name],['계약번호',c.contractNo]].filter(function(r){return r[1]});
   return '<section class="pg"><h1>견 적 서</h1><table><tr><th>수 신</th><td colspan="1"><b style="font-size:16px">'+esc(c.name)+'</b> 귀중</td></tr>'+head.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+esc(r[1])+'</td></tr>'}).join('')+'<tr><th>견적자</th><td>'+esc(s.co)+' · 대표이사 '+esc(s.ceo)+(s.coAddr?'<br>'+esc(s.coAddr):'')+'</td></tr></table><p class="intro" style="margin-top:16px">하기와 같이 정히 견적합니다.</p><table><tr><th>서 비 스 료<br><span style="font-weight:400;font-size:12px">(월, VAT 포함)</span></th><td><span class="amt">'+svcTxt+'</span><br>[ ₩ '+won(c.svc||0)+' ]</td></tr><tr><th>설 치 비<br><span style="font-weight:400;font-size:12px">(VAT 포함)</span></th><td><span class="amt">'+instTxt+'</span><br>[ ₩ '+won(c.inst||0)+' ]</td></tr></table>'+det+itemsTable(c)+'<h3>견적 조건</h3><ol><li>납기 : '+esc(s.due)+'</li><li>유효기간 : '+esc(s.valid)+'</li><li>대금지불조건 : '+esc(s.payTerm)+'</li><li>무상 A/S 기간 : '+esc(s.as)+'</li><li>부가가치세 포함 금액임</li></ol>'+signBlock()+'</section>'}
+function sqCover(c,to,dt){
+  var s=settings,d=pd(String(dt||'').replace(/\./g,'-'))||pd(dt)||new Date();if(isNaN(d))d=new Date();
+  var cn=String(s.co||'에스원').replace(/^\(?주식회사\)?\s*|\s*\(?주식회사\)?$/g,'')||'에스원',br=String(brName(curBr)||''),org='(주)'+cn+(br?' '+br:'');
+  var nm=cov.name||s.mgr||'',tl=cov.tel||s.mgrTel||'',mn=s.main||'1588-3112';
+  return '<section class="pg sq c"><div class="qt">QUOTATION</div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="rb t"></div><h1>견적서</h1><div class="en">SERVICE QUOTATION</div>'
+   +'<div class="bn">'+esc(to)+'의 안전과 안심을 책임지겠습니다.</div><div class="to"><div><b>'+esc(to)+'</b><span>귀중</span></div></div>'
+   +'<div class="dt">제출일자<b>'+d.getFullYear()+' 년 '+(d.getMonth()+1)+' 월</b></div>'
+   +'<div class="bx"><b class="n">'+esc(org)+'</b>대표전화&nbsp; '+esc(mn)+(tl?'<br>C.P&nbsp; '+esc(tl):'')+(nm?'<br><b>담당&nbsp; '+esc(nm)+'</b>':'')+'</div><div class="rb b"></div></section>';
+}
 function docSq(c){
   var e=eff(c),s=settings,b=baseOf(c),y0=c.start?pd(c.start).getFullYear():new Date().getFullYear(),d=pd(c.qdate)||new Date();
   var cn=String(s.co||'에스원').replace(/^\(?주식회사\)?\s*|\s*\(?주식회사\)?$/g,'')||'에스원',br=String(brName(curBr)||''),org='(주)'+cn+(br?' '+br:'');
@@ -2043,10 +2052,6 @@ function docSq(c){
   var sv=String(e.scope||'').split(/\s*[,·\/|ㆍ]\s*|\s{2,}/).filter(Boolean);
   var n=0,S=function(t,x){return '<div class="s"><i>'+(++n)+'</i><b>'+t+'</b>'+(x?'<span>'+x+'</span>':'')+'</div>'};
   var yr=c.start?y0+' 년'+(c.start?' ('+dot(c.start)+(c.end?' ~ '+dot(c.end):'')+')':''):'';
-  var cover='<section class="pg sq c"><div class="qt">QUOTATION</div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="rb t"></div><h1>견적서</h1><div class="en">SERVICE QUOTATION</div>'
-   +'<div class="bn">'+esc(c.name)+'의 안전과 안심을 책임지겠습니다.</div><div class="to"><div><b>'+esc(c.name)+'</b><span>귀중</span></div></div>'
-   +'<div class="dt">제출일자<b>'+d.getFullYear()+' 년 '+(d.getMonth()+1)+' 월</b></div>'
-   +'<div class="bx"><b class="n">'+esc(org)+'</b>대표전화&nbsp; '+esc(mn)+(tl?'<br>C.P&nbsp; '+esc(tl):'')+(nm?'<br><b>담당&nbsp; '+esc(nm)+'</b>':'')+'</div><div class="rb b"></div></section>';
   var body='<section class="pg sq b"><div class="hd"><h1>견적서</h1><img src="'+LOGO+'" alt="에스원"></div>'
    +'<p class="ld"><b>'+esc(c.name)+'</b> 경비대상물에 대한 감시업무계획을 다음과 같이 수립하여 제안합니다.</p><h2>Ⅰ. 제안내역</h2>'
    +S('대상')+'<table class="kv">'+(c.addr?'<tr><th>주 소 지</th><td>'+esc(c.addr)+'</td></tr>':'')+'<tr><th>경비대상물</th><td>'+esc(c.name)+'</td></tr>'+(c.structure?'<tr><th>건물 구조</th><td>'+esc(c.structure)+'</td></tr>':'')+'</table>'
@@ -2059,7 +2064,7 @@ function docSq(c){
    +(e.special?S('스페셜 보상',esc(e.special)):'')+S('견적서 유효기간',esc(s.validProp||'견적서 제출 후 3 개월'))
    +(c.contractNo?'<p class="fine">계약번호 '+esc(c.contractNo)+'</p>':'')
    +'<div class="ft"><span>'+esc(org)+'</span><span>대표전화 '+esc(mn)+'</span>'+(tl?'<span>C.P '+esc(tl)+'</span>':'')+(nm?'<span>담당 '+esc(nm)+'</span>':'')+'</div></section>';
-  return cover+body}
+  return body}
 function docBid(c){
   var s=settings,ex=function(n){return n?Math.round(n/1.1):0},d=pd(c.qdate)||new Date(),dt=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일',rows=[];
   if(c.inst||!(c.svc||c.equip))rows.push(['견 적 가',ex(c.inst),'- 천원 미만 절사']);
@@ -2105,7 +2110,7 @@ function docForm(c){
    +'<div class="cn"><div>1. 납 기 : '+esc(s.due)+'</div><div>2. 유효기간 : '+esc(s.valid)+'</div><div>3. 대금지불조건 : '+esc(s.payTerm)+'</div><div>4. 무상 A/S 기간 : '+esc(s.as)+'</div><div>5. 부가가치세 포함 금액임</div></div></div><div class="ft">에스원</div></section>'}
 var cov={prod:true,on:true,style:'basic',intro:false,title:'시스템 경비 견적서',en:'Security System Quotation',tag:'',date:'',name:'이재식 파트장',tel:'010-9160-4233',to:''};
 var COVPRE=[['시스템 경비 견적서','Security System Quotation','고객의 공간을 24시간 지키는\n에스원 시스템 경비 서비스'],['통합 안심솔루션 제안서','Integrated Security Solution Proposal','보안 서비스를 넘어 사람, 공간, 정보와 에너지까지 책임지는\n종합 안심솔루션 기업'],['비상벨 제안서','Emergency Bell Proposal','위급 상황에 신속히 대응하고, 사람의 안전과\n현장 안심을 지키는 비상벨 솔루션']];
-var COVSTY=[['basic','기본'],['stat4','실적 4칸'],['band','실적 띠']];
+var COVSTY=[['basic','기본'],['stat4','실적 4칸'],['band','실적 띠'],['sq','빨간 띠 (QUOTATION)']];
 var AWARDS0=[{y:'1977',l:'1977년 국내 최초 보안회사 출범',t:'국내 최초\n보안회사 출범',h:''},{y:'2026 K-BPI',l:'2026 한국산업의 브랜드파워(K-BPI)',t:'방범보안서비스 부문',h:'1위'},{y:'2025 NCSI',l:'2025 국가고객만족도(NCSI)',t:'무인경비보안 부문',h:'5년 연속 1위'},{y:'2025 KS-SQI',l:'2025 한국서비스품질지수(KS-SQI)',t:'무인경비 부문',h:'13년 연속 1위'}];
 var FACTS0=[{k:'업계 최대 경비건수',n:'906,754',u:'건',i:'shield'},{k:'지적재산권 보유',n:'1,041',u:'건',i:'chip'},{k:'출동·관제 인력',n:'2,021',u:'명',i:'people'},{k:'전국 출동거점',n:'129여',u:'개',i:'pin'},{k:'24시간',n:'연중무휴',u:'대응',i:'clock'}];
 var SVCS=[['출입보안','사람과 공간을 안전하게\n출입통제 · 권한관리','door'],['영상보안','실시간 모니터링과\n지능형 영상분석','cam'],['무인경비','24시간 침입감지와\n신속한 출동대응','siren'],['비상벨','위급 상황 즉시 호출과\n신속한 현장 대응','bell'],['정보보안','중요정보 보호와\n보안사고 예방','lock'],['주차·모빌리티','스마트 주차관리와\n이동 편의 제공','car'],['건물관리','시설 · 설비의 효율적\n운영과 원격관리','bldg']];
@@ -2118,6 +2123,7 @@ function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({lite:cov.
 function brandBlock(){return '<img class="lg" src="'+LOGO+'" alt="에스원">'}
 function docCover(c){
   var to=(prevIds.length===1&&cov.to)?cov.to:c.name,dt=cov.date||ymd();
+  if(cov.style==='sq')return sqCover(c,to,dt);
   if(cov.style==='stat4'||cov.style==='band'){
     var A=awards(),body;
     if(cov.style==='stat4')body='<div class="st4">'+A.map(function(a,i){return '<div><img src="'+IMG['r_'+['cal','trophy','chart','medal'][i]]+'" alt=""><div class="y">'+esc(a.y)+'</div><div class="t">'+nl(a.t)+'</div>'+(a.h?'<div class="h">'+esc(a.h)+'</div>':'')+'</div>'}).join('')+'</div>';
@@ -2157,7 +2163,7 @@ function docIntro(c){
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
 function covLv(){return cov.lite===2?2:cov.lite?1:0}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c,0,covLv())+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');return (cov.on&&k!=='sq'?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='sq'?docSq(c):k==='bid'?docBid(c):k==='fee'?docFee(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod&&pcatOf(c)?docGuide(pcatOf(c),covLv(),c.pvar):'')+docErp(c,k,1)+docErp(c,k)+docErp(c,k,'m')}).join('')}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c,0,covLv())+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='sq'?docSq(c):k==='bid'?docBid(c):k==='fee'?docFee(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod&&pcatOf(c)?docGuide(pcatOf(c),covLv(),c.pvar):'')+docErp(c,k,1)+docErp(c,k)+docErp(c,k,'m')}).join('')}
 function openDocs(ids){
   if(!ids.length)return;prevIds=ids;tpl='auto';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev');var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
 function renderPrev(){
