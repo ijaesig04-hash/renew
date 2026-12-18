@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219690000">
+<meta name="renew-ver" content="20261219700000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2155,7 +2155,7 @@ function robotSpec(kt){
 function bellHd(n,t,pg){return '<div class="bh"><div><span class="n">'+n+'</span><span class="t">'+t+'</span></div><img src="'+LOGO+'" alt="에스원"></div>'}
 function bellPn(t,n){return '<div class="pn"><span>'+t+'</span><span>'+n+'</span></div>'}
 /* 몰카 탐지 제안 공문 (2026-12-18 재식 님 공문 양식): 상품 안내서·제안서 표지 바로 뒤 */
-function spyLtr(c,gm){var d=bellD(c),s=settings||{},br=brName(curBr)||'',nb=/북서울/.test(br),to=gm?'○○○학교':(d.to||'○○○학교');
+function spyLtr(c,gm){var d=bellD(c),s=settings||{},br=brName(curBr)||'',nb=/북서울/.test(br),to=c&&c.name?(d.to||c.name):'○○○학교';
   var dt=String(d.dt||ymd()).replace(/[^\d]/g,''),dd=dt.length>=8?dt.slice(0,4)+'. '+dt.slice(4,6)+'. '+dt.slice(6,8):d.dt;
   var adr0=s.brAddr||(nb?'서울시 도봉구 도봉로 699 농협동지점 2층':''),fax=s.brFax||(nb?'(02) 999-0680':''),main=d.main||'1588-3112';
   var D=function(k,t,r){return '<div class="ds"><span>-</span><span>'+(k?'<u'+(r?' class="r"':'')+'>'+k+' :</u> ':'')+t+'</span></div>'};
@@ -2247,7 +2247,7 @@ function docOrig(cat,a4,v){var G=ogsOf(cat,v);if(!G)return '';var s=settings||{}
   var P=G.s.map(function(z,i){var n=i+1;return '<div class="ogp"><img src="og/'+(z[2]||G.k+'/'+(n<10?'0':'')+n)+'.jpg?v=4" width="'+z[0]+'" height="'+z[1]+'" alt="'+n+'쪽"'+(i&&!a4?' loading="lazy"':'')+'>'+((G.o[n]||[]).map(ov).join(''))+'</div>'});
   if(!a4&&cat==='몰카점검')P.splice(1,0,spyLtr({name:'',pcat:cat},1));
   if(!a4)return P.join('');var o='',pt=function(i){var z=G.s[i];return z&&z[1]>z[0]};for(var i=0;i<P.length;i++)o+='<section class="pg og4'+(pt(i)?' ogt':'')+'">'+P[i]+'</section>';return o}
-function docGuide(cat,lite,v){return PCAT[cat]&&PCAT[cat].real?docBell({name:'',pcat:cat,pvar:v},1,lite):''}
+function docGuide(cat,lite,v,cc){return PCAT[cat]&&PCAT[cat].real?docBell({name:cc&&cc.name||'',pcat:cat,pvar:v},1,lite):''}
 function pickTpl(c){if(pcatOf(c))return 'pcat';return 'std'}
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
 function moneyCell(n){return n?won(n)+'원':'-'}
@@ -2515,7 +2515,7 @@ function docIntro(c){
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
 function covLv(){return cov.lite===2?2:cov.lite?1:0}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c,0,covLv())+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='sq'?docSq(c):k==='bi'?docBi(c):k==='std'?docStd(c):k==='st'?docSt(c):k==='bid'?docBid(c):k==='fee'?docFee(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod&&pcatOf(c)?docGuide(pcatOf(c),covLv(),c.pvar):'')+docErp(c,k,1)+docErp(c,k)+docErp(c,k,'m')}).join('')}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c,0,covLv())+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='sq'?docSq(c):k==='bi'?docBi(c):k==='std'?docStd(c):k==='st'?docSt(c):k==='bid'?docBid(c):k==='fee'?docFee(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod&&pcatOf(c)?docGuide(pcatOf(c),covLv(),c.pvar,c):'')+docErp(c,k,1)+docErp(c,k)+docErp(c,k,'m')}).join('')}
 function pvSave(){try{if(prevIds&&prevIds.length)sessionStorage.setItem('cr_pv',JSON.stringify({ids:prevIds,tpl:tpl,cov:cov}))}catch(e){}}
 function pvRestore(){try{var v=JSON.parse(sessionStorage.getItem('cr_pv')||'null');if(!v||!v.ids)return;var ids=v.ids.filter(function(id){return contracts.some(function(x){return x.id===id})});if(!ids.length||$('#ov-prev').classList.contains('on'))return;openDocs(ids);if(v.tpl)tpl=v.tpl;if(v.cov)Object.assign(cov,v.cov);covBar();renderPrev();pvSave()}catch(e){}}
 setInterval(function(){var o=document.getElementById('ov-prev');if(o&&o.classList.contains('on'))pvSave()},3000);
