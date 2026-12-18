@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220160000">
+<meta name="renew-ver" content="20261220170000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1265,7 +1265,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)
   if(t.dataset.rnst){var c=contracts.find(function(x){return x.id===t.dataset.rnst});if(!c)return;if(t.value==='done'){openRnFin(c.id);return}rnPut(c,rnYear(),{st:t.value}).then(function(){toast(c.name+' · '+rnS(t.value)[1])}).catch(function(){});return}
   if(t.dataset.rnbst&&t.value){var v=t.value,ids=Array.from(rnSel),bt=newBatch();(async function(){for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c){var rn=Object.assign({},c.rn||{});rn[rnYear()]=Object.assign({},rn[rnYear()]||{},{st:v,at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,{rn:rn}),bt)}}rnSel.clear();render();toast(ids.length+'곳을 「'+rnS(v)[1]+'」(으)로 바꿨어요')})().catch(function(){toast('일부만 바뀌었어요')});return}
   if(t.id==='f-rnm'){var p=findP(t.value);if(p&&$('#f-rnt'))$('#f-rnt').value=p.tel||'';return}});
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='rn-q'){rnQ=t.value.trim();var pos=t.selectionStart;render();var q=$('#rn-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR();if(t.id==='f-imptx'){var tx=t.value;if(!tx.trim())return;var rr=erpTsv(tx).filter(function(r){return r.some(function(v){return String(v).trim()})});IMP.raw=rr;impParse(rr)}});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-name'&&!editId){mlFill(t.value);return}if(t.id==='rn-q'){rnQ=t.value.trim();var pos=t.selectionStart;render();var q=$('#rn-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR();if(t.id==='f-imptx'){var tx=t.value;if(!tx.trim())return;var rr=erpTsv(tx).filter(function(r){return r.some(function(v){return String(v).trim()})});IMP.raw=rr;impParse(rr)}});
 
 /* ===== 제안 상품 안내서: 상품별 설명·사진을 견적서 뒤에 같이 붙임 ===== */
 var PRODS0=['비상벨','CCTV(영상보안)','출입통제','무인경비','화재감시'];
@@ -1699,10 +1699,19 @@ function F(id,label,val,o){o=o||{};var t=o.type||'text';return '<div class="fld'
 function itemRow(n,a){return '<div class="irow"><input class="it-n" placeholder="품목명" value="'+esc(n)+'" aria-label="품목명"><input class="it-a m" inputmode="numeric" placeholder="금액(원)" value="'+(a?won(a):'')+'" aria-label="품목 금액" style="text-align:right"><button class="btn sm" type="button" data-itdel aria-label="품목 삭제">×</button></div>'}
 function jkind(n){if(n.indexOf('유치원')>=0)return '유치원';if(/초등|초교/.test(n))return '초등학교';if(n.indexOf('중학')>=0)return '중학교';if(/고등|고교|여고/.test(n))return '고등학교';return '기관·기타'}
 function mlabel(m){return m.name+(m.code?' · '+m.code:'')}
-function regOf(m){return contracts.find(function(c){return (m.code&&c.custCode===m.code)||(!m.code&&c.name===m.name)})}
+/* 2026-12-18: 계약처 수천 곳 × 목록 수천 줄을 매번 다 비교해서 '계약처 추가'가 멈췄음 → 이름·코드 색인으로 한 번에 찾기 */
+var RGI=null,RGIk='';function regIdx(){var k=contracts.length+'|'+(contracts[0]&&contracts[0].id)+'|'+(contracts.length&&contracts[contracts.length-1].id);if(RGI&&RGIk===k)return RGI;var C={},N={};contracts.forEach(function(c){if(c.custCode&&!C[c.custCode])C[c.custCode]=c;if(c.name&&!N[c.name])N[c.name]=c});RGIk=k;return RGI={c:C,n:N}}
+function regOf(m){var I=regIdx();return m.code?(I.c[m.code]||undefined):(I.n[m.name]||undefined)}
 function clabel(c){return c.name+(c.custCode?' · '+c.custCode:'')}
 function cnos(c){return String(c.contractNo||'').split(/[,\s]+/).filter(Boolean)}
-function masterList(){var extra=contracts.filter(function(c){return !master.some(function(m){return regOf(m)===c})});
+function masterList(){return '<datalist id="mlist"></datalist>'}
+/* 입력한 글자에 맞는 곳만 최대 40개 목록에 넣음 (수천 개를 한꺼번에 넣으면 화면이 멈춤) */
+function mlFill(v){var dl=$('#mlist');if(!dl)return;v=String(v||'').trim().toLowerCase().replace(/\s+/g,'');if(!v){dl.innerHTML='';return}
+  var hit=function(t){return String(t||'').toLowerCase().replace(/\s+/g,'').indexOf(v)>=0},seen=new Set(),out=[];
+  for(var i=0;i<master.length&&out.length<40;i++){var m=master[i];if(!(hit(m.name)||hit(m.code)||m.lines.some(function(l){return hit(l.no)})))continue;var r=regOf(m);if(r)seen.add(r);out.push('<option value="'+esc(mlabel(m))+'" label="'+esc((r?'등록됨 · ':'')+(m.rep||'담당 없음')+' · 계약 '+m.lines.length+'건'+(m.lines.length?' · '+m.lines.slice(0,3).map(function(l){return l.no}).join(', '):''))+'"></option>')}
+  for(var j=0;j<contracts.length&&out.length<40;j++){var c=contracts[j];if(seen.has(c)||!(hit(c.name)||hit(c.custCode)||hit(c.contractNo)))continue;out.push('<option value="'+esc(clabel(c))+'" label="'+esc('등록됨 · '+(c.rep||'담당 없음')+(c.contractNo?' · '+c.contractNo:''))+'"></option>')}
+  dl.innerHTML=out.join('')}
+function masterList0(){var extra=[];
   return '<datalist id="mlist">'+master.map(function(m){var r=regOf(m);return '<option value="'+esc(mlabel(m))+'" label="'+esc((r?'등록됨 · ':'')+(m.rep||'담당 없음')+' · 계약 '+m.lines.length+'건'+(m.lines.length?' · '+m.lines.map(function(l){return l.no}).join(', '):''))+'"></option>'}).join('')
    +extra.map(function(c){return '<option value="'+esc(clabel(c))+'" label="'+esc('등록됨 · '+(c.rep||'담당 없음')+(c.contractNo?' · '+c.contractNo:''))+'"></option>'}).join('')+'</datalist>'}
 /* 이름 · 고객코드 · 계약번호 어느 것을 쳐도 이미 있는 계약처를 찾음 (새로 넣은 계약처도 두 번째부터 자동) */
