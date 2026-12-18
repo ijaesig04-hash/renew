@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219680000">
+<meta name="renew-ver" content="20261219690000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -373,7 +373,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .qtool .seg{align-items:center}.qtool .sl{font-size:12px;color:var(--mut);font-weight:600;padding:0 8px}
 .qpct{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:4px 6px;font-size:12.5px;color:var(--mut);font-weight:600}
 .qpct input,.qpct select{border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:var(--sf);color:var(--ink)}
-.qpct input{width:58px;text-align:right}
+.qpct input{width:58px;text-align:right}.qpct.kw input{width:80px}.qpct #q-ku{padding:5px 2px}.qpct{gap:4px}
 .cmp{border-top:1px solid var(--line)}
 .crow{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(70px,.8fr) minmax(54px,.6fr);gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .crow.ch{font-size:12px;color:var(--mut);font-weight:700;padding:8px 4px}.crow.ch>div:nth-child(n+5){text-align:right}.crow .dc{display:block;font-size:11px;color:var(--bad);font-weight:700;text-align:right;min-height:0}
@@ -1699,7 +1699,7 @@ function openEdit(id){
    '</div></div>'+
    sec(4,'금액 비교','증감은 자동 계산',id?'<button type="button" class="btn sm nq" id="b-nq2" title="고객 정보는 그대로, 금액·사유만 새로 씁니다">📝 새 견적</button>':'')+
    '<div class="qtool"><div class="seg" id="vatseg"><span class="sl">입력 기준</span><button type="button" data-vat="in" aria-pressed="true">VAT 포함</button><button type="button" data-vat="ex" aria-pressed="false">VAT 별도</button></div>'+
-   '<div class="qpct"><span>월 서비스료에</span><input id="q-pct" type="number" inputmode="decimal" value="5" min="0" step="0.5" aria-label="조정 비율"><span>%</span><select id="q-dir" aria-label="인상 또는 인하"><option value="up">인상</option><option value="down">인하</option></select><select id="q-unit" aria-label="절사 단위"><option value="1">원 단위</option><option value="10">십원 절사</option><option value="100" selected>백원 절사</option><option value="1000">천원 절사</option></select><button class="btn sm" type="button" id="b-qpct">적용</button></div>'+
+   '<div class="qpct"><span>월 서비스료</span><input id="q-pct" type="number" inputmode="decimal" value="5" min="0" step="0.5" aria-label="조정 비율 또는 금액"><select id="q-ku" aria-label="% 또는 금액"><option value="p">%</option><option value="w">원</option></select><select id="q-dir" aria-label="인상 또는 인하"><option value="up">인상</option><option value="down">인하</option></select><select id="q-unit" aria-label="절사 단위"><option value="1">원 단위</option><option value="10">십원 절사</option><option value="100" selected>백원 절사</option><option value="1000">천원 절사</option></select><button class="btn sm" type="button" id="b-qpct">적용</button></div>'+
    '<button class="btn sm" type="button" id="b-qsame">기존 금액 그대로</button></div>'+recHtml(c)+
    '<div class="cmp"><div class="crow ch"><div>구분</div><div>기존 금액</div><div>견적 금액</div><div>제안 금액 (최종)</div><div>증감액</div><div>증감률</div></div>'+
    cmpRow('svc','월 서비스료','매월')+cmpRow('inst','설치비','1회')+cmpRow('equip','기기비 (매각)','1회')+
@@ -1772,8 +1772,8 @@ function qRender(){bellVis();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst',
   fitText('.qbv b',16)}
 function qVat(ex){if(ex===vatEx)return;var K=['svc','inst','equip','b-svc','b-inst','b-equip','p-svc','p-inst','p-equip'],keep={};K.forEach(function(k){keep[k]=amt(k)});vatEx=ex;K.forEach(function(k){setAmt(k,keep[k])});
   document.querySelectorAll('#vatseg [data-vat]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.vat==='ex')===ex))});qRender()}
-function qPct(){var p=parseFloat($('#q-pct').value)||0,up=$('#q-dir').value==='up',u=+$('#q-unit').value||1,b=amt('b-svc')||amt('svc');if(!b){toast('기존 월 서비스료를 먼저 넣어 주세요');return}
-  var n=Math.floor(b*(1+(up?p:-p)/100)/u)*u;setAmt('svc',n);if(qType!=='변경추가')qSetType(up?'인상':'인하');chgCheck();qRender();toast('월 서비스료를 '+won(n)+'원으로 바꿨습니다')}
+function qPct(){var p=parseFloat(String($('#q-pct').value).replace(/,/g,''))||0,ku=$('#q-ku')&&$('#q-ku').value==='w',up=$('#q-dir').value==='up',u=+$('#q-unit').value||1,b=amt('b-svc')||amt('svc');if(!b){toast('기존 월 서비스료를 먼저 넣어 주세요');return}
+  var n=ku?Math.floor((b+(up?1:-1)*Math.round(vatEx?p*1.1:p))/u)*u:Math.floor(b*(1+(up?p:-p)/100)/u)*u;if(n<0)n=0;setAmt('svc',n);if(qType!=='변경추가')qSetType(up?'인상':'인하');chgCheck();qRender();toast('월 서비스료를 '+won(n)+'원으로 바꿨습니다')}
 
 function readItems(){var a=[];document.querySelectorAll('#items .irow').forEach(function(r){var n=$('.it-n',r).value.trim(),m=num($('.it-a',r).value);if(n||m)a.push({n:n,a:m})});return a}
 /* 새 견적 (2026-12-18 재식 님): 고객 정보는 저장된 것 그대로, 견적·제안 금액·사유만 새로. 계약 완료된 곳은 지금 금액을 기존 금액으로 */
@@ -2766,7 +2766,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.td){openTodo(t.dataset.td);return}
   if(t.dataset.tdbulk){close('ov-list');BK.pOpen=1;openBulk(todoSets().quote[2].map(function(x){return x.c.id}));if(presets().length){$('#bkp-sel').value='0';bkpLoad('0')}toast('조건을 고르고 「선택한 곳에 적용」을 누르면 초안이 들어가요',5000);return}
   if(t.dataset.rp){openRep(t.dataset.rp);return}
-  if(t.dataset.rpct){var rv=parseFloat(t.dataset.rpct)||0;$('#q-pct').value=Math.abs(rv);$('#q-dir').value=rv<0?'down':'up';qPct();return}
+  if(t.dataset.rpct){var rv=parseFloat(t.dataset.rpct)||0;$('#q-pct').value=Math.abs(rv);if($('#q-ku'))$('#q-ku').value='p';$('#q-dir').value=rv<0?'down':'up';qPct();return}
   if(t.dataset.tde){close('ov-list');openEdit(t.dataset.tde);return}
   if(t.dataset.fw){FW.r=t.dataset.fw;document.querySelectorAll('[data-fw]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fw===FW.r)});return}
   if(t.dataset.edit){openEdit(t.dataset.edit);return}
@@ -2927,6 +2927,7 @@ document.addEventListener('input',function(e){
   if(t.id==='cv-q'){cvF.q=t.value;renderCv();var q=$('#cv-q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 });
 document.addEventListener('change',function(e){
+  if(e.target.id==='q-ku'){var w=e.target.value==='w',ip=$('#q-pct'),bx=e.target.closest('.qpct');if(bx)bx.classList.toggle('kw',w);ip.step=w?'1000':'0.5';ip.value=w?'10000':'5';ip.setAttribute('aria-label',w?'조정 금액(원)':'조정 비율(%)');return}
   if(e.target.dataset&&e.target.dataset.erpq!==undefined){var qw=e.target.closest('[data-erpw]'),qd=erpOf(qw&&qw.dataset.erpw);if(qd){var qr=qd.rows[+e.target.dataset.erpq],qv=parseFloat(String(e.target.value).replace(/[^\d.]/g,''));qv=isNaN(qv)||qv<0?0:qv;var pk=function(x){return String(x||'').replace(/\s/g,'').replace(/(수량|설치대수|대수|설치|개수)?당$/,'')},k0=pk(qr.per);qd.rows.forEach(function(x){if(x===qr||(x.per&&k0&&pk(x.per)===k0)){x.q=qv;x.a=Math.round((x.p||0)*qv);x.on=qv>0?1:0}});erpShow()}return}
   var t=e.target;
   if(t.id==='f-impfile'){impFile(t.files[0]);return}
