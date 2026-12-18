@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220140000">
+<meta name="renew-ver" content="20261220150000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1081,18 +1081,24 @@ function renderCo(){
    '<div class="note conf">🔒 <b>대외비</b> · 회사 내부 정보입니다. 외부 공유는 계약·입찰 등 필요한 곳에만 하세요.</div>'+
    '<div class="card"><h2>보유 서류 <span class="cnt">서류를 누르면 보기 · 출력 · 저장 · 보내기</span>'+(me&&me.role==='admin'?'<span class="sp" style="flex:1"></span><button class="btn sm" id="b-docadd">+ 서류 추가</button>':'')+'</h2><div class="tbl" style="box-shadow:none;border:0"><table class="dtbl"><thead><tr><th>서류</th><th>발급일</th><th>유효기간</th><th>발급처</th><th>핵심 내용</th><th></th></tr></thead><tbody>'+docs+'</tbody></table></div></div>'+
    cofCard()+'<div class="cogrid">'+refs+'</div>'}
-function cofCard(){return '<div class="card"><h2>제출용 서약서 · 각서 <span class="cnt">회사 양식 그대로 · 날짜 · 계약처 이름 · 담당이 그때그때 자동으로 들어가요</span></h2><div class="cofl">'+RNGEN.map(function(g){return '<button type="button" class="cofi" data-cof="'+g[0]+'"><b>'+esc(g[1])+'</b><span>만들기 ›</span></button>'}).join('')+'</div><div class="cofb"><button type="button" class="btn" data-cof="*">📑 여러 개 골라 한 파일로</button><span>재계약 탭 <b>📑 서류</b>에서도 같은 양식을 골라 견적서와 함께 묶을 수 있어요</span></div></div>'}
+function cofCard(){var R2=RNGEN.map(function(g){return '<tr class="cv-row" data-cofq="'+g[0]+'"><td><b>'+esc(g[1])+'</b> <span class="pill done">양식</span></td><td>오늘 날짜 · 회사 정보 자동</td><td><div class="acts"><button class="btn sm pri" data-cofq="'+g[0]+'">열기</button><button class="btn sm" data-cof="'+g[0]+'">계약처 넣기</button></div></td></tr>'}).join('');
+  return '<div class="card"><h2>제출용 서약서 · 각서 <span class="cnt">누르면 바로 열려요 · 계약처 이름은 「계약처 넣기」</span></h2><div class="tbl" style="box-shadow:none;border:0"><table class="dtbl cofx"><thead><tr><th>서류</th><th>내용</th><th></th></tr></thead><tbody>'+R2+'</tbody></table></div></div>'}
+async function cofQuick(k,btn){var d=isoD(),a=d.split('-'),o={d:d,dk:a[0]+'년 '+(+a[1])+'월 '+(+a[2])+'일',n:(settings.mgr||(me&&me.name)||''),t:''},bt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='여는 중…'}
+  var w=null;try{w=window.open('about:blank','_blank')}catch(e){}
+  try{var r=await rnPdf({name:'○○○',svc:0},[k],o);if(!r){if(w)w.close();return}var u=URL.createObjectURL(r.blob)+'#view=Fit&zoom=page-fit';if(w)w.location.href=u;else location.href=u}
+  catch(e){if(w)w.close();toast('열지 못했어요')}finally{if(btn){btn.disabled=false;btn.textContent=bt}}}
 var COF=null;
 function openCof(k){COF={k:k};var all=k==='*',nm=all?'서약서 · 각서 여러 개':((RNGEN.find(function(g){return g[0]===k})||[])[1]||'');$('#t-cof').textContent=nm+' 만들기';
-  $('#cof-body').innerHTML='<div class="grid rng">'+F('cofc','제출할 계약처','',{req:1,list:'coflist',ph:'계약처 이름을 치세요'})+F('cofd','제출 날짜',isoD(),{type:'date'})+F('cofm','담당 직원',cov.name||(me&&me.name)||'',{list:'plist'})+'</div><datalist id="coflist">'+contracts.filter(function(c){return stOf(c)!=='end'}).slice(0,3000).map(function(c){return '<option value="'+esc(c.name)+'"></option>'}).join('')+'</datalist>'+pList()+'<div class="fld"><label for="f-cofy">계약 기간</label><select id="f-cofy">'+[0,1,-1].map(function(d){var yy=rnYear()+d;return '<option value="'+yy+'">'+dot(yy+'-03-01')+' ~ '+dot(rnEnd(yy))+'</option>'}).join('')+'</select></div>'+(all?'<div class="rnsec"><h3>넣을 양식</h3>'+RNGEN.map(function(g){return '<label class="rnk"><input type="checkbox" name="cofk" value="'+g[0]+'" checked><span class="tx">'+esc(g[1])+'</span></label>'}).join('')+'</div>':'');
+  $('#cof-body').innerHTML='<div class="grid rng">'+F('cofc','제출할 계약처','',{list:'coflist',ph:'계약처 이름을 치세요'})+F('cofd','제출 날짜',isoD(),{type:'date'})+F('cofm','담당 직원',cov.name||(me&&me.name)||'',{list:'plist'})+'</div><datalist id="coflist">'+contracts.filter(function(c){return stOf(c)!=='end'}).slice(0,3000).map(function(c){return '<option value="'+esc(c.name)+'"></option>'}).join('')+'</datalist>'+pList()+'<div class="fld"><label for="f-cofy">계약 기간</label><select id="f-cofy">'+[0,1,-1].map(function(d){var yy=rnYear()+d;return '<option value="'+yy+'">'+dot(yy+'-03-01')+' ~ '+dot(rnEnd(yy))+'</option>'}).join('')+'</select></div>'+(all?'<div class="rnsec"><h3>넣을 양식</h3>'+RNGEN.map(function(g){return '<label class="rnk"><input type="checkbox" name="cofk" value="'+g[0]+'" checked><span class="tx">'+esc(g[1])+'</span></label>'}).join('')+'</div>':'');
   open('ov-cof');setTimeout(function(){var i=$('#f-cofc');if(i)i.focus()},50)}
-async function cofGo(mode){var nm=($('#f-cofc').value||'').trim();if(!nm){toast('제출할 계약처 이름을 넣어 주세요');$('#f-cofc').focus();return}
+async function cofGo(mode){var nm=($('#f-cofc').value||'').trim()||'○○○';
   var c=contracts.find(function(x){return x.name===nm})||{name:nm,svc:0},keys=COF.k==='*'?Array.prototype.map.call(document.querySelectorAll('#cof-body input[name=cofk]:checked'),function(x){return x.value}):[COF.k];if(!keys.length){toast('넣을 양식을 고르세요');return}
   var d=$('#f-cofd').value||isoD(),a=d.split('-'),o={d:d,dk:a[0]+'년 '+(+a[1])+'월 '+(+a[2])+'일',n:$('#f-cofm').value||'',t:''},yy=+$('#f-cofy').value||rnYear();
   var keep=rnY;rnY=yy;var b=$(mode==='save'?'#b-cofsave':'#b-cofopen'),bt=b.textContent;b.disabled=true;b.textContent='만드는 중…';
   try{var r=await rnPdf(c,keys,o);if(!r)return;var fn=String(nm).replace(/[\\/:*?"<>|]/g,'')+'_'+(keys.length>1?'서약서각서':((RNGEN.find(function(g){return g[0]===keys[0]})||[])[1]||'서류').replace(/[ ()+]/g,''))+'_'+stamp()+'.pdf';
    if(mode==='save'){if(await saveFile(fn,r.blob)){toast('PDF를 저장했어요');if(c.id)logEv(c.id,'note','서약서·각서 '+keys.length+'종 저장')}}else{var u=URL.createObjectURL(r.blob)+'#view=Fit&zoom=page-fit',w=window.open(u,'_blank');if(!w)location.href=u}}
   catch(e){toast('PDF를 만들지 못했어요')}finally{rnY=keep;b.disabled=false;b.textContent=bt}}
+document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('[data-cofq]');if(q&&!e.target.closest('[data-cof]')){var bq=q.tagName==='BUTTON'?q:q.querySelector('button[data-cofq]');cofQuick(q.dataset.cofq,bq);return}});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cof],#b-cofopen,#b-cofsave');if(!t)return;if(t.id==='b-cofopen'){cofGo('open');return}if(t.id==='b-cofsave'){cofGo('save');return}openCof(t.dataset.cof)});
 
 /*RN*/
