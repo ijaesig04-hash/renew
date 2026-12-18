@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220110000">
+<meta name="renew-ver" content="20261220120000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1084,7 +1084,7 @@ function renderCo(){
 /* ===== 재계약 탭: 학교는 해마다 3월 1일 재계약 — 단계·서류 묶음·해마다 결과 기록 (c.rn[학년도]) ===== */
 var RNS=[['wait','대기','#8a94a6'],['req','견적 요청','#e8730c'],['quote','견적 제출','#2f6bff'],['docs','서류 제출','#6b3fc9'],['done','계약 완료','#14804a'],['lost','해지·미계약','#c0262d']];
 var RNR={up:['인상','#e3122b'],same:['동결','#5b6474'],down:['인하','#2f6bff']};
-var RNGEN=[['seal','사용인감계'],['integ','청렴계약 이행서약서'],['sole','수의계약 각서'],['priv','개인정보 보호 서약서'],['bond','계약보증금 지급각서']];
+var RNGEN=[['seal','사용인감계'],['integ','청렴계약 이행서약서'],['sole','수의계약 각서'],['priv','개인정보 보호 서약서'],['bond','계약보증금 지급각서'],['sec','보안각서']];
 var RNNEED=[['사업자등록증',/사업자등록/],['법인 인감증명서',/인감증명/],['국세 납세증명서',/국세/],['지방세 납세증명서',/지방세/],['4대보험 완납증명서',/4대|국민연금|건강보험|고용보험|산재/],['법인 등기사항전부증명서',/등기/],['통장 사본',/통장/],['정보통신공사업등록증',/정보통신공사/]];
 var rnY=0,rnCat='학교',rnF='all',rnQ='',rnSel=new Set(),rnIds=[],rnFin=null,RNFILE={};
 function rnSeason(){var d=new Date();return d.getMonth()>=2?d.getFullYear()+1:d.getFullYear()}
@@ -1155,6 +1155,7 @@ function rnForm(k,c,y,o){var to='<div class="to2">'+esc(rnTo(c))+'</div>',P=func
   if(k==='sole')return P('수의계약 각서',rnInfo(c,y,1)+'<p>우리 회사는 위 수의계약 체결과 관련하여 다음 사항을 확약합니다.</p><ol><li>현재 부정당업자로 입찰참가자격 제한 처분을 받고 있지 않습니다.</li><li>「지방자치단체를 당사자로 하는 계약에 관한 법률」 제33조에 따른 수의계약 체결 제한 대상에 해당하지 않습니다.</li><li>계약 체결일 현재 국세·지방세 및 4대 보험료를 체납하지 않았습니다.</li><li>위 내용이 사실과 다른 경우 계약 해제·해지 및 관계 법령에 따른 제재를 이의 없이 따르겠습니다.</li></ol>');
   if(k==='priv')return P('개인정보 보호 서약서',rnInfo(c,y)+'<p>우리 회사는 위 계약을 이행하면서 알게 되는 개인정보(영상정보 포함)와 보안 사항에 대하여 다음 사항을 지킬 것을 서약합니다.</p><ol><li>「개인정보 보호법」 등 관계 법령과 귀 기관의 보안 규정을 지키겠습니다.</li><li>업무상 알게 된 개인정보·영상정보·시설 보안 정보를 계약 목적 밖으로 쓰거나 다른 사람에게 알리지 않겠습니다.</li><li>개인정보를 다루는 직원은 최소한으로 하고 보안 교육을 하겠습니다.</li><li>계약이 끝나면 가지고 있는 개인정보를 지체 없이 돌려주거나 파기하겠습니다.</li><li>이를 어겨 생긴 손해는 우리 회사가 책임지고 배상하겠습니다.</li></ol>');
   if(k==='bond')return P('계약보증금 지급각서',rnInfo(c,y,1)+'<table><tr><th>보증금 상당액</th><td>'+won(Math.round((c.svc||0)*12*0.1))+'원 (계약금액의 100분의 10)</td></tr></table><p>우리 회사는 위 계약과 관련하여 계약보증금 납부를 면제받았으나, 계약상 의무를 이행하지 않아 계약보증금이 귀 기관에 귀속되는 사유가 생긴 때에는 위 계약보증금 상당액을 현금으로 즉시 납부할 것을 확약합니다.</p>');
+  if(k==='sec')return P('보 안 각 서','<p>본인은 금번 체결한 계약을 시행함에 있어 다음 사항을 준수할 것을 각서로 제출합니다.</p><ol><li>본인은 본 계약을 시행함에 있어 계약서류 및 관련법규상의 제반 보안 사항을 철저히 이행할 것임</li><li>본인은 보안사항을 외부에 누설시켜 중대한 문제점을 야기시켰을 경우에는 보안관계 제법규에 의거 처벌 받아도 이의를 제기하지 않을 것임</li></ol>');
   return ''}
 function loadPdfLib(){if(window.PDFLib)return Promise.resolve(true);return new Promise(function(ok){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';sc.onload=function(){ok(!!window.PDFLib)};sc.onerror=function(){ok(false)};document.head.appendChild(sc)})}
 async function rnFile(i){if(RNFILE[i])return RNFILE[i];var d=(settings.docs||[])[i];if(!d||!d.file||!d.file.path)return null;var r=await sb.storage.from('company-docs').download(d.file.path);if(r.error||!r.data)return null;var b=new Uint8Array(await r.data.arrayBuffer());RNFILE[i]={b:b,t:d.file.type||r.data.type||'',n:d.n};return RNFILE[i]}
