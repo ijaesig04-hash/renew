@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220150000">
+<meta name="renew-ver" content="20261220160000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -223,13 +223,13 @@ td.more,div.more{text-align:center;padding:12px}div.more .btn,td.more .btn{width
 @media (max-width:400px){.qft{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
   <div class="two" data-sec="res">
-    <div class="card"><h2 data-h="res">견적 결과 현황 <span class="cnt">금액은 인상·인하·추가만 (재계약 제외)</span></h2><div class="qrbox" id="qrbox"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div><div class="fwhy" id="fwhy" hidden></div><div class="mt2">월별 견적 낸 고객 <span class="cnt">최근 6개월 · 한 곳은 한 번만 · 색은 결과</span></div><div class="mon" id="mon"></div></div>
+    <div class="card"><h2 data-h="res">견적 결과 현황 <span class="cnt">금액은 인상·인하·추가만 (재계약 제외)</span></h2><div class="qrbox" id="qrbox"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div><div class="fwhy" id="fwhy" hidden></div><details class="mfold"><summary class="mt2">월별 견적 낸 고객 <span class="cnt">최근 6개월 · 눌러서 보기</span></summary><div class="mon" id="mon"></div></details></div>
     <div class="card qcard"><h2 data-h="ql">견적 낸 고객 <span class="cnt">최근 순 · 결과를 바로 고르기</span></h2><div class="qlist" id="qlist"></div><div class="qft" id="qft"></div></div>
   </div>
   <div class="card" data-sec="kt"><h2 data-h="kt">견적 유형별 현황 <span class="cnt">눌러서 아래 목록 거르기</span></h2><div class="ktile" id="ktile"></div></div>
   <details class="card fold sfold" data-sec="soon" hidden><summary><h2 data-h="soon">만료 다가오는 계약처 <span class="cnt" id="soonn">90일 이내</span></h2></summary><div class="soon" id="soon"></div></details>
-  <details class="card fold" data-sec="staff" id="staffsec" hidden><summary><h2 data-h="staff">직원별 견적 실적 <span class="cnt">관리자만 보여요 · 눌러서 펼치기</span></h2></summary><div class="stf" id="stf"></div></details>
-  <details class="card fold" data-sec="feed"><summary><h2 data-h="feed">최근 활동 <span class="cnt">누가 · 언제 · 무엇을 · 눌러서 펼치기</span></h2></summary><div class="feed" id="feed"><div class="empty">불러오는 중…</div></div></details>
+  <details class="card fold" data-sec="staff" id="staffsec" hidden><summary><h2 data-h="staff">직원별 견적 실적 <span class="cnt">관리자만 · 눌러서 펼치기</span></h2></summary><div class="stf" id="stf"></div></details>
+  <details class="card fold" data-sec="feed"><summary><h2 data-h="feed">최근 활동 <span class="cnt">눌러서 펼치기</span></h2></summary><div class="feed" id="feed"><div class="empty">불러오는 중…</div></div></details>
 
 <style>
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -423,6 +423,16 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 /* 2026-12-18 재식 님: 검색칸 눈에 띄게, 편집 창 1~5 칸마다 얇은 색 테두리 */
 @media(max-width:700px){.tools #b-flt,.tools #b-add{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}.tools .grow{display:none}}.rnq{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rnq .btn.nq{font-size:15px;padding:10px 18px}.rnq span{font-size:12.5px;color:var(--mut);flex:1 1 200px}@media(max-width:560px){.rnq .btn.nq{flex:1 1 100%}}@media(min-width:761px){.grid.g3>.fld.s2{grid-column:span 2}}@media(max-width:760px){.grid.g3>.fld.w2{grid-column:1/-1}}.vcw{padding:0;overflow:hidden}.vch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.vch .h{font-size:12px;color:var(--mut)}.vch .sp{flex:1}#vcfr{display:block;width:100%;height:calc(100vh - 200px);min-height:620px;border:0;background:#fff}@media(max-width:700px){#vcfr{height:calc(100vh - 150px);min-height:560px}}details.xinfo{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;background:var(--sf)}details.xinfo>summary{cursor:pointer;font-weight:800;color:var(--ink,#222)}details.xinfo>summary span{font-weight:500;font-size:12px;color:var(--mut);margin-left:6px}details.xinfo[open]>summary{margin-bottom:10px}.btn.nq{background:#fff4e5;border:1.5px solid #e07b00;color:#a35400;font-weight:800}.btn.nq:hover{background:#ffe8c7}.tools #q{min-width:min(360px,100%);max-width:440px;border:2px solid #1f5fd6;background:#f2f7ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f5fd6' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px 50%/20px;padding:10px 14px 10px 42px;font-size:15px;font-weight:700;border-radius:10px;box-shadow:0 2px 8px rgba(31,95,214,.15)}.tools #q::placeholder{text-overflow:ellipsis;color:#4a6fb5;font-weight:600}.tools #q:focus{outline:none;border-color:#e3122b;background-color:#fff;box-shadow:0 0 0 3px rgba(227,18,43,.15)}
 .qmain>.qs{--qc:#1f5fd6;border:1.5px solid color-mix(in srgb,var(--qc) 45%,transparent);border-left:5px solid var(--qc);background:color-mix(in srgb,var(--qc) 3%,var(--sf))}.qmain>.qs[data-n="2"]{--qc:#e3122b}.qmain>.qs[data-n="3"]{--qc:#0e9a8a}.qmain>.qs[data-n="4"]{--qc:#e07b00}.qmain>.qs[data-n="5"]{--qc:#7a4fd0}.qmain>.qs>h3 .n{color:#fff!important;background:var(--qc)!important}
+/* 2026-12-18 재식 님: 견적서 탭 칸 줄이기 · 목록 업종 탭 · 메일 거르기 */
+#v-c [data-sec=res] .card,#v-c [data-sec=kt]{padding:12px 14px}#v-c [data-sec=res] h2,#v-c [data-sec=kt] h2{margin-bottom:8px}
+.qrbox{margin-bottom:8px;gap:6px}.qrbox div{padding:6px 9px}.qrbox b{font-size:16px}.bar{height:10px}.legend{margin-top:8px;gap:10px;font-size:12px}
+.mfold{margin-top:8px}.mfold>summary{list-style:none;cursor:pointer;margin-top:0}.mfold>summary::-webkit-details-marker{display:none}.mfold>summary::after{content:" ▾";color:var(--mut)}.mfold[open]>summary::after{content:" ▴"}.mfold .mon{margin-top:10px;height:96px}
+.qlist{gap:4px}.qlist .it{padding:5px 9px}.qlist select{padding:4px 6px}@media (min-width:761px){.qcard .qlist{max-height:250px}}@media (max-width:760px){.qlist{max-height:250px}}
+.ktile{gap:8px}.ktile button{padding:6px 10px;gap:0}.ktile button[aria-pressed="true"]{padding:5px 9px}.ktile .v{font-size:16px}
+#v-c details.fold[data-sec=staff],#v-c details.fold[data-sec=feed]{padding:9px 14px}#v-c details.fold[data-sec=staff] h2,#v-c details.fold[data-sec=feed] h2{font-size:13px;margin:0}
+#v-c details.fold[data-sec=feed][open] .feed{max-height:220px;overflow:auto}
+.lcats{margin:10px 0 8px}.lem{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.lem .chip b{margin-left:2px}
+@media(max-width:700px){.lem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lem .chip{justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="계약처명 · 계약번호 · 주소 검색" aria-label="검색">
@@ -431,6 +441,8 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
     <button class="btn" id="b-flt" aria-expanded="false">⚙️ 거르기·정렬<span id="fltn"></span></button>
     <button class="btn pri" id="b-add">+ 계약처 추가</button>
   </div>
+  <div class="rncats lcats" id="lcats" role="tablist"></div>
+  <div class="lem" id="lem"></div>
   <div class="tools flt" id="flt" hidden>
     <select class="sel" id="fRep" aria-label="영업담당"></select>
     <select class="sel" id="fTag" aria-label="분류"></select>
@@ -567,7 +579,7 @@ var DEF={bizNo:'',corpNo:'',hq:'',est:'',reps:'',bizTypes:'',icNo:'',icDate:'',i
 var PRESETS=[['방문 사전예약 키오스크',7000000],['키오스크 전용 부스',5000000],['롤지(출입증용) 1롤',20000]];
 
 var listLim=150,rnLim=150,contracts=[],settings=Object.assign({},DEF),dl=null,loaded=false,importing=false,master=[],mmap={};
-var fType='all',sel=new Set(),fSt='all',fQ='',fSort='end',fRep='all',fTag='all',tab='c',tpl='auto',prevIds=[],editId=null,periodMode=false;
+var fCat='전체',fEm='all',fType='all',sel=new Set(),fSt='all',fQ='',fSort='end',fRep='all',fTag='all',tab='c',tpl='auto',prevIds=[],editId=null,periodMode=false;
 
 /* ---------- 저장소: 공용 DB (Supabase) · 사번 로그인 ---------- */
 var SB_URL='https://gslrwlfskodymoexqids.supabase.co',SB_KEY='sb_publishable_MsM5ZoumqqBcN5e2qmY4CA_tdz8TW6L';
@@ -870,6 +882,7 @@ function renderAlog(){var R=AL.rows,P={};R.forEach(function(x){var k=x.login_id|
   var t1='<h3 class="alh">사람별</h3><div class="alt alp"><table>'+th(['이름 (사번)','지사','접속','마지막 접속','기기'])+(L.length?L.map(function(p){return '<tr><td>'+esc(p.n||'')+' <i>'+esc(p.id||'')+'</i></td><td>'+esc(brName(p.br)||p.br||'')+'</td><td class="n">'+p.c+'</td><td>'+alT(p.last)+'</td><td>'+Object.keys(p.dev).map(esc).join('<br>')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="e">기록 없음</td></tr>')+'</table></div>';
   var t2='<h3 class="alh">최근 접속 기록</h3><div class="alt"><table>'+th(['시간','이름','지사','기기'])+(R.length?R.slice(0,200).map(function(x){return '<tr><td>'+alT(x.at)+'</td><td>'+esc(x.name||'')+'</td><td>'+esc(brName(x.branch_id)||x.branch_id||'')+'</td><td>'+esc(x.dev||'')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="e">기록 없음</td></tr>')+'</table></div>';
   $('#alog-body').innerHTML=seg+kp+t1+t2}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-lcat],[data-lem]');if(!t)return;listLim=150;if(t.dataset.lcat)fCat=t.dataset.lcat;else fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem;render()});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-more]');if(!t)return;if(t.dataset.more==='r')rnLim+=300;else listLim+=300;render()});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bkf]');if(!t)return;BK.f=t.dataset.bkf;bkRefresh()});
 document.addEventListener('change',function(e){if(e.target.id==='bk-so'){BK.so=e.target.value;bkRefresh()}});
@@ -910,6 +923,11 @@ function tagsOf(c){return Array.isArray(c.tags)?c.tags:[]}
 function fillSel(id,first,vals,cur){var e=$(id);var h='<option value="all">'+first+'</option>'+vals.map(function(v){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('');if(e.innerHTML!==h)e.innerHTML=h;e.value=vals.indexOf(cur)>=0?cur:'all'}
 function ddayPill(c){var d=dday(c);if(d===null)return '';if(d<0)return '<span class="pill late">만료 '+(-d)+'일 지남</span>';return '<span class="pill '+(d<=90?'near':'far')+'">D-'+d+'</span>'}
 function svcChg(c,inl){var b=baseOf(c).svc,x=(c.svc||0)-b;if(!b||!x)return '';return '<span class="sv2 '+dcls(x)+'"'+(inl?' style="display:inline"':'')+'>'+(inl?won(b)+' → '+won(c.svc)+' ':'기존 '+won(b)+' · ')+sgn(x)+' ('+pctTxt(b,c.svc)+')</span>'}
+function hasEm(c){return /@/.test(c.email||'')}
+function lcatHtml(){var m={},n=0;contracts.forEach(function(c){var k=rnCatOf(c);m[k]=(m[k]||0)+1;n++});if(fCat!=='전체'&&!m[fCat])fCat='전체';var ks=Object.keys(m).filter(function(k){return k!=='학교'}).sort(function(a,b){return (m[b]-m[a])||a.localeCompare(b,'ko')});if(m['학교'])ks.unshift('학교');
+  $('#lcats').innerHTML=ks.concat(['전체']).map(function(k){return '<button type="button" role="tab" data-lcat="'+esc(k)+'" aria-selected="'+(fCat===k)+'">'+(k==='학교'?'🏫 ':'')+esc(k)+' <b>'+(k==='전체'?n:m[k])+'</b></button>'}).join('');
+  var b=contracts.filter(function(c){return fCat==='전체'||rnCatOf(c)===fCat}),y=b.filter(hasEm).length;
+  $('#lem').innerHTML=[['all','전체',b.length],['y','📧 메일 있음',y],['n','⚠️ 메일 없음',b.length-y],['f','↕ 메일 있는 곳 먼저','']].map(function(x){return '<button type="button" class="chip" data-lem="'+x[0]+'" aria-pressed="'+(fEm===x[0])+'">'+x[1]+(x[2]!==''?' <b>'+x[2]+'</b>':'')+'</button>'}).join('')}
 function visible(){
   var q=fQ.trim().toLowerCase();
   var a=contracts.filter(function(c){
@@ -917,9 +935,12 @@ function visible(){
     if(fRep!=='all'&&String(c.rep||'').split('/').indexOf(fRep)<0)return false;
     if(fTag!=='all'&&tagsOf(c).indexOf(fTag)<0)return false;
     if(fType!=='all'&&(fType==='none'?qtOf(c):qtOf(c)!==fType))return false;
+    if(fCat!=='전체'&&rnCatOf(c)!==fCat)return false;
+    if(fEm==='y'&&!hasEm(c))return false;if(fEm==='n'&&hasEm(c))return false;
     if(!q)return true;
     return [c.name,c.contractNo,c.quoteNo,c.addr,c.custCode,c.rep,c.cperson,c.ctel,c.email].join(' ').toLowerCase().indexOf(q)>=0});
   a.sort(function(x,y){
+    if(fEm==='f'&&hasEm(x)!==hasEm(y))return hasEm(x)?-1:1;
     if(fSort==='name')return (x.name||'').localeCompare(y.name||'','ko');
     if(fSort==='svc')return (y.svc||0)-(x.svc||0);
     var dx=dday(x),dy=dday(y);if(dx===null&&dy===null)return (x.name||'').localeCompare(y.name||'','ko');if(dx===null)return 1;if(dy===null)return -1;return dx-dy});
@@ -1044,7 +1065,7 @@ function render(){
   var reps={},tg={};all.forEach(function(c){String(c.rep||'').split('/').forEach(function(r){if(r)reps[r]=1});tagsOf(c).forEach(function(t){tg[t]=1})});
   var nf=(fRep!=='all'?1:0)+(fTag!=='all'?1:0)+(fSort!=='end'?1:0);var fe=$('#fltn');if(fe)fe.innerHTML=nf?'<b>'+nf+'</b>':'';
   fillSel('#fRep','영업담당 전체',Object.keys(reps).sort(function(a,b){return a.localeCompare(b,'ko')}),fRep);fillSel('#fTag','분류 전체',Object.keys(tg).sort(function(a,b){return a.localeCompare(b,'ko')}),fTag);
-  var vAll=visible(),v=vAll.slice(0,listLim),vMore=vAll.length-v.length;
+  lcatHtml();var vAll=visible(),v=vAll.slice(0,listLim),vMore=vAll.length-v.length;
   $('#rows').innerHTML=v.length?v.map(function(c){
     var per=c.start||c.end?'<div class="per"><span>'+esc(dot(c.start))+' ~ '+esc(dot(c.end))+'</span>'+ddayPill(c)+'</div>':'<span class="mono">미입력</span>';
     return '<tr><td><input type="checkbox" data-sel="'+esc(c.id)+'" '+(sel.has(c.id)?'checked':'')+' aria-label="'+esc(c.name)+' 선택"></td>'+
