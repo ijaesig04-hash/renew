@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219630000">
+<meta name="renew-ver" content="20261219640000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2309,8 +2309,9 @@ function docStd(c){
   var e=eff(c),s=settings,d=pd(c.qdate)||new Date(),o=biOrg();
   var cn=String(s.co||'에스원').replace(/^\(?주식회사\)?\s*|\s*\(?주식회사\)?$/g,'')||'에스원';
   var A=function(n){n=n||0;if(!n)return '<span class="n" style="text-align:center">-</span>';return '<span class="n">₩ '+won(n)+'</span>'};
+  var A0=function(n){return '<span class="n">₩ '+won(n||0)+'</span>'};
   var D=function(f,b0){if(!b0)return '<span class="n" style="text-align:center">-</span>';var x=(f||0)-b0;return '<span class="n">'+(x?(x>0?'+ ':'− ')+'₩ '+won(Math.abs(x)):'0')+'</span>'};
-  var bs=baseOf(c),row=function(k,l,f,b0){if(!(l||f||b0))return '';return '<tr><td class="k">'+k+'</td><td class="v bs">'+A(b0)+'</td><td class="v">'+A(l||f)+'</td><td class="v fn">'+A(f)+'</td><td class="v df">'+D(f,b0)+'</td></tr>'};
+  var bs=baseOf(c),row=function(k,l,f,b0){if(!(l||f||b0))return '';return '<tr><td class="k">'+k+'</td><td class="v bs">'+A(b0)+'</td><td class="v">'+A(l||f)+'</td><td class="v df">'+D(f,b0)+'</td><td class="v fn">'+A0(f)+'</td></tr>'};
   var sl=c.svcList||c.svc||0,il=c.instList||c.inst||0,el=c.equipList||c.equip||0;
   var ct=(c.inst||c.instList)?stdCost(c):null,sub='';
   if(ct){var xs=ct.x.filter(function(x){return x[1]});if(ct.cut)xs.push(['천원 미만 절사',-ct.cut]);
@@ -2325,8 +2326,8 @@ function docStd(c){
    +'<tr><td class="k">견 적 일</td><td class="c">:</td><td>'+dt+'</td><td class="co">'+(s.ceo?'대표이사 &nbsp; '+esc(s.ceo):'')+'</td></tr>'
    +'<tr><td class="k">계약번호</td><td class="c">:</td><td>'+esc(c.contractNo||'')+'</td><td class="co">'+(o.nm?'담당 '+esc(o.nm)+(o.tl?' · '+esc(o.tl):''):'대표전화 '+esc(o.mn))+'</td></tr></table>'
    +'<i class="gp"></i><p class="ld">하기와 같이 정히 견적합니다.<span class="vt">(단위: 원 · 부가가치세 포함)</span></p>'
-   +'<table class="qt2"><colgroup><col style="width:17%"><col><col><col><col></colgroup><tr><th>구 분</th><th class="bs">기 존 가</th><th>견 적 가</th><th class="fn">제안가 (최종)</th><th>증 감 액</th></tr>'
-   +(row('서비스료<br><small style="font-weight:400;letter-spacing:0">(월)</small>',sl,c.svc,bs.svc)+row('서비스료<br><small style="font-weight:400;letter-spacing:0">(년 · 12개월)</small>',(sl||0)*12,(c.svc||0)*12,(bs.svc||0)*12)||(!il?'<tr><td class="k">서비스료</td><td class="v bs">'+A(0)+'</td><td class="v">'+A(0)+'</td><td class="v fn">'+A(0)+'</td><td class="v df">'+D(0,0)+'</td></tr>':''))
+   +'<table class="qt2"><colgroup><col style="width:17%"><col><col><col><col></colgroup><tr><th>구 분</th><th class="bs">기 존 가</th><th>견 적 가</th><th>증 감 액</th><th class="fn">제안가 (최종)</th></tr>'
+   +(row('서비스료<br><small style="font-weight:400;letter-spacing:0">(월)</small>',sl,c.svc,bs.svc)+row('서비스료<br><small style="font-weight:400;letter-spacing:0">(년 · 12개월)</small>',(sl||0)*12,(c.svc||0)*12,(bs.svc||0)*12)||(!il?'<tr><td class="k">서비스료</td><td class="v bs">'+A(0)+'</td><td class="v">'+A(0)+'</td><td class="v df">'+D(0,0)+'</td><td class="v fn">'+A0(0)+'</td></tr>':''))
    +row('설 치 비',il,c.inst,bs.inst)+'</table>'
    +'<div class="nt">'+nt.join('<br>')+'</div>'
    +'<ol>'+cd.map(function(x){return '<li><b>'+x[0]+'</b>: &nbsp;'+esc(x[1])+'</li>'}).join('')+'</ol>'
