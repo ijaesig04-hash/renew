@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220180000">
+<meta name="renew-ver" content="20261220190000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1241,8 +1241,8 @@ async function rnGo(mode){var c=contracts.find(function(x){return x.id===rnIds[0
    else{var u=URL.createObjectURL(r.blob)+'#view=Fit&zoom=page-fit',w=window.open(u,'_blank');if(!w)location.href=u;if(r.skip.length)toast('열 수 없는 파일은 빠졌어요: '+r.skip.join(', '),4500)}}
   catch(e){toast('PDF를 만들지 못했어요')}finally{b.disabled=false;b.textContent=bt}}
 async function rnZip(){var keys=rnKeys(),o=rnOpt();if(!keys.length){toast('넣을 서류를 고르세요');return}var b=$('#b-rnzip'),bt=b.textContent;b.disabled=true;
-  try{var z=(await loadZip())?new JSZip():null,sk={};for(var i=0;i<rnIds.length;i++){var c=contracts.find(function(x){return x.id===rnIds[i]});if(!c)continue;b.textContent='만드는 중… '+(i+1)+'/'+rnIds.length;var r=await rnPdf(c,keys,o);if(!r)continue;r.skip.forEach(function(s){sk[s]=1});if(z)z.file(rnName(c),r.blob);else await saveFile(rnName(c),r.blob);await rnMark(c,keys,o)}
-   if(z){var zb=await z.generateAsync({type:'blob'});await saveFile('재계약서류_'+rnIds.length+'곳_'+stamp()+'.zip',zb)}close('ov-rnd');rnSel.clear();render();toast(rnIds.length+'곳 서류를 저장했어요'+(Object.keys(sk).length?' (빠진 파일: '+Object.keys(sk).join(', ')+')':''),4500)}
+  try{var fs=[],sk={},ok=[];for(var i=0;i<rnIds.length;i++){var c=contracts.find(function(x){return x.id===rnIds[i]});if(!c)continue;b.textContent='만드는 중… '+(i+1)+'/'+rnIds.length;var r=await rnPdf(c,keys,o);if(!r)continue;r.skip.forEach(function(s){sk[s]=1});fs.push({n:rnName(c),b:r.blob});ok.push(c)}
+   if(!await saveEach(fs,null))return;for(var k=0;k<ok.length;k++)await rnMark(ok[k],keys,o);close('ov-rnd');rnSel.clear();render();toast(rnIds.length+'곳 서류를 저장했어요'+(Object.keys(sk).length?' (빠진 파일: '+Object.keys(sk).join(', ')+')':''),4500)}
   catch(e){toast('일부를 만들지 못했어요')}finally{b.disabled=false;b.textContent=bt}}
 /* ----- 계약 완료: 인상·동결·인하 기록 ----- */
 function openRnFin(id){var c=contracts.find(function(x){return x.id===id});if(!c)return;rnFin=id;var y=rnYear(),r=rnRec(c,y),s0=r.s0||(c.base&&c.base.svc)||c.svc||0,s1=r.s1||c.svc||0;
@@ -1345,7 +1345,7 @@ function bkRow(c){var on=BK.ids.has(c.id);return '<div class="bkr'+(on?'':' off'
 function renderBulk(){var L=bkList(),n=BK.ids.size,lv=covLv();
   var opt='<option value="">각 계약처 그대로</option>'+PCATS.map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+'</option>'}).join('');
   $('#bulk-body').innerHTML='<div class="bk">'
-   +'<button type="button" class="shsv" id="b-bkgo"'+(n?'':' disabled')+'>💾 '+n+'곳 PDF 한꺼번에 저장 <small>(ZIP 하나)</small></button>'
+   +'<button type="button" class="shsv" id="b-bkgo"'+(n?'':' disabled')+'>💾 '+n+'곳 PDF 저장 <small>(곳마다 따로 · 계약처명_견적서)</small></button>'
    +'<div class="bkpg" id="bk-pg" hidden><i></i></div><div class="bkcnt" id="bk-cnt">곳마다 그 계약처 정보로 PDF를 따로 만들어요</div>'
    +'<ul class="bkst"><li><i>①</i>한꺼번에 저장</li><li><i>②</i>곳마다 메일</li><li><i>③</i>PDF 첨부</li></ul>'
    +'<div class="bkop bk2"><div class="fld"><label>양식 · 표지</label><input value="'+esc((['상세','간편','원본'][lv])+(cov.on?' · 표지 포함':' · 표지 없음'))+'" disabled></div><button class="btn" id="b-bkprev">👀 미리보기로 확인</button></div>'
@@ -1355,12 +1355,22 @@ function renderBulk(){var L=bkList(),n=BK.ids.size,lv=covLv();
    +'<div class="bkl" id="bk-list"><div class="bkr hd"><span></span><span>계약처 ('+n+'곳 선택)</span><span>받는 메일 주소</span><span style="text-align:center">상태</span><span></span></div>'+(L.length?L.map(bkRow).join(''):'<div class="empty">찾는 계약처가 없습니다</div>')+'</div>'
    +'<div class="bkft"><button class="btn" id="b-bkcopy">📋 선택한 곳 메일 주소 모두 복사</button><button class="btn" id="b-bkstop" disabled>⏹ 만들기 멈추기</button></div>'
    +'<div class="shtip">회사 메일(싱글)은 앱에서 바로 첨부가 안 돼요. 곳마다 <b>📧 메일</b>을 누르면 그 곳 PDF가 저장되고 주소 · 제목 · 메시지가 복사돼요.</div></div>'}
-function bkHead(){var h=document.querySelector('#bk-list .bkr.hd span:nth-child(2)');if(h)h.textContent='계약처 ('+BK.ids.size+'곳 선택)';var g=$('#b-bkgo');if(g&&!BK.run){g.disabled=!BK.ids.size;g.innerHTML='💾 '+BK.ids.size+'곳 PDF 한꺼번에 저장 <small>(ZIP 하나)</small>'}}
+function bkHead(){var h=document.querySelector('#bk-list .bkr.hd span:nth-child(2)');if(h)h.textContent='계약처 ('+BK.ids.size+'곳 선택)';var g=$('#b-bkgo');if(g&&!BK.run){g.disabled=!BK.ids.size;g.innerHTML='💾 '+BK.ids.size+'곳 PDF 저장 <small>(곳마다 따로 · 계약처명_견적서)</small>'}}
 function bkCell(id){var e=document.querySelector('[data-bks="'+id+'"]');if(e)e.innerHTML=bkSt(id)}
 async function bkPdf(id){if(BK.blob[id])return BK.blob[id];var keep=prevIds;prevIds=[id];cov.to='';var b=null;try{b=await buildPdf()}finally{prevIds=keep}if(b)BK.blob[id]=b;return b}
-function bkName(c){return String(c.name||'').replace(/[^0-9A-Za-z가-힣 _.-]/g,'')+'_견적서_'+stamp()+'.pdf'}
+/* 2026-12-18 재식 님: 계약처마다 따로 PDF, 파일 이름 = 계약처명_견적서 (상품 제안서면 계약처명_○○ 제안서) */
+function docLabel(c){var k=pcatOf(c);if(k&&(tpl==='auto'||tpl==='pcat')){var P=PCAT[k]||{};return String(P.kt||k).replace(/\s*제안서$/,'')+' 제안서'}return '견적서'}
+function fnSafe(t){return String(t||'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()}
+function bkName(c){return fnSafe(c.name)+'_'+fnSafe(docLabel(c))+'.pdf'}
 var jszipP=null;function loadZip(){if(window.JSZip)return Promise.resolve(true);if(!jszipP)jszipP=new Promise(function(ok){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=function(){ok(!!window.JSZip)};sc.onerror=function(){jszipP=null;ok(false)};document.head.appendChild(sc)});return jszipP}
 async function bkApplyCat(ids){var v=($('#bk-cat')||{}).value;if(!v)return;var bt=newBatch();for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c&&pcatOf(c)!==v){var c2=Object.assign({},c,{pcat:v});if(PCAT[v]&&PCAT[v].mode&&!c.bellMode)c2.bellMode=PCAT[v].mode;try{await put(c2,ids.length>1?bt:null);delete BK.blob[c.id]}catch(e){}}}}
+/* 곳마다 PDF 파일 하나씩 저장: PC 크롬·엣지는 폴더를 한 번 고르면 그 폴더에 다 넣고, 안 되면 파일마다 내려받기 */
+async function bkSaveEach(ids,cn){return saveEach(ids.map(function(id){var c=contracts.find(function(x){return x.id===id});return {n:bkName(c),b:BK.blob[id]}}),cn)}
+async function saveEach(fs,cn){var used={},nm=function(n0){var n=n0,i=2;while(used[n])n=n0.replace(/\.pdf$/,' ('+(i++)+').pdf');used[n]=1;return n},say=function(t){if(cn)cn.textContent=t};
+  if(window.showDirectoryPicker&&!matchMedia("(pointer:coarse)").matches){var dir=null;try{dir=await window.showDirectoryPicker({mode:'readwrite',id:'renew-quotes'})}catch(e){if(e&&e.name==='AbortError')return false}
+    if(dir){try{for(var i=0;i<fs.length;i++){var f=await dir.getFileHandle(nm(fs[i].n),{create:true}),w=await f.createWritable();await w.write(fs[i].b);await w.close();say('저장 중… '+(i+1)+' / '+fs.length)}toast(fs.length+'개 PDF를 고른 폴더에 곳마다 따로 저장했어요');return true}catch(e){used={}}}}
+  for(var j=0;j<fs.length;j++){blobSave(nm(fs[j].n),fs[j].b);say('내려받는 중… '+(j+1)+' / '+fs.length);await new Promise(function(r){setTimeout(r,700)})}
+  toast(fs.length+'개 PDF를 다운로드 폴더에 곳마다 따로 저장했어요 (여러 파일 허용을 물으면 허용)',4500);return true}
 async function bkGo(){if(BK.run)return;var ids=Array.from(BK.ids).filter(function(id){return contracts.some(function(x){return x.id===id})});if(!ids.length)return;
   BK.run=true;BK.stop=false;var g=$('#b-bkgo'),st=$('#b-bkstop'),pg=$('#bk-pg'),cn=$('#bk-cnt');g.disabled=true;st.disabled=false;pg.hidden=false;
   await bkApplyCat(ids);var done=[];
@@ -1368,11 +1378,8 @@ async function bkGo(){if(BK.run)return;var ids=Array.from(BK.ids).filter(functio
     var b=await bkPdf(ids[i]);if(b)done.push(ids[i]);bkCell(ids[i])}
   pg.firstChild.style.width='100%';st.disabled=true;BK.run=false;
   if(!done.length){cn.textContent='PDF를 만들지 못했습니다. 인터넷 연결을 확인해 주세요';bkHead();return}
-  cn.textContent='ZIP으로 묶는 중…';var zipOk=await loadZip(),saved=false;
-  if(zipOk){var z=new JSZip(),used={};done.forEach(function(id){var c=contracts.find(function(x){return x.id===id});var nm=bkName(c);while(used[nm])nm=nm.replace(/\.pdf$/,'_2.pdf');used[nm]=1;z.file(nm,BK.blob[id])});
-    var zb=await z.generateAsync({type:'blob',compression:'STORE'});saved=await saveFile('견적서_'+done.length+'곳_'+stamp()+'.zip',zb)}
-  else{saved=true;for(var j=0;j<done.length;j++){var cc=contracts.find(function(x){return x.id===done[j]});blobSave(bkName(cc),BK.blob[done[j]]);await new Promise(function(r){setTimeout(r,700)})}}
-  if(saved){cn.textContent=done.length+'곳 PDF 저장 완료'+(BK.stop?' (멈춤)':'')+' · 이제 곳마다 📧 메일을 누르세요';
+  var saved=await bkSaveEach(done,cn);
+  if(saved){cn.textContent=done.length+'곳 PDF를 곳마다 따로 저장했어요'+(BK.stop?' (멈춤)':'')+' · 이제 곳마다 📧 메일을 누르세요';
     addQuotes(done,'pdf','일괄 저장');done.forEach(function(x){logEv(x,'quote','견적서 PDF 일괄 저장 ('+done.length+'곳)')});
     var bt=newBatch();for(var k=0;k<done.length;k++){var c0=contracts.find(function(x){return x.id===done[k]});if(c0&&stOf(c0)==='plan'){try{await put(Object.assign({},c0,{status:'quote'}),done.length>1?bt:null)}catch(e){}}}}
   else cn.textContent='저장을 취소했어요';
@@ -2714,7 +2721,7 @@ async function downloadDocs(){
 }
 
 
-function prevName(){var nm=prevIds.length===1?(contracts.find(function(x){return x.id===prevIds[0]})||{}).name:prevIds.length+'건';return String(nm||'').replace(/[^0-9A-Za-z가-힣 _.-]/g,'')+'_견적서_'+stamp()}
+function prevName(){if(prevIds.length===1){var c1=contracts.find(function(x){return x.id===prevIds[0]});if(c1)return fnSafe(c1.name)+'_'+fnSafe(docLabel(c1))}var nm=prevIds.length===1?(contracts.find(function(x){return x.id===prevIds[0]})||{}).name:prevIds.length+'건';return String(nm||'').replace(/[^0-9A-Za-z가-힣 _.-]/g,'')+'_견적서_'+stamp()}
 async function fittedBody(){var h=await fittedHost();var st=h.querySelector('style');if(st)st.remove();var x=h.innerHTML;h.remove();return x}
 async function quoteWord(){
   var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>견적서</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page{size:A4;margin:15mm}body{background:#fff}'+DOCCSS+'.pg{max-width:none;width:auto;height:auto;margin:0;padding:0;page-break-after:always}.pg.cv{height:1000px}</style></head><body>'+(await fittedBody())+'</body></html>';
