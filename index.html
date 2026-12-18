@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219590000">
+<meta name="renew-ver" content="20261219600000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2326,7 +2326,7 @@ function docStd(c){
    +'<tr><td class="k">견적번호</td><td class="c">:</td><td>'+esc(c.contractNo||'')+'</td><td class="co">'+(o.nm?'담당 '+esc(o.nm)+(o.tl?' · '+esc(o.tl):''):'대표전화 '+esc(o.mn))+'</td></tr></table>'
    +'<p class="ld">하기와 같이 정히 견적합니다.<span class="vt">(단위: 원 · 부가가치세 포함)</span></p>'
    +'<table class="qt2"><colgroup><col style="width:17%"><col><col><col><col></colgroup><tr><th>구 분</th><th class="bs">기 존 가</th><th>견 적 가</th><th class="fn">제안가 (최종)</th><th>증 감 액</th></tr>'
-   +(row('서비스료<br><small style="font-weight:400;letter-spacing:0">(월)</small>',sl,c.svc,bs.svc)||(!il?'<tr><td class="k">서비스료</td><td class="v bs">'+A(0)+'</td><td class="v">'+A(0)+'</td><td class="v fn">'+A(0)+'</td><td class="v df">'+D(0,0)+'</td></tr>':''))
+   +(row('서비스료<br><small style="font-weight:400;letter-spacing:0">(월)</small>',sl,c.svc,bs.svc)+row('서비스료<br><small style="font-weight:400;letter-spacing:0">(년 · 12개월)</small>',(sl||0)*12,(c.svc||0)*12,(bs.svc||0)*12)||(!il?'<tr><td class="k">서비스료</td><td class="v bs">'+A(0)+'</td><td class="v">'+A(0)+'</td><td class="v fn">'+A(0)+'</td><td class="v df">'+D(0,0)+'</td></tr>':''))
    +row('설 치 비',il,c.inst,bs.inst)+'</table>'
    +'<div class="nt">'+nt.join('<br>')+'</div>'
    +'<ol>'+cd.map(function(x){return '<li><b>'+x[0]+'</b>: &nbsp;'+esc(x[1])+'</li>'}).join('')+'</ol>'
