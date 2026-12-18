@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220190000">
+<meta name="renew-ver" content="20261220200000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -431,8 +431,8 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .ktile{gap:8px}.ktile button{padding:6px 10px;gap:0}.ktile button[aria-pressed="true"]{padding:5px 9px}.ktile .v{font-size:16px}
 #v-c details.fold[data-sec=staff],#v-c details.fold[data-sec=feed]{padding:9px 14px}#v-c details.fold[data-sec=staff] h2,#v-c details.fold[data-sec=feed] h2{font-size:13px;margin:0}
 #v-c details.fold[data-sec=feed][open] .feed{max-height:220px;overflow:auto}
-.lcats{margin:10px 0 8px}.lon{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0c36d;color:#7a5200;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:700}.lon .btn{margin-left:auto}.lem{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.lem .chip b{margin-left:2px}
-@media(max-width:700px){.lem .lon{grid-column:1/-1}.lem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lem .chip{justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.lcats{margin:10px 0 8px}.lon{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0c36d;color:#7a5200;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:700}.lon .btn{margin-left:auto}.lem{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.lem .chip b{margin-left:2px}.lem{flex-direction:column;gap:6px}.lemr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.lml{flex:0 0 78px;font-size:13px;font-weight:800;color:var(--mut)}
+@media(max-width:700px){.lem{display:flex}.lemr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lml{grid-column:1/-1}.lem .chip{justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
   <div class="tools">
     <input class="search" id="q" type="search" placeholder="계약처명 · 계약번호 · 주소 검색" aria-label="검색">
@@ -579,7 +579,7 @@ var DEF={bizNo:'',corpNo:'',hq:'',est:'',reps:'',bizTypes:'',icNo:'',icDate:'',i
 var PRESETS=[['방문 사전예약 키오스크',7000000],['키오스크 전용 부스',5000000],['롤지(출입증용) 1롤',20000]];
 
 var listLim=150,rnLim=150,contracts=[],settings=Object.assign({},DEF),dl=null,loaded=false,importing=false,master=[],mmap={};
-var fCat='전체',fEm='all',fType='all',sel=new Set(),fSt='all',fQ='',fSort='end',fRep='all',fTag='all',tab='c',tpl='auto',prevIds=[],editId=null,periodMode=false;
+var fCat='전체',fEm='all',fMob='all',fType='all',sel=new Set(),fSt='all',fQ='',fSort='end',fRep='all',fTag='all',tab='c',tpl='auto',prevIds=[],editId=null,periodMode=false;
 
 /* ---------- 저장소: 공용 DB (Supabase) · 사번 로그인 ---------- */
 var SB_URL='https://gslrwlfskodymoexqids.supabase.co',SB_KEY='sb_publishable_MsM5ZoumqqBcN5e2qmY4CA_tdz8TW6L';
@@ -882,7 +882,7 @@ function renderAlog(){var R=AL.rows,P={};R.forEach(function(x){var k=x.login_id|
   var t1='<h3 class="alh">사람별</h3><div class="alt alp"><table>'+th(['이름 (사번)','지사','접속','마지막 접속','기기'])+(L.length?L.map(function(p){return '<tr><td>'+esc(p.n||'')+' <i>'+esc(p.id||'')+'</i></td><td>'+esc(brName(p.br)||p.br||'')+'</td><td class="n">'+p.c+'</td><td>'+alT(p.last)+'</td><td>'+Object.keys(p.dev).map(esc).join('<br>')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="e">기록 없음</td></tr>')+'</table></div>';
   var t2='<h3 class="alh">최근 접속 기록</h3><div class="alt"><table>'+th(['시간','이름','지사','기기'])+(R.length?R.slice(0,200).map(function(x){return '<tr><td>'+alT(x.at)+'</td><td>'+esc(x.name||'')+'</td><td>'+esc(brName(x.branch_id)||x.branch_id||'')+'</td><td>'+esc(x.dev||'')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="e">기록 없음</td></tr>')+'</table></div>';
   $('#alog-body').innerHTML=seg+kp+t1+t2}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-lcat],[data-lem],[data-lclr]');if(!t)return;listLim=150;if(t.dataset.lclr){fType='all';fSt='all';fRep='all';fTag='all';fQ='';var qi=$('#q');if(qi)qi.value='';render();return}if(t.dataset.lcat)fCat=t.dataset.lcat;else fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem;render()});
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-lcat],[data-lem],[data-lmb],[data-lclr]');if(!t)return;listLim=150;if(t.dataset.lclr){fType='all';fSt='all';fRep='all';fTag='all';fQ='';var qi=$('#q');if(qi)qi.value='';render();return}if(t.dataset.lcat)fCat=t.dataset.lcat;else if(t.dataset.lmb)fMob=fMob===t.dataset.lmb&&t.dataset.lmb!=='all'?'all':t.dataset.lmb;else fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem;render()});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-more]');if(!t)return;if(t.dataset.more==='r')rnLim+=300;else listLim+=300;render()});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bkf]');if(!t)return;BK.f=t.dataset.bkf;bkRefresh()});
 document.addEventListener('change',function(e){if(e.target.id==='bk-so'){BK.so=e.target.value;bkRefresh()}});
@@ -924,6 +924,11 @@ function fillSel(id,first,vals,cur){var e=$(id);var h='<option value="all">'+fir
 function ddayPill(c){var d=dday(c);if(d===null)return '';if(d<0)return '<span class="pill late">만료 '+(-d)+'일 지남</span>';return '<span class="pill '+(d<=90?'near':'far')+'">D-'+d+'</span>'}
 function svcChg(c,inl){var b=baseOf(c).svc,x=(c.svc||0)-b;if(!b||!x)return '';return '<span class="sv2 '+dcls(x)+'"'+(inl?' style="display:inline"':'')+'>'+(inl?won(b)+' → '+won(c.svc)+' ':'기존 '+won(b)+' · ')+sgn(x)+' ('+pctTxt(b,c.svc)+')</span>'}
 function hasEm(c){return /@/.test(c.email||'')}
+/* 2026-12-18 재식 님: 휴대폰 번호(010 등) 있는 곳 구분 — 계약처 고객 연락처(ctel), 없으면 계약처 목록(customers)의 전화 */
+var MTI=null,MTIk='';function mTel(c){var k=master.length;if(!MTI||MTIk!==k){MTI={c:{},n:{},no:{}};master.forEach(function(m){if(!m.tel)return;if(m.code)MTI.c[m.code]=m.tel;if(m.name)MTI.n[m.name]=m.tel;(m.lines||[]).forEach(function(l){if(l.no)MTI.no[l.no]=m.tel})});MTIk=k}
+  return (c.custCode&&MTI.c[c.custCode])||MTI.n[c.name]||cnos(c).map(function(n){return MTI.no[n]}).filter(Boolean)[0]||''}
+function mobOf(c){var a=[c.ctel,mTel(c)];for(var i=0;i<a.length;i++){var m=String(a[i]||'').replace(/[^0-9]/g,'').match(/01[016789]\d{7,8}/);if(m)return m[0]}return ''}
+function hasMob(c){return !!mobOf(c)}
 /* 2026-12-18 재식 님 '학교 197인데 눌러 보면 1건': 숫자가 다른 거르기(유형·상태·검색 등)를 무시해서 목록과 달랐음 → 숫자는 늘 지금 목록에 나올 곳 수, 다른 거르기가 켜져 있으면 띠로 알리고 한 번에 풀기 */
 function lBase(c,q){
   if(fSt!=='all'&&stOf(c)!==fSt)return false;
@@ -937,16 +942,21 @@ function lcatHtml(){var q=fQ.trim().toLowerCase(),all={},m={},n=0;contracts.forE
   var ks=Object.keys(all).filter(function(k){return k!=='학교'}).sort(function(a,b){return ((m[b]||0)-(m[a]||0))||a.localeCompare(b,'ko')});if(all['학교'])ks.unshift('학교');
   $('#lcats').innerHTML=ks.concat(['전체']).map(function(k){return '<button type="button" role="tab" data-lcat="'+esc(k)+'" aria-selected="'+(fCat===k)+'">'+(k==='학교'?'🏫 ':'')+esc(k)+' <b>'+(k==='전체'?n:(m[k]||0))+'</b></button>'}).join('');
   var b=contracts.filter(function(c){return (fCat==='전체'||rnCatOf(c)===fCat)&&lBase(c,q)}),y=b.filter(hasEm).length,on=lOn();
-  $('#lem').innerHTML=[['all','전체',b.length],['y','📧 메일 있음',y],['n','⚠️ 메일 없음',b.length-y],['f','↕ 메일 있는 곳 먼저','']].map(function(x){return '<button type="button" class="chip" data-lem="'+x[0]+'" aria-pressed="'+(fEm===x[0])+'">'+x[1]+(x[2]!==''?' <b>'+x[2]+'</b>':'')+'</button>'}).join('')
+  var fm=function(c){return fMob==='y'?hasMob(c):fMob==='n'?!hasMob(c):true},fe=function(c){return fEm==='y'?hasEm(c):fEm==='n'?!hasEm(c):true},bE=b.filter(fm),bM=b.filter(fe);y=bE.filter(hasEm).length;
+  var mb=bM.filter(hasMob).length,ch=function(k,arr,cur){return arr.map(function(x){return '<button type="button" class="chip" data-'+k+'="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+(x[2]!==''?' <b>'+x[2]+'</b>':'')+'</button>'}).join('')};
+  $('#lem').innerHTML='<div class="lemr"><span class="lml">📧 메일</span>'+ch('lem',[['all','전체',bE.length],['y','메일 있음',y],['n','메일 없음',bE.length-y],['f','↕ 메일 있는 곳 먼저','']],fEm)+'</div>'
+   +'<div class="lemr"><span class="lml">📱 휴대폰</span>'+ch('lmb',[['all','전체',bM.length],['y','휴대폰 있음',mb],['n','휴대폰 없음',bM.length-mb],['f','↕ 휴대폰 있는 곳 먼저','']],fMob)+'</div>'
    +(on.length?'<div class="lon">🔎 '+esc(on.join(' · '))+' 거르는 중 <button type="button" class="btn sm" data-lclr="1">✕ 거르기 모두 풀기</button></div>':'')}
 function visible(){
   var q=fQ.trim().toLowerCase();
   var a=contracts.filter(function(c){
     if(fCat!=='전체'&&rnCatOf(c)!==fCat)return false;
     if(fEm==='y'&&!hasEm(c))return false;if(fEm==='n'&&hasEm(c))return false;
+    if(fMob==='y'&&!hasMob(c))return false;if(fMob==='n'&&hasMob(c))return false;
     return lBase(c,q)});
   a.sort(function(x,y){
     if(fEm==='f'&&hasEm(x)!==hasEm(y))return hasEm(x)?-1:1;
+    if(fMob==='f'&&hasMob(x)!==hasMob(y))return hasMob(x)?-1:1;
     if(fSort==='name')return (x.name||'').localeCompare(y.name||'','ko');
     if(fSort==='svc')return (y.svc||0)-(x.svc||0);
     var dx=dday(x),dy=dday(y);if(dx===null&&dy===null)return (x.name||'').localeCompare(y.name||'','ko');if(dx===null)return 1;if(dy===null)return -1;return dx-dy});
