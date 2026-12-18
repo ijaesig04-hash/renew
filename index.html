@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219520000">
+<meta name="renew-ver" content="20261219530000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -583,8 +583,10 @@ function pName(p){return p.n+(p.t?' '+p.t:'')}
 function findP(v){v=String(v||'').trim();if(!v)return null;var k=v.replace(/\s+/g,'');return people().find(function(p){return p.n===v||pName(p)===v||pName(p).replace(/\s+/g,'')===k||(k.indexOf(p.n)===0&&p.n.length>=2)})||null}
 function pList(){return '<datalist id="plist">'+people().map(function(p){return '<option value="'+esc(pName(p))+'" label="'+esc([p.tel,p.em].filter(Boolean).join(' · '))+'"></option>'}).join('')+'</datalist>'}
 function pRow(p){p=p||{};return '<div class="prow"><input class="p-n" placeholder="이름" value="'+esc(p.n||'')+'" aria-label="이름"><input class="p-t" placeholder="직급" value="'+esc(p.t||'')+'" aria-label="직급"><input class="p-tel" data-tel inputmode="tel" placeholder="연락처" value="'+esc(p.tel||'')+'" aria-label="연락처"><input class="p-em" type="email" inputmode="email" placeholder="이메일" value="'+esc(p.em||'')+'" aria-label="이메일"><input class="p-dept" placeholder="소속" value="'+esc(p.dept||'')+'" aria-label="소속"><button type="button" class="btn sm" data-pdel aria-label="지우기">×</button></div>'}
-function meDefault(){try{var sv=JSON.parse(localStorage.getItem('cr_cover')||'null');if(sv&&sv.name)return}catch(e){}if(!me)return;var p=findP(me.name);if(p){cov.name=pName(p);cov.tel=p.tel||'';if(p.em)cov.email=p.em;if(p.dept)cov.dept=p.dept}else if(me.name){cov.name=me.name;cov.tel=''}}
-function applySettings(){settings=Object.assign({},DEF,brSet);COMPANY_KEYS.forEach(function(k){if(company[k]!==undefined)settings[k]=company[k]});meDefault()}
+function meDefault(){if(!me)return;try{var sv=JSON.parse(localStorage.getItem('cr_cover')||'null');if(sv&&sv.name&&sv.uid===me.id)return}catch(e){}var p=findP(me.name);cov.name=settings.mgr||me.name;cov.tel=settings.mgrTel||'';cov.email=settings.mgrEmail||'';cov.dept=(p&&p.dept)||''}
+function applySettings(){settings=Object.assign({},DEF,brSet);COMPANY_KEYS.forEach(function(k){if(company[k]!==undefined)settings[k]=company[k]});myMgr();meDefault()}
+/* 담당자·연락처·이메일은 로그인한 사람마다 따로 (2026-12-18 사용자 지시): 지사 settings.mgrs[직원 id] */
+function myMgr(){if(!me)return;var u=(brSet.mgrs||{})[me.id];if(u){settings.mgr=u.mgr||me.name;settings.mgrTel=u.mgrTel||'';settings.mgrEmail=u.mgrEmail||'';return}var p=findP(me.name);settings.mgr=p?pName(p):me.name;settings.mgrTel=p&&p.tel||'';settings.mgrEmail=p&&p.em||''}
 function newBatch(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 async function put(c,batch){
   c=clean(Object.assign({},c,{updated:Date.now()}));delete c._batch;delete c._undo;delete c._src;
@@ -2406,7 +2408,7 @@ function nl(t){return esc(t).replace(/\n|\\n/g,'<br>')}
 try{var cs0=JSON.parse(localStorage.getItem('cr_cover')||'null');if(cs0)Object.assign(cov,cs0)}catch(e){}
 cov.on=true;cov.style='basic';
 function covMail(){return (cov.email||(settings&&settings.mgrEmail)||'').trim()}
-function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({lite:cov.lite,prod:cov.prod,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel,email:cov.email,dept:cov.dept}))}catch(e){}}
+function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({uid:me&&me.id,lite:cov.lite,prod:cov.prod,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel,email:cov.email,dept:cov.dept}))}catch(e){}}
 function brandBlock(){return '<img class="lg" src="'+LOGO+'" alt="에스원">'}
 function covT(c){var k=c&&pcatOf(c),P=k&&PCAT[k],auto=!cov.tsel&&(!cov.title||COVPRE.some(function(x){return x[0]===cov.title}));
   if(!auto)return {t:cov.title,en:cov.en,tag:cov.tag};
@@ -2661,7 +2663,7 @@ async function doRenew(){
   b.disabled=false}
 
 /* ---------- 설정 / 내보내기 / 백업 ---------- */
-var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자'],['mgrTel','담당자 연락처'],['mgrEmail','담당자 이메일'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['special','기본 스페셜 보상'],['damage','기본 손해배상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['validBid','견적유효기간 (간단형)'],['dueFee','납기 (사용료형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
+var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자 (나 · 접속한 사람마다 따로)'],['mgrTel','내 연락처'],['mgrEmail','내 이메일'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['special','기본 스페셜 보상'],['damage','기본 손해배상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['validBid','견적유효기간 (간단형)'],['dueFee','납기 (사용료형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
 function openSet(){
   var adm=me&&me.role==='admin',A=awards(),FX=facts();
   $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{list:f[0]==='mgr'?'plist':undefined,full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0,type:f[0]==='mgrEmail'?'email':undefined,ph:f[0]==='mgrEmail'?'예) name@samsung.com':undefined})}).join('')+'</div>'+pList()+'<div class="psec"><h3>직원 연락처 <span class="cnt">견적서 담당자 칸에 이름만 치면 연락처 · 이메일이 자동으로 들어가요</span></h3><div class="phd"><span>이름</span><span>직급</span><span>연락처</span><span>이메일</span><span>소속</span><span></span></div><div id="prows">'+people().concat([{}]).map(pRow).join('')+'</div><button type="button" class="btn sm" id="b-padd">+ 직원 추가</button></div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
@@ -2672,7 +2674,8 @@ function openSet(){
      +FX.map(function(f,i){return F('fx'+i+'k','항목 '+(i+1),f.k)+F('fx'+i+'n','수치 · 단위',f.n+' '+f.u)}).join('')
      +'</div></details>':'');
   open('ov-set')}
-async function saveSet(){var s={};SETF.forEach(function(f){s[f[0]]=$('#f-s_'+f[0]).value.trim()||DEF[f[0]]});
+async function saveSet(){var s=Object.assign({},brSet);SETF.forEach(function(f){s[f[0]]=$('#f-s_'+f[0]).value.trim()||DEF[f[0]]});
+  if(me){s.mgrs=Object.assign({},brSet.mgrs);s.mgrs[me.id]={mgr:s.mgr,mgrTel:s.mgrTel,mgrEmail:s.mgrEmail};['mgr','mgrTel','mgrEmail'].forEach(function(k){if(brSet[k]!==undefined)s[k]=brSet[k];else delete s[k]})}
   if(brSet.presets)s.presets=brSet.presets;
   s.people=[].map.call(document.querySelectorAll('#prows .prow'),function(r){var g=function(c){return r.querySelector(c).value.trim()};return {n:g('.p-n'),t:g('.p-t'),tel:g('.p-tel'),em:g('.p-em'),dept:g('.p-dept')}}).filter(function(p){return p.n});
   if(me&&me.role==='admin'&&$('#f-aw0y')){var v=function(i){return ($('#f-'+i).value||'').trim()};
