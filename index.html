@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261219620000">
+<meta name="renew-ver" content="20261219630000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2194,8 +2194,8 @@ function docOrig(cat,a4,v){var G=ogsOf(cat,v);if(!G)return '';var s=settings||{}
     else if(t==='P')h=L([esc(d.dept),esc(d.name)].concat(d.tel?['T : '+esc(d.tel)]:[],d.mail?['E : '+esc(d.mail)]:[]).filter(Boolean));
     else h=[d.dept,d.name,d.tel,d.mail].filter(Boolean).map(esc).join('<i>/</i>');
     return '<div class="ogv'+(t==='B'?' ogb':'')+'" style="'+(t==='B'?'':'left:'+o[0]+'%;')+(t==='C'?'width:'+o[5]+'%;':'')+'top:'+o[1]+'%;font-size:'+o[2]+'cqw;color:'+o[4]+(o[6]&&t!=='C'?';font-weight:'+o[6]:'')+'">'+h+'</div>'};
-  var P=G.s.map(function(z,i){var n=i+1;return '<div class="ogp"><img src="og/'+(z[2]||G.k+'/'+(n<10?'0':'')+n)+'.jpg?v=2" width="'+z[0]+'" height="'+z[1]+'" alt="'+n+'쪽"'+(i&&!a4?' loading="lazy"':'')+'>'+((G.o[n]||[]).map(ov).join(''))+'</div>'});
-  if(!a4)return P.join('');var o='',pt=function(i){var z=G.s[i];return z&&z[1]>z[0]};for(var i=0;i<P.length;){if(pt(i)||!P[i+1]||pt(i+1)){o+='<section class="pg og4'+(pt(i)?' ogt':'')+'">'+P[i]+'</section>';i++}else{o+='<section class="pg og4">'+P[i]+P[i+1]+'</section>';i+=2}}return o}
+  var P=G.s.map(function(z,i){var n=i+1;return '<div class="ogp"><img src="og/'+(z[2]||G.k+'/'+(n<10?'0':'')+n)+'.jpg?v=3" width="'+z[0]+'" height="'+z[1]+'" alt="'+n+'쪽"'+(i&&!a4?' loading="lazy"':'')+'>'+((G.o[n]||[]).map(ov).join(''))+'</div>'});
+  if(!a4)return P.join('');var o='',pt=function(i){var z=G.s[i];return z&&z[1]>z[0]};for(var i=0;i<P.length;i++)o+='<section class="pg og4'+(pt(i)?' ogt':'')+'">'+P[i]+'</section>';return o}
 function docGuide(cat,lite,v){return PCAT[cat]&&PCAT[cat].real?docBell({name:'',pcat:cat,pvar:v},1,lite):''}
 function pickTpl(c){if(pcatOf(c))return 'pcat';return 'std'}
 function ymd(){var d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
