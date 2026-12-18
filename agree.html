@@ -63,11 +63,11 @@ function letter(i){var d=(i.s1||0)-(i.s0||0),p=i.s0?Math.round(d/i.s0*1000)/10:0
   return '<div class="doc"><div class="lh"><span class="lg">에스원</span><div class="ad">'+addr+'<br>TEL : '+esc(i.main||'1588-3112')+(i.fax?' · FAX : '+esc(i.fax):'')+'</div></div><div class="rr"></div>'
    +'<div class="mt"><b>문서번호</b><span>'+esc(i.no||'')+'</span><b>발신일자</b><span>'+esc(dot(i.dt))+'</span><b>수신</b><span>'+esc(to(i.to))+'</span><b>제목</b><span class="sj">시스템 경비 서비스료 조정 안내 및 동의 요청</span></div>'
    +'<ol><li><span>1.</span><span>귀 기관의 무궁한 발전을 기원합니다.</span></li>'
-   +'<li><span>2.</span><span>그동안 당사 보안 서비스를 이용해 주셔서 진심으로 감사드립니다. 인건비와 장비 유지비 상승으로 부득이하게 <b>'+esc(ymd(i.eff))+'</b>부터 월 서비스료를 아래와 같이 '+(up?'조정':'변경')+'하고자 합니다.</span></li></ol>'
+   +'<li><span>2.</span><span>그동안 당사 보안 서비스를 이용해 주셔서 감사드립니다. 인건비와 장비 유지비가 올라 불가피하게 <b>'+esc(ymd(i.eff))+'</b>부터 월 서비스료를 아래와 같이 '+(up?'조정':'변경')+'하게 되었습니다.</span></li></ol>'
    +'<div class="dm">- 아 래 -</div>'
    +'<table><tr><th>현재<br>월 서비스료</th><th>조정 후<br>월 서비스료</th><th>증감</th><th>적용일</th></tr><tr><td>₩ '+won(i.s0)+'</td><td class="n">₩ '+won(i.s1)+'</td><td class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':d<0?'−':'')+won(d)+'<br><small>('+(p>0?'+':'')+p.toFixed(1)+'%)</small></td><td>'+esc(dot(i.eff))+'</td></tr></table>'
    +'<div class="vat">(단위: 원 · 부가가치세 포함)</div>'
-   +'<ol><li><span>3.</span><span>내용을 확인하시고 아래에서 <b>동의 여부</b>를 눌러 주시기 바랍니다. 궁금하신 점은 담당자에게 연락 주시면 자세히 안내해 드리겠습니다.</span></li></ol>'
+   +'<ol><li><span>3.</span><span>내용을 확인하시고 아래에서 <b>동의 여부</b>를 눌러 주시기 바랍니다. 궁금한 점은 담당자에게 연락 부탁드립니다.</span></li></ol>'
    +'<div class="sig">주식회사 에스원 '+esc(i.br||'')+'<small>담당 '+esc(i.mgr||'')+(i.tel?' · <a href="tel:'+esc(String(i.tel).replace(/[^\d+]/g,''))+'">'+esc(i.tel)+'</a>':'')+'</small></div></div>'}
 function form(){return '<div class="box" id="fb"><h2>동의 여부를 눌러 주세요</h2><p>누르시면 담당자에게 바로 전달돼요.</p>'
    +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 행정실 홍길동"></label>'
