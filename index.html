@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220510000">
+<meta name="renew-ver" content="20261220520000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -118,13 +118,14 @@ td.more,div.more{text-align:center;padding:12px}div.more .btn,td.more .btn{width
 </style>
 <div id="app-scale" role="group" aria-label="대시보드 화면 크기">
   <span class="az-label">화면 크기<output id="az-value" aria-live="polite">100%</output></span>
-  <div class="az-keys">
+  <div class="az-keys" id="az-controls">
     <button type="button" data-az-step="-5" aria-label="화면 5% 축소">−</button>
     <button type="button" data-az="100" aria-pressed="true">100%</button>
     <button type="button" data-az="75" aria-pressed="false">75%</button>
     <button type="button" data-az="50" aria-pressed="false">50%</button>
     <button type="button" data-az-step="5" aria-label="화면 5% 확대">+</button>
   </div>
+  <button type="button" id="az-toggle" aria-controls="az-controls" aria-expanded="true" aria-label="화면 크기 메뉴 숨기기">숨기기 ▴</button>
 </div>
 <div class="wrap">
   <div class="top">
@@ -3459,6 +3460,10 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
   #app-scale button[data-az-step]{font-size:22px;min-width:40px;flex:0 0 auto;padding:0 8px}
   #app-scale button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
   #app-scale button:disabled{opacity:.35;cursor:default}
+  #app-scale #az-toggle{flex:0 0 auto;min-width:0;min-height:32px;padding:4px 8px;font-size:11px;line-height:1.2;color:var(--mut);background:var(--sf);border-radius:7px;white-space:nowrap}
+  #app-scale.az-collapsed{justify-content:flex-end;gap:0;padding:3px 10px;background:transparent;border:0;box-shadow:none;pointer-events:none}
+  #app-scale.az-collapsed .az-label,#app-scale.az-collapsed .az-keys{display:none}
+  #app-scale.az-collapsed #az-toggle{pointer-events:auto;color:var(--acc);background:var(--sf);box-shadow:var(--sh)}
   body:has(#login:not([hidden])) #app-scale{display:none}
   .wrap,.ov>.md{zoom:var(--dash-scale)}
   .ov>.md{max-height:calc((100vh - var(--dash-inset))/var(--dash-scale));max-height:calc((100dvh - var(--dash-inset))/var(--dash-scale))}
@@ -3468,8 +3473,15 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
 </style>
 <script id="app-scale-js">
 (function(){
-  var root=document.documentElement,bar=document.getElementById('app-scale'),key='cr_ui_zoom',pct=100;
+  var root=document.documentElement,bar=document.getElementById('app-scale'),key='cr_ui_zoom',foldKey='cr_ui_zoom_fold',pct=100,folded=false;
   if(!bar)return;
+  var toggle=document.getElementById('az-toggle');
+  function drawFold(){
+    bar.classList.toggle('az-collapsed',folded);
+    toggle.setAttribute('aria-expanded',String(!folded));
+    toggle.setAttribute('aria-label',folded?'화면 크기 메뉴 보이기, 현재 '+pct+'%':'화면 크기 메뉴 숨기기');
+    toggle.textContent=folded?'화면 '+pct+'% ▾':'숨기기 ▴';
+  }
   function set(n,save){
     n=Number(n);if(!Number.isFinite(n))n=100;
     pct=Math.max(50,Math.min(150,Math.round(n/5)*5));
@@ -3478,13 +3490,15 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
     bar.querySelectorAll('[data-az]').forEach(function(b){b.setAttribute('aria-pressed',String(Number(b.dataset.az)===pct))});
     bar.querySelector('[data-az-step="-5"]').disabled=pct<=50;
     bar.querySelector('[data-az-step="5"]').disabled=pct>=150;
+    drawFold();
     if(save)try{localStorage.setItem(key,String(pct))}catch(e){}
   }
-  try{var saved=localStorage.getItem(key);if(saved!==null)pct=Number(saved)}catch(e){}
+  try{var saved=localStorage.getItem(key);if(saved!==null)pct=Number(saved);folded=localStorage.getItem(foldKey)==='1'}catch(e){}
   set(pct,false);
   if(!window.CSS||!CSS.supports('zoom','0.75')){bar.hidden=true;return}
   bar.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b===toggle){folded=!folded;drawFold();try{localStorage.setItem(foldKey,folded?'1':'0')}catch(e){};return}
     if(b.hasAttribute('data-az'))set(b.dataset.az,true);
     else if(b.hasAttribute('data-az-step'))set(pct+Number(b.dataset.azStep),true);
   });
