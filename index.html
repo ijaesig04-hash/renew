@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220550000">
+<meta name="renew-ver" content="20261220560000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -656,9 +656,9 @@ async function selDel(){var ids=Array.from(sel).filter(function(id){return contr
   var nm=ids.slice(0,5).map(function(id){return '· '+(contracts.find(function(x){return x.id===id})||{}).name}).join('\n')+(ids.length>5?'\n… 외 '+(ids.length-5)+'곳':'');
   if(!confirm('선택한 '+ids.length+'곳을 계약처 목록에서 삭제할까요?\n\n'+nm+'\n\n삭제하면 되돌릴 수 없어요.'))return;
   var gone=[];for(var i=0;i<ids.length;i+=200){var r=await sb.from('contracts').delete().in('id',ids.slice(i,i+200)).select('id');if(r.error){toast('삭제하지 못했습니다');break}(r.data||[]).forEach(function(x){gone.push(x.id)})}
-  contracts=contracts.filter(function(x){return gone.indexOf(x.id)<0});gone.forEach(function(id){sel.delete(id)});render();feedSoon();
+  contracts=contracts.filter(function(x){return gone.indexOf(x.id)<0});gone.forEach(function(id){sel.delete(id)});alRefresh();render();feedSoon();
   toast(gone.length===ids.length?gone.length+'곳을 삭제했습니다':gone.length+'곳 삭제 · '+(ids.length-gone.length)+'곳은 권한이 없어 남겼어요',4500)}
-async function del(id){var r=await sb.from('contracts').delete().eq('id',id);if(r.error){toast('삭제하지 못했습니다');throw r.error}contracts=contracts.filter(function(x){return x.id!==id});render();feedSoon()}
+async function del(id){var r=await sb.from('contracts').delete().eq('id',id).select('id');if(r.error||!r.data||!r.data.length){toast('삭제하지 못했습니다');throw r.error||new Error('삭제 권한이 없거나 이미 삭제된 계약처입니다')}contracts=contracts.filter(function(x){return x.id!==id});alRefresh();render();feedSoon()}
 async function putSettings(s){
   s=clean(s);var co={},bs={};Object.keys(s).forEach(function(k){(COMPANY_KEYS.indexOf(k)>=0?co:bs)[k]=s[k]});
   var r=await sb.from('branch_data').upsert({branch_id:curBr,key:'settings',data:bs});if(r.error)throw r.error;brSet=bs;
@@ -673,7 +673,7 @@ async function fetchAll(t,cols,b){/* 첫 쪽에서 전체 수를 받고 나머�
     if(out.length>=r.count)return out}
   for(var f2=out.length;;f2+=P){var x=await pg(f2);if(x.error)throw x.error;out=out.concat(x.data||[]);if(!x.data||x.data.length<P)break}return out}
 async function loadBranch(b){
-  curBr=b;loaded=false;contracts=[];master=[];mmap={};cv=null;sel.clear();lsSet('cr_branch',b);userBar();render();
+  curBr=b;loaded=false;contracts=[];master=[];mmap={};cv=null;AGA=[];AGL={};AGR={};PRL={};AGRt=0;alRefresh();ALK=null;sel.clear();lsSet('cr_branch',b);userBar();render();
   try{
     var q=await Promise.all([fetchAll('contracts','id,data',b),fetchAll('customers','data',b),fetchAll('quotes','*',b),fetchAll('contract_changes','*',b),sb.from('branch_data').select('key,data').eq('branch_id',b),sb.from('app_settings').select('data').eq('key','company').maybeSingle()]);
     if(curBr!==b)return;
@@ -689,7 +689,7 @@ function subscribe(b){
   try{if(chan){sb.removeChannel(chan);chan=null}
   chan=sb.channel('ct-'+b).on('postgres_changes',{event:'*',schema:'public',table:'contracts',filter:'branch_id=eq.'+b},function(p){
     if(curBr!==b)return;
-    if(p.eventType==='DELETE'){var oid=p.old&&p.old.id;contracts=contracts.filter(function(x){return x.id!==oid})}
+    if(p.eventType==='DELETE'){var oid=p.old&&p.old.id;contracts=contracts.filter(function(x){return x.id!==oid});alRefresh()}
     else{var c=Object.assign({},p.new.data,{id:p.new.id}),i=contracts.findIndex(function(x){return x.id===c.id});if(i<0)contracts.push(c);else if((contracts[i].updated||0)<=(c.updated||0))contracts[i]=c}
     clearTimeout(window._rtT);window._rtT=setTimeout(render,250);feedSoon()}).subscribe()}catch(e){}}
 
@@ -1273,9 +1273,9 @@ function renderRn(){
 /* ----- 인상 공문 동의 링크 (2026-12-18 재식 님): 곳마다 추측 못 하는 링크 → 고객이 공문 보고 동의/동의하지 않음 → consents 표에 기록 → 재계약 탭에 표시 ----- */
 var PRL={},AGA=[],AGL={},AGR={},AGRX=false,AGRt=0,AGB={ids:[],rows:{}},rnAg='all',AGURL=location.origin+location.pathname.replace(/[^\/]*$/,'')+'agree.html';
 function agTok(){var a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a).map(function(x){return ('0'+x.toString(36)).slice(-2)}).join('').replace(/[^a-z0-9]/g,'x').slice(0,30)}
-async function loadAgr(force){if(!sb||!curBr)return;if(!force&&Date.now()-AGRt<20000)return;AGRt=Date.now();
-  try{var r=await sb.from('consents').select('token,contract_id,yr,info,ans,ans_at,ans_name,ans_note,created_at,created_by,by_name').eq('branch_id',curBr).order('created_at',{ascending:false}).limit(5000);
-    if(r.error){AGRX=true;return}AGRX=false;var m={},l={},pm={};AGA=r.data||[];AGA.forEach(function(x){if((x.info||{}).kind==='P'){if(!pm[x.contract_id])pm[x.contract_id]=x;return}var k=x.contract_id+'|'+x.yr;if(!m[k])m[k]=x;if(!l[x.contract_id])l[x.contract_id]=x});AGR=m;AGL=l;PRL=pm;await alLoad();alRender()}catch(e){AGRX=true}}
+async function loadAgr(force){if(!sb||!curBr)return;if(!force&&Date.now()-AGRt<20000)return;AGRt=Date.now();var branch=curBr;
+  try{var r=await sb.from('consents').select('token,contract_id,yr,info,ans,ans_at,ans_name,ans_note,created_at,created_by,by_name') .eq('branch_id',branch).order('created_at',{ascending:false}).limit(5000);
+    if(curBr!==branch)return;if(r.error){AGRX=true;return}AGRX=false;var m={},l={},pm={};AGA=r.data||[];AGA.forEach(function(x){if((x.info||{}).kind==='P'){if(!pm[x.contract_id])pm[x.contract_id]=x;return}var k=x.contract_id+'|'+x.yr;if(!m[k])m[k]=x;if(!l[x.contract_id])l[x.contract_id]=x});AGR=m;AGL=l;PRL=pm;await alLoad();if(curBr===branch)alRefresh()}catch(e){if(curBr===branch)AGRX=true}}
 function agG(c){var a=AGL[c.id];if(!a)return null;return String((a.info||{}).eff||'')>=isoD(new Date(Date.now()-60*864e5))?a:null}
 function agOf(c,y){if(y==='G')return agG(c);return AGR[c.id+'|'+(y||rnYear())]||null}
 function agSt(c,y){var a=agOf(c,y);return !a?'none':a.ans==='agree'?'agree':a.ans==='disagree'?'disagree':'wait'}
@@ -1398,7 +1398,8 @@ function alMark(keys){var m=alSeen();keys.forEach(function(k){m[k]=Date.now()});
   if(!ALX&&me&&me.user_id&&keys.length){keys.forEach(function(k){ALS[k]=1});sb.from('alert_seen').upsert(keys.map(function(k){return {user_id:me.user_id,k:k}}),{onConflict:'user_id,k',ignoreDuplicates:true}).then(function(r){if(r&&r.error)ALX=true})}}
 function alK(x){return x.token+'|'+x.ans_at}
 function alMine(x){return !!me}
-function alAll(){var lim=Date.now()-45*864e5;return AGA.filter(function(x){return x.ans==='agree'&&x.ans_at&&new Date(x.ans_at).getTime()>lim&&alMine(x)&&!((x.info||{}).manual)}).sort(function(a,b){return String(b.ans_at).localeCompare(String(a.ans_at))})}
+function alAll(){var lim=Date.now()-45*864e5,ids=new Set(contracts.map(function(c){return String(c.id)}));return AGA.filter(function(x){return ids.has(String(x.contract_id))&&x.ans==='agree'&&x.ans_at&&new Date(x.ans_at).getTime()>lim&&alMine(x)&&!((x.info||{}).manual)}).sort(function(a,b){return String(b.ans_at).localeCompare(String(a.ans_at))})}
+function alRefresh(){alRender();var o=$('#ov-al');if(o&&o.classList.contains('on'))renderAl()}
 function alNew(){var m=alSeen();return alAll().filter(function(x){return !m[alK(x)]})}
 function alKind(x){return (x.info||{}).kind==='P'?['🙋 견적 요청','#e3122b']:['✅ 인상 동의','#14804a']}
 function alRender(){var b=$('#albar');if(!b)return;var L=alNew();
