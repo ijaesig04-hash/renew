@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>공문 양식 시안 비교 · 에스원</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1a2233;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+.doc{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(20,40,80,.08);padding:22px 20px 24px;overflow:hidden}
+.lh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:3px solid #0a4ea2;padding-bottom:10px}
+.lg{font-size:26px;font-weight:900;color:#0a4ea2;letter-spacing:-1px;white-space:nowrap;flex:none}.lg i{font-style:normal;color:#e3122b}
+.ad{font-size:11.5px;color:#5b6474;text-align:right;line-height:1.5;word-break:keep-all}
+.safe{background:#e9f6ee;border:1px solid #a9dcbc;color:#14532d;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.6;margin-bottom:10px;word-break:keep-all}.safe a{color:#14532d;font-weight:800}.mt .cn{color:#c0262d;font-size:15.5px;text-align-last:auto;min-width:0}.mt small{color:#8a93a3;font-size:12px}
+.rr{height:4px;background:linear-gradient(90deg,#e3122b 0 33%,#0a4ea2 33% 100%);margin:3px 0 16px}
+.mt{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 10px;font-size:14.5px;margin-bottom:18px}
+.mt b{color:#5b6474;font-weight:700;white-space:nowrap;text-align-last:justify;min-width:4.2em}.mt .sj{font-weight:800;color:#1a2233}
+.mt span{min-width:0;word-break:keep-all}
+ol{list-style:none;padding:0;margin:0 0 6px}ol li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px;font-size:15px;line-height:1.7;margin-bottom:6px;word-break:keep-all}
+.dm{text-align:center;font-weight:800;letter-spacing:4px;margin:14px 0 10px;color:#5b6474}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid #d5dbe5;padding:9px 6px;text-align:center;word-break:keep-all}td{white-space:nowrap}th{background:#0a4ea2;color:#fff;font-weight:700;font-size:13px}
+td.n{font-weight:800}td.up{color:#e3122b;font-weight:800}td.dn{color:#2f6bff;font-weight:800}
+.vat{font-size:12px;color:#5b6474;text-align:right;margin:5px 0 14px}
+.sig{margin-top:18px;text-align:center;font-weight:800;font-size:16px;letter-spacing:1px}
+.sig small{display:block;font-weight:600;font-size:13px;color:#5b6474;letter-spacing:0;margin-top:4px}
+.box{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(20,40,80,.08);padding:18px 18px 20px;margin-top:14px}
+.box h2{margin:0 0 4px;font-size:17px}.box p{margin:0 0 12px;font-size:13.5px;color:#5b6474;line-height:1.55}
+.fl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:#5b6474;font-weight:700}
+.fl input,.fl textarea{font:inherit;font-size:16px;padding:11px 12px;border:1px solid #cfd6e2;border-radius:10px;color:#1a2233;font-weight:500}
+.fl textarea{min-height:64px;resize:vertical}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.bt button{white-space:nowrap;font-size:16px}
+button{font:inherit;font-size:17px;font-weight:800;padding:15px 10px;border-radius:12px;border:0;cursor:pointer}
+.y{background:#14804a;color:#fff}.n{background:#fff;color:#c0262d;border:2px solid #f0b4b8}
+button:disabled{opacity:.55}
+.done{text-align:center;padding:8px 0 4px}.done .ic{font-size:44px}.done h2{margin:6px 0}.done .t{color:#5b6474;font-size:14px}
+.chg{display:inline-block;margin-top:12px;background:none;border:1px solid #cfd6e2;color:#5b6474;font-size:14px;padding:9px 14px;font-weight:700}
+.err{text-align:center;padding:40px 10px;color:#5b6474;line-height:1.6}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.pt div{border:1px solid #d5dbe5;border-top:3px solid #0a4ea2;border-radius:10px;padding:10px 11px;font-size:13px;color:#5b6474;line-height:1.5;word-break:keep-all}.pt div:nth-child(2n){border-top-color:#e3122b}.pt b{display:block;color:#1a2233;font-size:14.5px;margin-bottom:2px}.hl{background:#f4f7fc;border-left:4px solid #e3122b;border-radius:8px;padding:11px 13px;font-weight:800;font-size:16px;line-height:1.5;margin:0 0 12px;word-break:keep-all}.hl small{display:block;font-weight:500;font-size:13.5px;color:#5b6474;margin-top:4px}@media(max-width:420px){.pt{grid-template-columns:1fr}}
+.ft{font-size:12px;color:#8a93a3;text-align:center;margin-top:14px;line-height:1.5}
+@media(max-width:520px){.lh{flex-direction:column;align-items:flex-start;gap:4px}.ad{text-align:left}}
+@media(max-width:420px){.doc{padding:18px 14px 20px}.lg{font-size:22px}.mt{font-size:14px}.bt button{font-size:15px;padding:14px 6px}ol li{font-size:14.5px}th,td{padding:8px 3px;font-size:12.5px}}
+
+.tabs{position:sticky;top:0;z-index:5;background:#eef1f6;padding:10px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{font-size:15px;padding:12px 6px;border-radius:12px;border:2px solid #cfd6e2;background:#fff;color:#5b6474}
+.tabs button.on{border-color:#0a4ea2;background:#0a4ea2;color:#fff}
+.tabs button small{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+.hd{background:#fff7e6;border:1px solid #f3d08a;color:#7a4b00;border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.6;margin:4px 0 6px;word-break:keep-all}
+.cap{font-weight:900;font-size:15px;margin:14px 2px 8px;color:#1a2233}.cap i{font-style:normal;color:#e3122b}
+.pane{display:none}.pane.on{display:block}
+.mock{pointer-events:none;opacity:.9}
+@media(min-width:1100px){.wrap.wide{max-width:1440px}.tabs{display:none}.pane{display:block}.sbs{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}}
+/* 시안 B: 회사 공문 양식 */
+.dB{background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(20,40,80,.08);padding:26px 26px 30px;color:#111;font-size:15px;line-height:1.7;word-break:keep-all}
+.dB .bh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.dB .bl{font-size:30px;font-weight:900;color:#1557b0;letter-spacing:-1px;white-space:nowrap;line-height:1}
+.dB .ba{font-size:11.5px;color:#333;text-align:right;line-height:1.6}
+.dB .ba span{display:inline-block;margin-left:14px}
+.dB .bg{height:6px;margin:8px 0 18px;background:linear-gradient(90deg,#1557b0 0 34%,#e3122b 34% 46%,#d9dde3 46% 100%)}
+.dB .bm{display:grid;grid-template-columns:4.4em auto minmax(0,1fr);gap:2px 4px;margin-bottom:12px}
+.dB .bm>b{font-weight:500;display:flex;justify-content:space-between;white-space:nowrap}.dB .bm .cn{color:#c0262d;font-weight:800}.dB .bm small{color:#777;font-size:12px}
+.dB .bm i{font-style:normal}
+.dB .bm .sj{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.dB .bo{list-style:none;margin:0 0 4px;padding:0 0 0 2.2em}
+.dB .bo li{display:grid;grid-template-columns:1.6em minmax(0,1fr);margin-bottom:2px}
+.dB .dmB{text-align:center;margin:14px 0 12px;white-space:pre}
+.dB h4{margin:16px 0 4px;font-size:15.5px;font-weight:800}
+.dB .bu{list-style:none;margin:0;padding:0 0 0 .9em}
+.dB .bu li{display:grid;grid-template-columns:1.1em minmax(0,1fr);margin-bottom:3px}
+.dB .bu u{text-underline-offset:3px}
+.dB table{margin:6px 0 2px;font-size:14px}
+.dB th{background:#f1f3f6;color:#111;border-color:#9aa3b2;font-size:13px}
+.dB td{border-color:#9aa3b2}
+.dB .vatB{font-size:12px;color:#444;text-align:right}
+.dB .end{text-align:right;margin:18px 0 22px;white-space:pre}
+.dB .sgB{display:flex;align-items:center;justify-content:center;gap:16px}
+.dB .sgB b{font-size:27px;font-weight:500;letter-spacing:2px;white-space:nowrap}
+.dB .sgB span{border:1px solid #333;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+@media(max-width:420px){.dB{padding:20px 14px 24px;font-size:14px}.dB .bl{font-size:24px}.dB .ba{font-size:10.5px}.dB .ba span{margin-left:8px}.dB .bo{padding-left:.6em}.dB .sgB b{font-size:21px;letter-spacing:1px}.dB .sgB span{width:50px;height:50px;font-size:13px}.dB th,.dB td{padding:7px 2px;font-size:12px}}
+@media(max-width:520px){.dB .bh{flex-direction:column;align-items:flex-start;gap:6px}.dB .ba{text-align:left}.dB .ba span:first-of-type{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap wide">
+<div class="hd">📝 <b>공문 양식 시안</b> · 같은 예시 내용(인상 안내)을 두 양식으로 보여 드려요. 고르시면 고객 화면에 반영합니다. 아래 동의 버튼은 모양만 보여 주는 것이라 눌리지 않아요.</div>
+<div class="tabs"><button type="button" class="on" data-p="pa">시안 A<small>지금 쓰는 공문</small></button><button type="button" data-p="pb">시안 B<small>회사 공문 양식</small></button></div>
+<div class="sbs"><div class="pane on" id="pa"></div><div class="pane" id="pb"></div></div>
+</div>
+<script>
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function won(n){return Math.round(Math.abs(+n||0)).toLocaleString('ko-KR')}
+function dot(d){d=String(d||'');return d.length>=10?d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):d}
+function ymd(d){d=String(d||'');return d.length>=10?d.slice(0,4)+'년 '+(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일':d}
+function when(t){var d=new Date(t);if(isNaN(d))return '';return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function to(n){n=String(n||'');return n+(/(학교|유치원)$/.test(n)?'장':'')+' 귀하'}
+function letter(i){var d=(i.s1||0)-(i.s0||0),p=i.s0?Math.round(d/i.s0*1000)/10:0,up=d>0;
+  var addr=i.addr?'('+esc(i.addr)+', (주)에스원) '+esc(i.br||''):'(주)에스원 '+esc(i.br||'');
+  return '<div class="doc"><div class="lh"><span class="lg">에스원</span><div class="ad">'+addr+'<br>TEL : '+esc(i.main||'1588-3112')+(i.fax?' · FAX : '+esc(i.fax):'')+'</div></div><div class="rr"></div>'
+   +'<div class="mt"><b>문서번호</b><span>'+esc(i.no||'')+'</span><b>발신일자</b><span>'+esc(dot(i.dt))+'</span><b>수신</b><span>'+esc(to(i.to))+'</span>'+(i.cn4?'<b>계약번호</b><span>끝자리 <b class="cn">'+esc(i.cn4)+'</b> <small>(고객님 계약번호와 같은지 확인해 주세요)</small></span>':'')+'<b>제목</b><span class="sj">시스템 경비 서비스료 조정 안내 및 동의 요청</span></div>'
+   +'<ol><li><span>1.</span><span>고객님의 가정과 사업장에 늘 건강과 발전이 함께하시기를 기원합니다.</span></li>'
+   +'<li><span>2.</span><span>그동안 당사 보안 서비스를 이용해 주셔서 감사드립니다. 인건비와 장비 유지비가 올라 불가피하게 <b>'+esc(ymd(i.eff))+'</b>부터 월 서비스료를 아래와 같이 '+(up?'조정':'변경')+'하게 되었습니다.</span></li></ol>'
+   +'<div class="dm">- 아 래 -</div>'
+   +'<table><tr><th>현재<br>월 서비스료</th><th>조정 후<br>월 서비스료</th><th>증감</th><th>적용일</th></tr><tr><td>₩ '+won(i.s0)+'</td><td class="n">₩ '+won(i.s1)+'</td><td class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':d<0?'−':'')+won(d)+'<br><small>('+(p>0?'+':'')+p.toFixed(1)+'%)</small></td><td>'+esc(dot(i.eff))+'</td></tr></table>'
+   +'<div class="vat">(단위: 원 · 부가가치세 포함)</div>'
+   +'<ol><li><span>3.</span><span>내용을 확인하시고 아래에서 <b>동의 여부</b>를 눌러 주시기 바랍니다. 궁금한 점은 담당자에게 연락 부탁드립니다.</span></li></ol>'
+   +'<div class="sig">주식회사 에스원 '+esc(i.br||'')+'<small>담당 '+esc(i.mgr||'')+(i.tel?' · <a href="tel:'+esc(String(i.tel).replace(/[^\d+]/g,''))+'">'+esc(i.tel)+'</a>':'')+'</small></div></div>'}
+function safe(i){return '<div class="safe">🔒 로그인이나 개인정보 입력 없이 편하게 보실 수 있는 안내문이에요.<br>궁금하신 점은 담당자'+(i.tel?' ('+esc(i.tel)+')':'')+' 또는 에스원 대표전화 <a href="tel:15883112">1588-3112</a>로 언제든 문의해 주세요.</div>'}
+function form(){return '<div class="box" id="fb"><h2>동의 여부를 눌러 주세요</h2><p>누르시면 담당자에게 바로 전달돼요.</p>'
+   +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 홍길동"></label>'
+   +'<label class="fl">의견 (선택)<textarea id="nt" maxlength="300" placeholder="전하실 말씀이 있으면 적어 주세요"></textarea></label>'
+   +'<div class="bt"><button type="button" class="y" data-a="agree">✅ 동의합니다</button><button type="button" class="n" data-a="disagree">동의하지 않습니다</button></div></div>'}
+
+var I={no:'제20261219-01호',dt:'2026-12-19',to:'○○상사',cn4:'1234',addr:'서울시 도봉구 도봉로 699 농협동빌딩 2층',br:'북서울지사',main:'1588-3112',fax:'(02) 999-0680',mgr:'홍길동',tel:'010-0000-0000',eff:'2027-03-01',s0:132000,s1:138600};
+function lb(t){return '<b>'+t.split('').map(function(c){return '<em style="font-style:normal">'+c+'</em>'}).join('')+'</b>'}
+function pd(d){d=String(d);return d.slice(0,4)+'. '+(+d.slice(5,7))+'. '+(+d.slice(8,10))+'.'}
+function letterB(i){var d=i.s1-i.s0,p=Math.round(d/i.s0*1000)/10;
+ return '<div class="dB"><div class="bh"><span class="bl">에스원</span><div class="ba">('+esc(i.addr)+', <em style="font-style:normal;white-space:nowrap">주)에스원) '+esc(i.br)+'</em><br><span>TEL:'+esc(i.main)+'</span><span>FAX:'+esc(i.fax)+'</span></div></div><div class="bg"></div>'
+  +'<div class="bm">'+lb('에스원')+'<i>:</i><span>'+esc(i.no)+'</span>'+lb('발신일자')+'<i>:</i><span>'+esc(pd(i.dt).replace(/\.$/,''))+'</span>'+lb('수신')+'<i>:</i><span>'+esc(to(i.to))+'</span>'+lb('계약번호')+'<i>:</i><span>끝자리 <b class="cn">'+esc(i.cn4)+'</b> <small>(고객님 계약번호와 같은지 확인해 주세요)</small></span>'+lb('제목')+'<i>:</i><span class="sj">시스템 경비 월 서비스료 조정 안내 및 동의 요청 件</span></div>'
+  +'<ol class="bo"><li><span>1.</span><span>귀사의 무궁한 발전과 건강을 진심으로 기원합니다.</span></li><li><span>2.</span><span>「시스템 경비 월 서비스료 조정」을 아래와 같이 안내드리니 검토하여 주시기 바랍니다.</span></li></ol>'
+  +'<div class="dmB">– 다   음 –</div>'
+  +'<h4>1. 조정 배경</h4><ul class="bu"><li><span>-</span><span>그동안 당사 보안 서비스를 이용해 주셔서 감사드립니다. 인건비와 장비 유지비가 올라 불가피하게 월 서비스료를 조정하게 되었습니다.</span></li></ul>'
+  +'<h4>2. 조정 내용</h4><ul class="bu"><li><span>-</span><span><u>현재 월 서비스료 :</u> ₩ '+won(i.s0)+'</span></li><li><span>-</span><span><u>조정 후 월 서비스료 :</u> <b>₩ '+won(i.s1)+'</b> (월 +'+won(d)+'원, +'+p.toFixed(1)+'%)</span></li><li><span>-</span><span><u>적용 시기 :</u> '+esc(pd(i.eff))+'부터 (부가가치세 포함)</span></li></ul>'
+  +'<h4>3. 회신 요청</h4><ul class="bu"><li><span>-</span><span>내용을 확인하시고 아래에서 동의 여부를 눌러 주시기 바랍니다.</span></li><li><span>-</span><span><u>담당자 :</u> '+esc(i.mgr)+' '+esc(i.tel)+' / 대표번호 '+esc(i.main)+'</span></li></ul>'
+  +'<div class="end">- 이 상 -</div>'
+  +'<div class="sgB"><b>에스원 '+esc(i.br)+'장</b><span>(인)</span></div></div>'}
+var mock='<div class="mock">'+form()+'</div>';
+document.getElementById('pa').innerHTML='<div class="cap">시안 A <i>· 지금 쓰는 공문</i></div>'+safe(I)+letter(I)+mock;
+document.getElementById('pb').innerHTML='<div class="cap">시안 B <i>· 회사 공문 양식</i></div>'+safe(I)+letterB(I)+mock;
+document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+ document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id===b.dataset.p)});window.scrollTo({top:0})});
+
+})();
+</script>
+</body>
+</html>
