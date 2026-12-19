@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220540000">
+<meta name="renew-ver" content="20261220550000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -570,6 +570,7 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-bulk"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-bulk"><div class="mh"><h2 id="t-bulk">견적서 일괄 저장 · 발송</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="bulk-body"></div></div></div>
 <div class="ov" id="ov-staff"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-staff"><div class="mh"><h2 id="t-staff">직원 · 지사 관리</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="staff-body"></div></div></div>
 <div class="ov" id="ov-more"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-more"><div class="mh"><h2 id="t-more">더보기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb mnu">
+ <button class="mi" id="b-app-scale" hidden><b>🔍 화면 확대·축소</b><span id="az-menu-info">화면 크기 조절 메뉴 열기</span></button>
  <button class="mi" id="b-xlsx"><b>📊 엑셀 내보내기</b><span>지금 목록(거른 결과)을 엑셀로 받기</span></button>
  <button class="mi" id="b-rep"><b>📄 주간 · 월간 보고서 PDF</b><span>견적 · 계약 · 실패 · 매출 효과를 A4 한 장으로 (보고 · 취합용)</span></button>
  <button class="mi" id="b-bulk"><b>📦 견적서 일괄 저장 · 발송</b><span>학교 수십 곳 견적서를 곳마다 PDF로 한 번에 · 메일 쓰기까지</span></button>
@@ -3266,6 +3267,7 @@ document.addEventListener('click',function(e){
     case 'b-pwsave':changePw();break;
     case 'b-staff':close('ov-more');open('ov-staff');renderStaff();break;
     case 'b-more':open('ov-more');bakInfo();break;
+    case 'b-app-scale':close('ov-more');if(window.showAppScale)window.showAppScale();break;
     case 'b-dedit':close('ov-more');deStart();break;
     case 'b-dex':deEnd(false);break;
     case 'b-dedef':deDraft={order:DSEC.map(function(x){return x[0]}),hide:[],t:{}};deApply();break;
@@ -3450,7 +3452,7 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
 <style id="app-scale-css">
 /* Mobile UI only: leave off-screen document/PDF hosts at their original scale. */
 :root{--dash-scale:1;--dash-inset:48px}
-#app-scale{display:none}
+#app-scale,#b-app-scale{display:none}
 @media (max-width:700px),(pointer:coarse){
   #app-scale{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--sf);border-bottom:1px solid var(--line);box-shadow:var(--sh);flex-wrap:wrap}
   #app-scale .az-label{display:flex;flex-direction:column;line-height:1.2;font-size:11px;color:var(--mut);font-weight:700;white-space:nowrap;margin-right:auto}
@@ -3461,11 +3463,9 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
   #app-scale button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
   #app-scale button:disabled{opacity:.35;cursor:default}
   #app-scale #az-toggle{flex:0 0 auto;min-width:0;min-height:32px;padding:4px 8px;font-size:11px;line-height:1.2;color:var(--mut);background:var(--sf);border-radius:7px;white-space:nowrap}
-  #app-scale.az-collapsed{position:fixed;top:max(4px,env(safe-area-inset-top));right:5px;left:auto;z-index:20;width:30px;height:30px;min-height:0;max-height:30px;margin:0;justify-content:center;align-items:center;gap:0;padding:0;background:transparent;border:0;box-shadow:none;pointer-events:none}
+  #b-app-scale:not([hidden]){display:flex}
+  #app-scale[hidden],#app-scale.az-collapsed{display:none!important}
   #app-scale.az-collapsed + .wrap{padding-top:0}
-  #app-scale.az-collapsed .az-label,#app-scale.az-collapsed .az-keys{display:none}
-  #app-scale.az-collapsed #az-toggle{pointer-events:auto;display:grid;place-items:center;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;margin:0;border:1px solid var(--line);border-radius:6px;color:var(--acc);background:var(--sf);box-shadow:none;opacity:.86;touch-action:manipulation}
-  #app-scale.az-collapsed #az-toggle svg{width:15px;height:15px;display:block}
   body:has(#login:not([hidden])) #app-scale{display:none}
   .wrap,.ov>.md{zoom:var(--dash-scale)}
   .ov>.md{max-height:calc((100vh - var(--dash-inset))/var(--dash-scale));max-height:calc((100dvh - var(--dash-inset))/var(--dash-scale))}
@@ -3477,14 +3477,19 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
 (function(){
   var root=document.documentElement,bar=document.getElementById('app-scale'),key='cr_ui_zoom',foldKey='cr_ui_zoom_fold',pct=100,folded=false;
   if(!bar)return;
-  var toggle=document.getElementById('az-toggle');
+  var toggle=document.getElementById('az-toggle'),menu=document.getElementById('b-app-scale'),info=document.getElementById('az-menu-info');
   function drawFold(){
     bar.classList.toggle('az-collapsed',folded);
+    bar.hidden=folded;
     toggle.setAttribute('aria-expanded',String(!folded));
-    toggle.setAttribute('aria-label',folded?'화면 크기 메뉴 보이기, 현재 '+pct+'%':'화면 크기 메뉴 숨기기');
-    toggle.title=folded?'화면 크기 조절 ('+pct+'%)':'화면 크기 메뉴 숨기기';
-    if(folded)toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5M10.5 8v5"/></svg>';
-    else toggle.textContent='숨기기 ▴';
+    toggle.setAttribute('aria-label','화면 크기 메뉴 숨기기');
+    toggle.title='화면 크기 메뉴 숨기기';
+    toggle.textContent='숨기기 ▴';
+    if(info)info.textContent='현재 '+pct+'% · 상단 조절 메뉴 열기';
+  }
+  function setFold(value){
+    folded=value;drawFold();
+    try{localStorage.setItem(foldKey,folded?'1':'0')}catch(e){}
   }
   function set(n,save){
     n=Number(n);if(!Number.isFinite(n))n=100;
@@ -3500,9 +3505,11 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
   try{var saved=localStorage.getItem(key);if(saved!==null)pct=Number(saved);folded=localStorage.getItem(foldKey)==='1'}catch(e){}
   set(pct,false);
   if(!window.CSS||!CSS.supports('zoom','0.75')){bar.hidden=true;return}
+  if(menu)menu.hidden=false;
+  window.showAppScale=function(){setFold(false);window.scrollTo({top:0,behavior:'auto'});};
   bar.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b===toggle){folded=!folded;drawFold();try{localStorage.setItem(foldKey,folded?'1':'0')}catch(e){};return}
+    if(b===toggle){setFold(true);return}
     if(b.hasAttribute('data-az'))set(b.dataset.az,true);
     else if(b.hasAttribute('data-az-step'))set(pct+Number(b.dataset.azStep),true);
   });
