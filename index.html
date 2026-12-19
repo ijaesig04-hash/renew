@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220440000">
+<meta name="renew-ver" content="20261220450000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -735,7 +735,7 @@ async function saveQEdit(id,cid){var d=$('#f-qe-d').value;if(!d){toast('제출�
 async function delRec(tbl,id,cid){var r=await sb.from(tbl).delete().eq('id',id);if(r.error){toast('지우지 못했습니다');return}var M=tbl==='quotes'?QH:CH;M[cid]=(M[cid]||[]).filter(function(x){return String(x.id)!==String(id)});toast('지웠습니다');render();renderRec(cid)}
 function qTable(cid){
   var L=QH[cid]||[];
-  if(!L.length)return '<div class="empty">아직 견적 제출 이력이 없습니다. 견적서를 <b>PDF 저장</b>하거나 <b>보내기</b>하면 그때 금액이 자동으로 남습니다. 앱을 쓰기 전에 냈던 견적은 아래에서 직접 넣어 두세요.</div>';
+  if(!L.length)return '<div class="empty">아직 견적 제출 이력이 없습니다. 견적서를 <b>PDF 저장</b>하거나 <b>보내기</b>하면 그때 금액이 자동으로 남습니다.</div>';
   return qChain(cid)+'<div class="rtbl"><table><thead><tr><th>제출일</th><th class="num">월 서비스료</th><th class="num">설치비</th><th class="num">기기비</th><th>방식 · 담당</th><th></th></tr></thead><tbody>'+L.map(function(x,i){var p=L[i+1];return '<tr><td class="mono rd" data-l="제출일">'+esc(dot(x.qdate))+'</td><td class="num" data-l="월 서비스료"><b>'+won(x.svc)+'</b>'+(p?'<br>'+dlt(p.svc,x.svc):'')+'</td><td class="num" data-l="설치비">'+won(x.inst)+(p&&(p.inst||x.inst)?'<br>'+dlt(p.inst,x.inst):'')+'</td><td class="num" data-l="기기비">'+(x.equip?won(x.equip):'-')+'</td><td data-l="방식"><span class="pill '+(x.kind==='sent'?'quote':x.kind==='manual'&&!x.snap?'far':'done')+'">'+(x.kind==='manual'&&x.snap?'새 견적':QK[x.kind])+'</span><br><span class="mono">'+esc(x.by_name||'')+(x.note?' · '+esc(x.note):'')+'</span></td><td class="rx">'+(canQ(x)?'<span class="qbt"><button class="btn sm" data-qed="'+x.id+'" data-cid="'+esc(cid)+'">수정</button><button class="btn sm danger" data-qdel="'+x.id+'" data-cid="'+esc(cid)+'">삭제</button></span>':'')+'</td></tr>'
    +(qEdit===String(x.id)?'<tr class="qer"><td colspan="6"><div class="qeg">'+F('qe-d','제출일',x.qdate||'',{type:'date'})+F('qe-s','월 서비스료',x.svc||0,{type:'money'})+F('qe-i','설치비',x.inst||0,{type:'money'})+F('qe-e','기기비',x.equip||0,{type:'money'})+F('qe-n','메모',x.note||'',{})+'<div class="qeb"><button class="btn" data-qec="1" data-cid="'+esc(cid)+'">취소</button><button class="btn pri" data-qes="'+x.id+'" data-cid="'+esc(cid)+'">저장</button></div></div></td></tr>':'')}).join('')+'</tbody></table></div>'}
 function cTable(cid){
@@ -767,7 +767,7 @@ function recBox(c){
    +'<div id="rbody"></div></div>'}
 function renderRec(cid){
   var b=$('#rbody');if(!b)return;
-  if(recTab==='q')b.innerHTML=qTable(cid)+'<details class="radd"><summary>+ 앱 쓰기 전에 낸 견적 직접 넣기</summary><div class="grid">'+F('mq-d','제출일','',{type:'date'})+F('mq-s','월 서비스료 (원, VAT 포함)',0,{type:'money'})+F('mq-i','설치비 (원)',0,{type:'money'})+F('mq-n','메모','',{ph:'예) 2025학년도 재계약 견적'})+'<div class="fld full"><button class="btn pri" id="b-mqadd" data-cid="'+esc(cid)+'">견적 이력 넣기</button></div></div></details>';
+  if(recTab==='q')b.innerHTML=qTable(cid);
   else if(recTab==='c'){var c=contracts.find(function(x){return x.id===cid})||{};b.innerHTML=cTable(cid)+'<details class="radd"><summary>+ 변경 이력 직접 넣기 (인상·인하·부가서비스·물건 추가 등)</summary><div class="grid">'+F('mc-t','구분','인상',{type:'select',opts:CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]})})+F('mc-d','적용일','',{type:'date'})+F('mc-b','변경 전 월 서비스료',c.svc||0,{type:'money'})+F('mc-a','변경 후 월 서비스료',c.svc||0,{type:'money'})+F('mc-x','내용',''
      ,{full:1,ph:'예) 급식실 카메라 2대 추가 (N4002207)'})+'<div class="fld full"><button class="btn pri" id="b-mcadd" data-cid="'+esc(cid)+'">변경 이력 넣기</button><span class="h">변경 후 금액을 계약 금액에도 반영하려면 위 월 서비스료 칸도 고쳐서 저장하세요.</span></div></div></details>'}
   else{b.innerHTML='<div class="hist" id="hist"><div class="empty">불러오는 중…</div></div>';loadHist(cid)}}
