@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220330000">
+<meta name="renew-ver" content="20261220340000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1272,14 +1272,14 @@ function renderAgr(){var y=AGB.y,L=AGB.ids.map(function(id){return contracts.fin
   $('#agr-foot').innerHTML=nn?'<button type="button" class="btn pri rnbig" id="b-agmk">🔗 '+(L.length>1?nn+'곳 ':'')+'동의 링크 만들기</button>':'<span class="agok">링크가 만들어져 있어요. 곳마다 <b>💬 카톡 버튼으로 보내기</b>(주소 대신 버튼) 또는 <b>📋 카톡 문구 복사</b>.</span><button type="button" class="btn" id="b-agrf">🔄 결과 새로고침</button>'}
 function agManB(c){return '<button type="button" class="btn sm agmn" data-agman="'+esc(c.id)+'" title="답장·전화로 동의를 받았을 때 두 번 눌러 기록">📞 전화·답장으로 동의 받았을 때 기록</button>'}
 /* 카톡 버튼 카드 (2026-12-19 재식 님 '주소 말고 버튼으로'): 카카오 JS SDK Kakao.Share.sendDefault 피드 카드 + [공문 보고 동의하기] 버튼. JavaScript 키는 company.kakaoKey(전체 관리자가 넣음, 도메인 제한 키라 화면에 있어도 됨) */
-var KKP=null;function kkLoad(){if(window.Kakao&&Kakao.Share)return Promise.resolve();if(KKP)return KKP;var vs=['2.7.5','2.7.4','2.7.2'];KKP=new Promise(function(ok,no){var i=0;(function nx(){if(i>=vs.length){KKP=null;no(new Error('sdk'));return}var sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/'+vs[i++]+'/kakao.min.js';sc.crossOrigin='anonymous';sc.onload=function(){window.Kakao&&Kakao.Share?ok():nx()};sc.onerror=function(){sc.remove();nx()};document.head.appendChild(sc)})()});return KKP}
+var KKP=null;function kkLoad(){if(window.Kakao&&Kakao.Share)return Promise.resolve();if(KKP)return KKP;var vs=['2.7.4','2.7.5','2.7.6','2.7.2','2.6.0'];KKP=new Promise(function(ok,no){var i=0;(function nx(){if(i>=vs.length){KKP=null;no(new Error('sdk'));return}var sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/'+vs[i++]+'/kakao.min.js';sc.onload=function(){window.Kakao&&Kakao.Share?ok():nx()};sc.onerror=function(){sc.remove();nx()};document.head.appendChild(sc)})()});return KKP}
 function agKeyBox(){var ad=me&&me.role==='admin';return '<div class="agkb"><b>💬 카톡 버튼으로 보내려면 카카오 키가 한 번 필요해요</b>'+(ad?'<div class="agpc"><input id="f-agkk" placeholder="카카오 JavaScript 키 붙여 넣기" value="'+esc(company.kakaoKey||'')+'"><button type="button" class="btn sm pri" id="b-agkk">저장</button></div><small>카카오 개발자 사이트에서 만든 앱의 JavaScript 키예요. 한 번 넣으면 모든 직원이 써요.</small>':'<small>전체 관리자에게 카카오 키를 넣어 달라고 해 주세요.</small>')+'</div>'}
 async function agKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderAgr();var kb=$('.agkb');if(kb)kb.scrollIntoView({block:'center'});return}
   try{await kkLoad()}catch(x){toast('카카오 기능을 불러오지 못했어요. 인터넷 연결을 확인하거나 📋 카톡 문구 복사를 써 주세요',5000);return}
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요. 키를 다시 확인해 주세요',5000);return}
   var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=agTo(i.to||c.name).replace(/ 귀하$/,'');nm=/학교장$/.test(nm)?nm+'님':nm+' 고객님';
   var img=AGURL.replace(/agree\.html$/,'og-agree.png');
-  try{Kakao.Share.sendDefault({objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내 · '+nm,description:'월 '+won(i.s0)+'원 → '+won(i.s1)+'원 ('+(d>0?'+':d<0?'−':'')+won(d)+'원) · '+dot(e)+'부터'+(cn?' · 계약번호 끝자리 '+cn:'')+'\n담당 '+(i.mgr||'')+' '+(i.tel||''),imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 보고 동의하기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+(x&&x.message||''),5000)}}
+  try{Kakao.Share.sendDefault({objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내 · '+nm,description:'월 '+won(i.s0)+'원 → '+won(i.s1)+'원 ('+(d>0?'+':d<0?'−':'')+won(d)+'원) · '+dot(e)+'부터'+(cn?' · 계약번호 끝자리 '+cn:'')+'\n담당 '+(i.mgr||'')+' '+(i.tel||''),imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 보고 동의하기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
 function agDT(R,a){var d=R.s1-R.s0;return d?sgn(d)+' ('+pctTxt(R.s0,R.s1)+')':(a?'변동 없음':'조정 금액을 정해 주세요')}
 function agStL(c,a,s){if(s==='agree')return '<div class="agstl ok"><span>✅ 동의 받음'+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at)):'')+(a&&a.ans_name?' · '+esc(a.ans_name):'')+'</span></div>';
   if(s==='disagree')return '<div class="agstl no"><span>✕ 동의하지 않음'+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at)):'')+'</span>'+agManB(c)+'</div>';
