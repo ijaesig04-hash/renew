@@ -100,7 +100,7 @@ function form(){return '<div class="box" id="fb"><h2>동의 여부를 눌러 주
    +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 홍길동"></label>'
    +'<label class="fl">의견 (선택)<textarea id="nt" maxlength="300" placeholder="전하실 말씀이 있으면 적어 주세요"></textarea></label>'
    +'<div class="bt"><button type="button" class="y" data-a="agree">✅ 동의합니다</button><button type="button" class="n" data-a="disagree">동의하지 않습니다</button></div></div>'}
-function result(){var ok=D.ans==='agree';return '<div class="box"><div class="done"><div class="ic">'+(ok?'✅':'📝')+'</div><h2>'+(ok?'동의해 주셔서 감사합니다':'동의하지 않음으로 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+'<br>담당자에게 전달되었습니다.'+(ok?'':' 곧 연락드리겠습니다.')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
+function result(){var ok=D.ans==='agree';return '<div class="box"><div class="done"><div class="ic">'+(ok?'✅':'📝')+'</div><h2>'+(ok?'동의해 주셔서 감사합니다':'동의하지 않음으로 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+(ok?'<br>담당자에게 전달되었습니다.':'')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
 function draw(edit){var P=(D.info||{}).kind==='P';document.title=(P?((D.info||{}).prod||'보안 서비스')+' 제안 안내':'서비스료 조정 안내')+' · 에스원';app.innerHTML=safe(D.info||{})+(P?letterP(D.info||{}):letter(D.info||{}))+(D.ans&&!edit?(P?resultP():result()):(P?formP():form()))+'<div class="ft">이 화면은 받으신 고객님 전용 안내입니다.<br>(주)에스원 · Security No.1</div>'}
 app.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;
   if(b.id==='chg'){draw(true);document.getElementById('fb').scrollIntoView({behavior:'smooth'});return}
