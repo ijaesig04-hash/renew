@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220390000">
+<meta name="renew-ver" content="20261220400000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -231,7 +231,7 @@ td.more,div.more{text-align:center;padding:12px}div.more .btn,td.more .btn{width
 .qcard{display:flex;flex-direction:column}.qlist{display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:120px;overflow:auto}
 .qft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .qft button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--sf);border-radius:9px;padding:7px 4px;cursor:pointer;color:var(--qc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qft button b{font-variant-numeric:tabular-nums;margin-left:3px}
+#ov-ql .qft{grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 10px;padding:0 0 10px;border-top:0;border-bottom:1px solid var(--line)}#ov-ql .qft button[aria-pressed=true]{background:var(--qc);border-color:var(--qc);color:#fff}#ov-ql .qlist{max-height:none!important;flex:none;min-height:0}#ov-ql .md{max-width:640px}@media (max-width:520px){#ov-ql .qft{grid-template-columns:repeat(2,minmax(0,1fr))}#ov-ql .qft button:first-child{grid-column:1/-1}}.kpis .kpi[data-kq]{cursor:pointer;transition:transform .12s,box-shadow .12s}.kpis .kpi[data-kq]:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,40,90,.12)}.kpis .kpi[data-kq]:focus-visible{outline:2px solid var(--kc);outline-offset:2px}.qft button b{font-variant-numeric:tabular-nums;margin-left:3px}
 .qlist .it{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:2px 10px;padding:8px 10px;border-radius:9px;background:var(--sf2)}
 .qlist .nm{grid-column:1;font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .qlist .mt{grid-column:1;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -244,9 +244,8 @@ td.more,div.more{text-align:center;padding:12px}div.more .btn,td.more .btn{width
 @media (max-width:700px){.qlist select{font-size:16px}}
 @media (max-width:400px){.qft{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-  <div class="two" data-sec="res">
+  <div data-sec="res">
     <div class="card"><h2 data-h="res">견적 결과 현황 <span class="cnt">금액은 인상·인하·추가만 (재계약 제외)</span></h2><div class="qrbox" id="qrbox"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div><div class="fwhy" id="fwhy" hidden></div><details class="mfold"><summary class="mt2">월별 견적 낸 고객 <span class="cnt">최근 6개월 · 눌러서 보기</span></summary><div class="mon" id="mon"></div></details></div>
-    <div class="card qcard"><h2 data-h="ql">견적 낸 고객 <span class="cnt">최근 순 · 결과를 바로 고르기</span></h2><div class="qlist" id="qlist"></div><div class="qft" id="qft"></div></div>
   </div>
   <div class="card" data-sec="kt"><h2 data-h="kt">견적 유형별 현황 <span class="cnt">눌러서 아래 목록 거르기</span></h2><div class="ktile" id="ktile"></div></div>
   <details class="card fold sfold" data-sec="soon" hidden><summary><h2 data-h="soon">만료 다가오는 계약처 <span class="cnt" id="soonn">90일 이내</span></h2></summary><div class="soon" id="soon"></div></details>
@@ -531,6 +530,7 @@ details .grid{padding-bottom:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}
 </style>
 
+<div class="ov" id="ov-ql"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-ql"><div class="mh"><h2 id="t-ql">견적 낸 고객</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="qft" id="qft"></div><div class="qlist" id="qlist"></div></div></div></div>
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
 <div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><div class="seg" id="lvseg"></div><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="확대"><button class="btn" id="b-zo" aria-label="작게 보기">－</button><button class="btn" id="b-zf" title="화면에 맞춤">맞춤</button><button class="btn" id="b-zi" aria-label="크게 보기">🔍 확대</button></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
 <div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
@@ -1105,11 +1105,11 @@ function render(){
   var qamt=qd.reduce(function(s,c){return s+perfD(c)},0),wamt=all.filter(function(c){return stOf(c)==='done'}).reduce(function(s,c){return s+perfD(c)},0);
   var KI=function(k,c,b){return '<span class="ki" style="--kc:'+c+';--kb:'+b+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg></span>'};
   $('#kpis').innerHTML=
-    '<div style="--kc:#e3122b;--kb:#fff0f1" class="kpi tn">'+KI('chart','#e3122b','#fde8e9')+'<span class="l">견적 낸 고객</span><span class="v">'+qn+'<small>곳</small></span><span class="s">전체 계약처 '+all.length+'곳 중</span></div>'+
-    '<div style="--kc:#2f6bff;--kb:#eef3ff" class="kpi tn">'+KI('clock','#2f6bff','#e8efff')+'<span class="l">검토 중</span><span class="v">'+cnt.quote+'<small>곳</small></span><span class="s">고객이 견적 검토</span></div>'+
-    '<div style="--kc:#6b3fc9;--kb:#f4effd" class="kpi tn">'+KI('door','#6b3fc9','#efe9fc')+'<span class="l">계약 진행</span><span class="v">'+cnt.prog+'<small>곳</small></span><span class="s">계약 절차 중</span></div>'+
-    '<div style="--kc:#14804a;--kb:#ebf7ef" class="kpi tn">'+KI('trophy','#14804a','#e3f5ea')+'<span class="l">계약 완료</span><span class="v">'+cnt.done+'<small>곳</small></span><span class="s">성공률 '+rate+'%</span></div>'+
-    '<div style="--kc:#e8730c;--kb:#fff4ea" class="kpi tn'+(cnt.fail?' hot':'')+'">'+KI('siren','#e8730c','#ffe6d1')+'<span class="l">실패</span><span class="v">'+cnt.fail+'<small>곳</small></span><span class="s">다른 업체 선택 등</span></div>';
+    '<div style="--kc:#e3122b;--kb:#fff0f1" class="kpi tn" data-kq="all" role="button" tabindex="0">'+KI('chart','#e3122b','#fde8e9')+'<span class="l">견적 낸 고객</span><span class="v">'+qn+'<small>곳</small></span><span class="s">전체 계약처 '+all.length+'곳 중</span></div>'+
+    '<div style="--kc:#2f6bff;--kb:#eef3ff" class="kpi tn" data-kq="quote" role="button" tabindex="0">'+KI('clock','#2f6bff','#e8efff')+'<span class="l">검토 중</span><span class="v">'+cnt.quote+'<small>곳</small></span><span class="s">고객이 견적 검토</span></div>'+
+    '<div style="--kc:#6b3fc9;--kb:#f4effd" class="kpi tn" data-kq="prog" role="button" tabindex="0">'+KI('door','#6b3fc9','#efe9fc')+'<span class="l">계약 진행</span><span class="v">'+cnt.prog+'<small>곳</small></span><span class="s">계약 절차 중</span></div>'+
+    '<div style="--kc:#14804a;--kb:#ebf7ef" class="kpi tn" data-kq="done" role="button" tabindex="0">'+KI('trophy','#14804a','#e3f5ea')+'<span class="l">계약 완료</span><span class="v">'+cnt.done+'<small>곳</small></span><span class="s">성공률 '+rate+'%</span></div>'+
+    '<div style="--kc:#e8730c;--kb:#fff4ea" class="kpi tn'+(cnt.fail?' hot':'')+'" data-kq="fail" role="button" tabindex="0">'+KI('siren','#e8730c','#ffe6d1')+'<span class="l">실패</span><span class="v">'+cnt.fail+'<small>곳</small></span><span class="s">다른 업체 선택 등</span></div>';
   $('#qrbox').innerHTML='<div><span>견적 증감액 (월)</span><b>'+sgW(qamt)+'<small>원</small></b></div><div class="ok"><span>계약 실적 (월)</span><b>'+sgW(wamt)+'<small>원</small></b></div><div class="ok"><span>성공률</span><b>'+rate+'<small>%</small></b></div><div class="fx'+(eff<0?' neg':'')+'"><span>연간 매출 효과</span><b>'+(Math.abs(eff)>=1e4?(eff>0?'+':eff<0?'−':'')+won(Math.round(Math.abs(eff)/1e4))+'<small>만원</small>':won(eff)+'<small>원</small>')+'</b></div>';
   var tot=qn||1;
   $('#bar').innerHTML=qn?QR.map(function(k){return cnt[k]?'<i class="s-'+k+'" style="width:'+(cnt[k]/tot*100)+'%"></i>':''}).join(''):'';
@@ -1123,10 +1123,10 @@ function render(){
   var QC={quote:'#2f6bff',prog:'#6b3fc9',done:'#14804a',fail:'#c0262d'};
   var anyDel=qd.some(canDelCust);
   $('#qlist').classList.toggle('dl',anyDel);
-  $('#qlist').innerHTML=qn?qd.map(function(c){return [qdt(c),c]}).sort(function(a,b){return b[0]>a[0]?1:b[0]<a[0]?-1:0}).slice(0,150).map(function(x){var c=x[1];var st=stOf(c),b0=baseOf(c).svc,d=qdt(c);
-    return '<div class="it" style="--qc:'+QC[st]+'"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button><span class="mt">'+(c.fnext?'📞'+esc(dshort(c.fnext).slice(3))+' · ':'')+(qtOf(c)?esc(qtOf(c))+' · ':'')+(d?esc(dshort(d))+' · ':'')+'월 '+won(c.svc||0)+'원'+(b0&&c.svc!==b0?' '+dlt(b0,c.svc):'')+'</span><select data-qst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 결과">'+QR.map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select>'+(anyDel?(canDelCust(c)?'<button type="button" class="qx" data-qcdel="'+esc(c.id)+'" title="목록에서 삭제 (본인 견적 기록을 지움)" aria-label="'+esc(c.name)+' 삭제">🗑</button>':'<span class="qx0"></span>'):'')+'</div>'}).join('')+(qn>150?'<div class="empty">최근 150곳만 보여요 · 나머지 '+won(qn-150)+'곳은 아래 목록에서 찾아 주세요</div>':'')
-    :'<div class="empty">아직 견적 낸 고객이 없습니다. 견적서를 <b>PDF 저장</b>하거나 <b>보내기</b>하면 여기에 쌓입니다.</div>';
-  $('#qft').innerHTML=QR.map(function(k){return '<button type="button" data-st="'+k+'" data-goto="1" style="--qc:'+QC[k]+'">'+ST[k]+'<b>'+cnt[k]+'</b></button>'}).join('');
+  if(typeof QLF==='undefined'||!QLF)QLF='all';var qf=QLF==='all'?qd:qd.filter(function(c){return stOf(c)===QLF});$('#t-ql').textContent=QLF==='all'?'견적 낸 고객 '+qn+'곳':ST[QLF]+' '+qf.length+'곳';
+  $('#qlist').innerHTML=qf.length?'':'<div class="empty">'+ST[QLF]+'인 곳이 없어요.</div>';var QM=window.QLM||150;if(qf.length)$('#qlist').innerHTML=qf.map(function(c){return [qdt(c),c]}).sort(function(a,b){return b[0]>a[0]?1:b[0]<a[0]?-1:0}).slice(0,QM).map(function(x){var c=x[1];var st=stOf(c),b0=baseOf(c).svc,d=qdt(c);
+    return '<div class="it" style="--qc:'+QC[st]+'"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button><span class="mt">'+(c.fnext?'📞'+esc(dshort(c.fnext).slice(3))+' · ':'')+(qtOf(c)?esc(qtOf(c))+' · ':'')+(d?esc(dshort(d))+' · ':'')+'월 '+won(c.svc||0)+'원'+(b0&&c.svc!==b0?' '+dlt(b0,c.svc):'')+'</span><select data-qst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 결과">'+QR.map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select>'+(anyDel?(canDelCust(c)?'<button type="button" class="qx" data-qcdel="'+esc(c.id)+'" title="목록에서 삭제 (본인 견적 기록을 지움)" aria-label="'+esc(c.name)+' 삭제">🗑</button>':'<span class="qx0"></span>'):'')+'</div>'}).join('')+(qf.length>QM?'<button type="button" class="btn" data-qlm="1" style="width:100%;justify-content:center;margin-top:4px">더 보기 (남은 '+won(qf.length-QM)+'곳)</button>':'');if(!qn)$('#qlist').innerHTML='<div class="empty">아직 견적 낸 고객이 없습니다. 견적서를 <b>PDF 저장</b>하거나 <b>보내기</b>하면 여기에 쌓입니다.</div>';
+  $('#qft').innerHTML='<button type="button" data-qlf="all" style="--qc:#e3122b" aria-pressed="'+(QLF==='all')+'">전체<b>'+qn+'</b></button>'+QR.map(function(k){return '<button type="button" data-qlf="'+k+'" style="--qc:'+QC[k]+'" aria-pressed="'+(QLF===k)+'">'+ST[k]+'<b>'+cnt[k]+'</b></button>'}).join('');
   var soon=near.map(function(c){return [dday(c),c]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]});
   $('#soonn').innerHTML='90일 이내 <b>'+near.length+'곳</b>'+(near.length>8?'<span class="sh"> · 펼쳐서 내려 보기</span>':'');
   $('#soon').innerHTML=soon.length?soon.slice(0,120).map(function(c){return '<button class="it" data-edit="'+esc(c.id)+'"><span class="nm">'+esc(c.name)+'</span><span class="dt">'+esc(dot(c.end))+'</span>'+ddayPill(c)+'</button>'}).join('')+(soon.length>120?'<div class="empty">외 '+won(soon.length-120)+'곳 · 아래 목록에서 찾아 주세요</div>':''):'<div class="empty">90일 안에 만료되는 계약처가 없습니다.</div>';
@@ -3116,6 +3116,13 @@ async function restore(f){
 
 /* ---------- 공통 UI ---------- */
 function open(id){$('#'+id).classList.add('on')}
+var QLF='all';function openQl(k){QLF=k||'all';window.QLM=150;render();open('ov-ql');var b=$('#ov-ql .mb');if(b)b.scrollTop=0}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-kq],[data-qlf],[data-qlm],#ov-ql [data-edit]');if(!t)return;
+  if(t.dataset.kq){openQl(t.dataset.kq);return}
+  if(t.dataset.qlf){QLF=t.dataset.qlf;window.QLM=150;render();return}
+  if(t.dataset.qlm){var b=$('#ov-ql .mb'),y=b.scrollTop;window.QLM=(window.QLM||150)+300;render();b.scrollTop=y;return}
+  if(t.dataset.edit)close('ov-ql')},true);
+document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.kq){e.preventDefault();openQl(t.dataset.kq)}});
 function close(id){$('#'+id).classList.remove('on')}
 /* 창 바깥(어두운 곳)을 '눌렀다 뗀' 경우만 닫기 — 칸 안에서 글자를 끌어 선택하다 바깥에서 놓으면 닫히지 않게 */
 var ovDown=null,ovBack=0,OVKEEP=/^ov-(prev|edit|bulk|rnd|imp|rep|cof)$/;window.addEventListener('focus',function(){ovBack=Date.now()});document.addEventListener('visibilitychange',function(){ovBack=Date.now()});document.addEventListener('mousedown',function(e){ovDown=e.target});document.addEventListener('touchstart',function(e){ovDown=e.target},{passive:true});
