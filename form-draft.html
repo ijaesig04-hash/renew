@@ -95,7 +95,7 @@ function won(n){return Math.round(Math.abs(+n||0)).toLocaleString('ko-KR')}
 function dot(d){d=String(d||'');return d.length>=10?d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):d}
 function ymd(d){d=String(d||'');return d.length>=10?d.slice(0,4)+'년 '+(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일':d}
 function when(t){var d=new Date(t);if(isNaN(d))return '';return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function to(n){n=String(n||'');return n+(/(학교|유치원)$/.test(n)?'장':'')+' 귀하'}
+function to(n){return String(n||'').trim().replace(/\s*귀하$/,'').replace(/(학교|유치원)장$/,'$1')+' 귀하'}
 function letter(i){var d=(i.s1||0)-(i.s0||0),p=i.s0?Math.round(d/i.s0*1000)/10:0,up=d>0;
   var addr=i.addr?'('+esc(i.addr)+', (주)에스원) '+esc(i.br||''):'(주)에스원 '+esc(i.br||'');
   return '<div class="doc"><div class="lh"><span class="lg">에스원</span><div class="ad">'+addr+'<br>TEL : '+esc(i.main||'1588-3112')+(i.fax?' · FAX : '+esc(i.fax):'')+'</div></div><div class="rr"></div>'
