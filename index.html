@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220610000">
+<meta name="renew-ver" content="20261220620000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1235,7 +1235,7 @@ function rnPct(a,b){return a?Math.round((b-a)/a*1000)/10:0}
 function rnResTxt(r){if(!r||!r.res)return '';var x=RNR[r.res];return '<span class="rnres" style="--rc:'+x[1]+'">'+x[0]+(r.res==='same'?'':' '+(r.pct>0?'+':'')+r.pct+'%')+'</span>'}
 async function rnPut(c,y,patch,extra){var rn=Object.assign({},c.rn||{});rn[y]=Object.assign({},rn[y]||{},patch,{at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,extra||{},{rn:rn}))}
 function rnPlan(y){var t=new Date(),ym=t.getFullYear()*12+t.getMonth(),P=[[y-1,10,'11~12월','견적 요청 받기'],[y,0,'1월','견적 제출'],[y,1,'2월','서류 · 계약'],[y,2,'3월 1일','새 계약 시작']];return '<div class="rnplan"><b>재계약 일정</b><div>'+P.map(function(p,i){var a=p[0]*12+p[1],e=i===0?a+1:a,on=ym>=a&&ym<=e;return '<span class="'+(on?'on':ym>e?'ok':'')+'"><i>'+p[2]+'</i>'+p[3]+'</span>'}).join('')+'</div></div>'}
-function rnTo(c){var n=String(c.name||'');return /학교$|유치원$/.test(n)?n+'장 귀하':n+' 귀하'}
+function rnTo(c){return agTo(c.name)}
 function rnTitle(c){return c.title||(c.name+' 시스템 경비 용역')}
 /* 검색칸 한글 조합 지키기 (2026-12-19 재식 님 '북서울 치면 ㅂㅡㄱ…'): 다시 그릴 때 입력 중인 검색칸은 그대로 두고 둘레만 바꿈 */
 function keepIn(box,html,id){var live=box.querySelector('#'+id);if(!live||document.activeElement!==live){box.innerHTML=html;return}
@@ -1286,9 +1286,9 @@ function agWhen(t){var d=new Date(t);if(isNaN(d))return '';return String(d.getMo
 function agPub(c){var t=(c.kind||'')+' '+(c.ind||'')+' '+(c.name||''),k=rnCatOf(c);return k==='학교'||k==='대학교'||/관공서|공공기관|교육청|시청|구청|군청|도청|주민센터|행정복지센터|보건소|경찰|소방|우체국|법원|검찰|세무서|공단|도서관|청사|의회/.test(t)}
 function agVx(i,c,n){n=+n||0;var p=i.vat?i.vat==='in':(c?agPub(c):true);return p?n:Math.round(n/1.1)}
 function agVl(i,c){return (i.vat?i.vat==='in':(c?agPub(c):true))?'부가세 포함':'부가세 별도'}
-function agTo(n){n=String(n||'');return n+(/(학교|유치원)$/.test(n)?'장':'')+' 귀하'}
+function agTo(n){return String(n||'').trim().replace(/\s*귀하$/,'').replace(/(학교|유치원)장$/,'$1')+' 귀하'}
 function agCn4(c){var d=String((c&&c.contractNo)||'').replace(/[^\dA-Za-z]/g,'');return d.slice(-4)}
-function agMsg(c,a){var i=a.info||{},br=i.br||'',v0=agVx(i,c,i.s0),v1=agVx(i,c,i.s1),d=v1-v0,cn=i.cn4||agCn4(c),nm=agTo(i.to||c.name).replace(/ 귀하$/,''),e=String(i.eff||''),ek=e.length>=10?e.slice(0,4)+'년 '+(+e.slice(5,7))+'월 '+(+e.slice(8,10))+'일':dot(e);nm=/학교장$/.test(nm)?nm+'님':nm+' 고객님';
+function agMsg(c,a){var i=a.info||{},br=i.br||'',v0=agVx(i,c,i.s0),v1=agVx(i,c,i.s1),d=v1-v0,cn=i.cn4||agCn4(c),nm=agTo(i.to||c.name).replace(/ 귀하$/,''),e=String(i.eff||''),ek=e.length>=10?e.slice(0,4)+'년 '+(+e.slice(5,7))+'월 '+(+e.slice(8,10))+'일':dot(e);nm=nm+' 고객님';
   return '안녕하세요, '+nm+'.\n에스원 '+br+' 담당 '+(i.mgr||'')+'입니다.\n늘 에스원을 믿고 이용해 주셔서 진심으로 감사드립니다.\n\n다름이 아니오라, 최근 물가 상승으로 인해 인건비와 장비 유지비가 올라 부득이하게 월 서비스료 조정 안내를 드리게 되었습니다. 너른 양해 부탁드립니다.\n\n'+(cn?'· 계약번호 끝자리: '+cn+'\n':'')+'· 현재: 월 '+won(v0)+'원\n· 조정 후: 월 '+won(v1)+'원 ('+(d>0?'+':d<0?'−':'')+won(d)+'원)\n· 적용일: '+ek+'부터\n('+agVl(i,c)+')\n\n편하실 때 아래 안내문을 한번 살펴봐 주시고, 동의 여부를 눌러 주시면 감사하겠습니다.\n'+AGURL+'?t='+a.token+'\n(로그인이나 개인정보 입력 없이 바로 보실 수 있어요.)\n\n혹시 링크가 염려되시면 이 메시지에 편하게 답장 주시거나 저에게 전화 주셔도 괜찮습니다. 에스원 대표전화 1588-3112로도 확인하실 수 있습니다.\n\n궁금하신 점은 언제든 말씀해 주세요. 감사합니다.\n'+(i.mgr||'')+' 드림'+(i.tel?' ('+i.tel+')':'')}
 function agNext(){var d=new Date();return isoD(new Date(d.getFullYear(),d.getMonth()+1,1))}
 function openAgr(ids,g){var y=g?'G':rnYear();AGB={ids:ids.slice(),rows:{},y:y,eff:g?agNext():y+'-03-01'};
@@ -1317,7 +1317,7 @@ async function agKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderAgr();var 
   try{await kkLoad()}catch(x){toast('카카오 기능을 불러오지 못했어요. 인터넷 연결을 확인하거나 📋 카톡 문구 복사를 써 주세요',5000);return}
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요. 키를 다시 확인해 주세요 ('+(x&&x.message||x)+')',6000);return}
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요 ('+(Kakao.VERSION||'')+'). 📋 카톡 문구 복사를 써 주세요',6000);return}
-  var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=agTo(i.to||c.name).replace(/ 귀하$/,'');nm=/학교장$/.test(nm)?nm+'님':nm+' 고객님';
+  var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=agTo(i.to||c.name).replace(/ 귀하$/,'');nm=nm+' 고객님';
   var img=AGURL.replace(/agree\.html$/,'og-agree.png?v=2');
   try{Kakao.Share.sendDefault({objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내',description:nm+', 안내 공문을 보내 드립니다. 아래 버튼을 눌러 확인해 주세요.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 확인하기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
 function agVn(c,R,a){var i=(a&&a.info)||{},l=agVl(i,c);return '<span class="agvn">고객 안내: '+l+(l==='부가세 별도'&&R.s1?' · 월 '+won(agVx(i,c,R.s0))+' → '+won(agVx(i,c,R.s1))+'원':'')+'</span>'}
@@ -1356,7 +1356,7 @@ async function prMake(){var L=PRB.ids.map(function(id){return contracts.find(fun
   for(var i=0;i<rows.length;i+=200){var r=await sb.from('consents').insert(rows.slice(i,i+200));if(r.error){toast('링크를 만들지 못했어요');if(bt)bt.disabled=false;return}}
   rows.forEach(function(x){PRL[x.contract_id]=x;x.created_by=me&&me.user_id;AGA.unshift(x)});toast(rows.length+'곳 제안서 링크를 만들었어요');renderPr();render()}
 function prJo(w){var ch=String(w||'').trim().slice(-1),cd=ch.charCodeAt(0);if(cd>=0xAC00&&cd<=0xD7A3)return (cd-0xAC00)%28?'을':'를';return /[013678LMNlmn]$/.test(ch)?'을':'를'}
-function prNm(c,i){var nm=agTo(i.to||c.name).replace(/ 귀하$/,'');return /학교장$/.test(nm)?nm+'님':nm+' 고객님'}
+function prNm(c,i){var nm=agTo(i.to||c.name).replace(/ 귀하$/,'');return nm+' 고객님'}
 function smsRow(c,k){var n=mobOf(c)||String(c.ctel||'').replace(/[^0-9-]/g,'');return '<span class="agsm"><input type="tel" inputmode="tel" data-smsn="'+esc(c.id)+'" value="'+esc(n?telFmt(n):'')+'" placeholder="고객 휴대폰 번호 (없으면 직접 입력)" aria-label="'+esc(c.name)+' 휴대폰 번호"><button type="button" class="btn sm" data-sms="'+esc(c.id)+'" data-smsk="'+k+'">📱 문자로 보내기</button><button type="button" class="btn sm smcopy" data-smscp="'+esc(c.id)+'" data-smsk="'+k+'">📋 문자 문구 복사</button></span>'}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-smscp]');if(!t)return;
   var c=contracts.find(function(x){return x.id===t.dataset.smscp}),a=c&&(t.dataset.smsk==='pr'?PRL[c.id]:agOf(c,AGB.y));if(!a){toast('링크를 먼저 만들어 주세요');return}
@@ -2565,7 +2565,7 @@ function spyLtr(c,gm){var d=bellD(c),s=settings||{},br=brName(curBr)||'',nb=/북
   var adr0=s.brAddr||(nb?'서울시 도봉구 도봉로 699 농협동지점 2층':''),fax=s.brFax||(nb?'(02) 999-0680':''),main=d.main||'1588-3112';
   var D=function(k,t,r){return '<div class="ds"><span>-</span><span>'+(k?'<u'+(r?' class="r"':'')+'>'+k+' :</u> ':'')+t+'</span></div>'};
   return '<section class="pg ltr"><div class="lh"><span class="lg">에스원</span><div class="ad">'+(adr0?'('+esc(adr0)+', (주)에스원) '+esc(br):'(주)에스원 '+esc(br))+'<br>TEL : '+esc(main)+(fax?'&nbsp;&nbsp;&nbsp; FAX : '+esc(fax):'')+'</div></div><div class="lr"></div>'
-   +'<div class="mt"><b>에 스 원</b><span>제'+esc(dt)+'-01호</span><b>발신일자</b><span>'+esc(dd)+'</span><b>수 신</b><span>'+esc(to)+(/(학교|유치원)$/.test(to)?'장':'')+' 귀하</span><b class="sj">제 목</b><span class="sj">학교 안전 강화(몰카탐지 점검 · 시스템 보강) 및 월 서비스료 조정 안내 件</span></div>'
+   +'<div class="mt"><b>에 스 원</b><span>제'+esc(dt)+'-01호</span><b>발신일자</b><span>'+esc(dd)+'</span><b>수 신</b><span>'+esc(agTo(to))+'</span><b class="sj">제 목</b><span class="sj">학교 안전 강화(몰카탐지 점검 · 시스템 보강) 및 월 서비스료 조정 안내 件</span></div>'
    +'<ol class="in"><li><span>1.</span><span>귀교의 발전과 학생들의 안전한 학교생활을 진심으로 기원합니다.</span></li><li><span>2.</span><span>「학교 안전 강화 서비스」를 아래와 같이 안내드리니 검토하여 주시기 바랍니다.</span></li></ol>'
    +'<div class="dm">- 다 음 -</div>'
    +'<h5>1. 추진 배경</h5>'+D('','당사는 최근 학교 내 강력사건과 불법촬영 우려가 이어지는 점을 고려하여, 학생과 교직원이 안심할 수 있도록 불법촬영 정기점검과 보안시스템(비상벨 · CCTV · 출입통제) 보강이 필요하다고 판단하였습니다.')
