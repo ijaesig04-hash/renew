@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220690000">
+<meta name="renew-ver" content="20261220700000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -3591,19 +3591,18 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
 #mobile-install-guide .ig-logo{width:48px;height:48px;border-radius:12px;object-fit:contain}
 </style>
 <div id="mobile-install-guide" hidden>
- <section class="ig-panel" role="dialog" aria-modal="true" aria-labelledby="ig-title">
+ <section class="ig-panel" role="dialog" aria-modal="true" aria-labelledby="ig-title" style="text-align:center">
   <img class="ig-logo" src="icon-192.png" alt="에스원">
-  <h2 id="ig-title">휴대폰에 견적 대시보드 앱을 설치해 보세요!</h2>
-  <p>홈 화면에서 아이콘 한 번만 누르면 바로 접속할 수 있어요. 매번 주소를 찾을 필요 없이 편리하게 견적서를 작성하고 확인하세요.</p>
-  <div id="ig-steps" class="ig-steps"></div>
-  <div class="ig-actions"><button type="button" class="btn pri" id="ig-install">앱 설치하기</button><button type="button" class="btn" id="ig-later">나중에 설치 · 지금 이용하기</button></div>
-  <p style="font-size:12px;color:var(--mut)">설치는 무료이며 앱스토어에서 별도로 받을 필요가 없습니다. 설치 전에는 다음 접속 시 다시 안내해 드립니다.</p>
+  <h2 id="ig-title">견적 대시보드 앱 설치</h2>
+  <p>홈 화면에서 바로 이용하세요.</p>
+  <div id="ig-steps" class="ig-steps" hidden></div>
+  <div class="ig-actions"><button type="button" class="btn pri" id="ig-install">앱 설치하기</button><button type="button" class="btn" id="ig-later">나중에</button></div>
  </section>
 </div>
 <script id="mobile-install-script">
 (function(){
- var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),mobile=ios||/Android|Mobile/i.test(ua);
- var g=document.getElementById('mobile-install-guide'),steps=document.getElementById('ig-steps'),go=document.getElementById('ig-install'),later=document.getElementById('ig-later'),b=document.getElementById('b-install'),dismissed=false,installed=false;
+ var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),mobile=ios||/Android|Mobile/i.test(ua),embedded=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+ var g=document.getElementById('mobile-install-guide'),steps=document.getElementById('ig-steps'),go=document.getElementById('ig-install'),later=document.getElementById('ig-later'),b=document.getElementById('b-install'),dismissed=false,installed=false,prompting=false;
  function standalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches}
  try{installed=localStorage.getItem('cr_pwa_installed')==='1'}catch(e){}
  function done(){installed=true;g.hidden=true;if(b)b.hidden=true;try{localStorage.setItem('cr_pwa_installed','1')}catch(e){}}
@@ -3611,19 +3610,18 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
    if(standalone()){done();return}
    if(installed){g.hidden=true;if(b)b.hidden=true;return}
    if(b)b.hidden=!(mobile||window.__bip);
-   if(!mobile)return;
-   var embedded=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
-   if(window.__bip){steps.textContent='① 아래 앱 설치하기를 누르세요. ② 설치 확인 창에서 설치를 선택하세요. ③ 홈 화면의 견적 대시보드 아이콘을 눌러 이용하세요.';go.textContent='앱 설치하기'}
-   else if(embedded){steps.textContent='① 오른쪽 위 더보기(⋮) 또는 공유 메뉴를 누르세요. ② 외부 브라우저로 열기를 선택하세요. ③ Android는 Chrome 메뉴에서 앱 설치 또는 홈 화면 추가, iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.';go.textContent='설치 방법 확인'}
-   else if(ios){steps.textContent='① Safari에서 공유 버튼(□↑)을 누르세요. ② 홈 화면에 추가를 선택하세요. ③ 추가를 누르면 홈 화면에 앱 아이콘이 생깁니다.';go.textContent='설치 방법 확인'}
-   else{steps.textContent='① Chrome 또는 삼성 인터넷의 더보기 메뉴(⋮ 또는 ☰)를 누르세요. ② 앱 설치 또는 홈 화면에 추가를 선택하세요. ③ 설치/추가를 누르고 홈 화면에서 앱을 실행하세요.';go.textContent='설치 방법 확인'}
+   if(!mobile||prompting)return;
+   if(window.__bip){steps.hidden=true;go.textContent='앱 설치하기'}
    if(!dismissed)g.hidden=false;
  }
  window.refreshInstallGuide=refresh;
  window.installDashboard=async function(){
    if(standalone()||installed){done();return}
-   if(window.__bip){var p=window.__bip;window.__bip=null;try{await p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted'){done();return}}catch(e){}refresh();return}
-   if(mobile){dismissed=false;refresh();steps.style.outline='2px solid var(--acc)';steps.scrollIntoView({block:'nearest'})}
+   if(prompting)return;
+   if(window.__bip){var p=window.__bip;window.__bip=null;prompting=true;go.disabled=true;g.hidden=true;
+     try{await p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted'){done();return}dismissed=true}catch(e){dismissed=false}
+     finally{prompting=false;go.disabled=false;refresh()}return}
+   if(mobile){dismissed=false;refresh();steps.textContent=embedded?'외부 브라우저로 열고 앱 설치를 눌러 주세요.':ios?'Safari 공유 버튼 → 홈 화면에 추가':'브라우저 메뉴(⋮ 또는 ☰) → 앱 설치 또는 홈 화면 추가';steps.hidden=false;go.textContent='앱 설치하기'}
  };
  go.addEventListener('click',window.installDashboard);
  later.addEventListener('click',function(){dismissed=true;g.hidden=true});
