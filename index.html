@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220300000">
+<meta name="renew-ver" content="20261220310000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1040,7 +1040,7 @@ function renderCv(){
        +'</div></td></tr>'}
      return r}).join(''):'<tr><td colspan="11" class="empty">조건에 맞는 학교가 없습니다</td></tr>')
    +'</tbody></table></div><div class="cv-foot">기준: 「초중고 CCTV 지사별 방문제안현황」 파일('+esc(cv.asof||'')+') '+esc(brName(curBr))+' '+S.length+'곳 · 금액 단위 원 · 행을 누르면 상세가 열립니다. 제안금액은 파일 원본값을 원 단위로 표시했습니다.</div>';
-  box.innerHTML=h;
+  keepIn(box,h,'cv-q');
 }
 function cvXlsx(){
   var S=(cv&&cv.schools)||[];var head=['연번','학교','교육지원청','자치구','급별','경비업체','확정여부','지원예산','카메라수','방문자','제안금액','대응단계','확도','비고','계약자','계약금액','계약일'];
@@ -1196,6 +1196,13 @@ async function rnPut(c,y,patch,extra){var rn=Object.assign({},c.rn||{});rn[y]=Ob
 function rnPlan(y){var t=new Date(),ym=t.getFullYear()*12+t.getMonth(),P=[[y-1,10,'11~12월','견적 요청 받기'],[y,0,'1월','견적 제출'],[y,1,'2월','서류 · 계약'],[y,2,'3월 1일','새 계약 시작']];return '<div class="rnplan"><b>재계약 일정</b><div>'+P.map(function(p,i){var a=p[0]*12+p[1],e=i===0?a+1:a,on=ym>=a&&ym<=e;return '<span class="'+(on?'on':ym>e?'ok':'')+'"><i>'+p[2]+'</i>'+p[3]+'</span>'}).join('')+'</div></div>'}
 function rnTo(c){var n=String(c.name||'');return /학교$|유치원$/.test(n)?n+'장 귀하':n+' 귀하'}
 function rnTitle(c){return c.title||(c.name+' 시스템 경비 용역')}
+/* 검색칸 한글 조합 지키기 (2026-12-19 재식 님 '북서울 치면 ㅂㅡㄱ…'): 다시 그릴 때 입력 중인 검색칸은 그대로 두고 둘레만 바꿈 */
+function keepIn(box,html,id){var live=box.querySelector('#'+id);if(!live||document.activeElement!==live){box.innerHTML=html;return}
+  var t=document.createElement('div');t.innerHTML=html;var nw=t.querySelector('#'+id);if(!nw){box.innerHTML=html;return}
+  var a=live,b=nw;while(a!==box){var pa=a.parentNode,pb=b.parentNode;while(a.previousSibling)pa.removeChild(a.previousSibling);while(a.nextSibling)pa.removeChild(a.nextSibling);
+    while(b.previousSibling)pa.insertBefore(b.previousSibling,a);var af=null;while(b.nextSibling){var x=b.nextSibling;pa.insertBefore(x,af?af.nextSibling:a.nextSibling);af=x}
+    if(pa!==box){Array.from(pa.attributes).forEach(function(at){if(!pb.hasAttribute(at.name))pa.removeAttribute(at.name)});Array.from(pb.attributes).forEach(function(at){if(pa.getAttribute(at.name)!==at.value)pa.setAttribute(at.name,at.value)})}
+    a=pa;b=pb}}
 function renderRn(){
   var box=$('#v-rn');if(!box)return;if(!loaded){box.innerHTML='<div class="card"><div class="empty">불러오는 중…</div></div>';return}
   var CT=rnCats();if(rnCat!=='전체'&&!CT.m[rnCat])rnCat='학교';var sch=rnCat==='학교';
@@ -1212,7 +1219,7 @@ function renderRn(){
   var agc={none:0,wait:0,agree:0,disagree:0};T.forEach(function(c){if((rnF==='all'||rnSt(c,y)===rnF)&&(!rnQ||String(c.name).indexOf(rnQ)>=0))agc[agSt(c,y)]++});
   var list=T.filter(function(c){return (rnF==='all'||rnSt(c,y)===rnF)&&(!rnQ||String(c.name).indexOf(rnQ)>=0)&&(rnAg==='all'||agSt(c,y)===rnAg)}).sort(function(a,b){var d=RNS.indexOf(rnS(rnSt(a,y)))-RNS.indexOf(rnS(rnSt(b,y)));return d||(sch?0:String(a.end||'9').localeCompare(String(b.end||'9')))||String(a.name).localeCompare(String(b.name),'ko')});
   rnSel.forEach(function(id){if(!T.some(function(c){return c.id===id}))rnSel.delete(id)});
-  box.innerHTML='<div class="card rnhd"><div class="rnh1"><h2>🏫 재계약 현황</h2><select id="rn-y" aria-label="학년도">'+yo+'</select><span class="rnd'+(dd<=60&&dd>=0?' hot':'')+'">'+y+'.03.01 재계약 · <b>'+ddt+'</b></span></div><div class="rnsub">학교는 해마다 <b>3월 1일</b> 기준 1년 재계약 · 연말·연초에 견적 요청이 와요. 단계를 고르고, <b>📑 서류</b>로 필요한 서류를 한 번에 만들어요.</div><div class="rnprog"><i style="width:'+pr+'%"></i></div><div class="rnpt">계약 완료 <b>'+cnt.done+'</b> / '+n+'곳 · '+pr+'%</div></div>'
+  var H='<div class="card rnhd"><div class="rnh1"><h2>🏫 재계약 현황</h2><select id="rn-y" aria-label="학년도">'+yo+'</select><span class="rnd'+(dd<=60&&dd>=0?' hot':'')+'">'+y+'.03.01 재계약 · <b>'+ddt+'</b></span></div><div class="rnsub">학교는 해마다 <b>3월 1일</b> 기준 1년 재계약 · 연말·연초에 견적 요청이 와요. 단계를 고르고, <b>📑 서류</b>로 필요한 서류를 한 번에 만들어요.</div><div class="rnprog"><i style="width:'+pr+'%"></i></div><div class="rnpt">계약 완료 <b>'+cnt.done+'</b> / '+n+'곳 · '+pr+'%</div></div>'
    +'<div class="kpis">'+K('chart','#e3122b','#fff0f1','재계약 대상',n,y+'학년도 '+(rnCat==='전체'?'전체':rnCat))+K('clock','#2f6bff','#eef3ff','견적 제출',cnt.quote+cnt.docs+cnt.done,'요청 '+cnt.req+'곳 대기 중')+K('door','#6b3fc9','#f4effd','서류 제출',cnt.docs+cnt.done,'서류 낸 곳')+K('trophy','#14804a','#ebf7ef','계약 완료',cnt.done,'진행률 '+pr+'%')+K('siren','#e8730c','#fff4ea','남은 곳',left,'3월 1일까지 '+ddt,left&&dd<=30)+'</div>'
    +'<div class="two"><div class="card"><h2>'+y+'학년도 재계약 결과 <span class="cnt">계약 완료한 곳 기준</span></h2><div class="qrbox rnrb"><div style="--rc:#e3122b"><span>인상</span><b>'+res.up+'<small>곳</small></b></div><div style="--rc:#5b6474"><span>동결</span><b>'+res.same+'<small>곳</small></b></div><div style="--rc:#2f6bff"><span>인하</span><b>'+res.down+'<small>곳</small></b></div><div class="fx'+(avg<0?' neg':'')+'"><span>평균 증감률</span><b>'+(avg>0?'+':'')+avg+'<small>%</small></b></div></div><div class="bar">'+RNS.map(function(s){return cnt[s[0]]?'<i style="background:'+s[2]+';width:'+(cnt[s[0]]/(n||1)*100)+'%"></i>':''}).join('')+'</div><div class="legend">'+RNS.map(function(s){return '<div><span class="dot" style="background:'+s[2]+'"></span>'+s[1]+' <b>'+cnt[s[0]]+'</b></div>'}).join('')+'</div><div class="rnsum">월 서비스료 증감 합계 <b class="'+dcls(dsum)+'">'+(dsum?sgn(dsum):'0')+'원</b> · 연 '+(dsum?sgn(dsum*12):'0')+'원</div></div>'
    +'<div class="card"><h2>연도별 재계약 기록 <span class="cnt">해마다 쌓여요</span></h2>'+(yk.length?'<div class="rnyt"><div class="h"><span>학년도</span><span>완료</span><span>인상</span><span>동결</span><span>인하</span><span>평균</span><span>월 증감</span></div>'+yk.map(function(k){var o=YS[k],a=Math.round(o.p.reduce(function(s,x){return s+x},0)/o.n*10)/10;return '<div><span><b>'+k+'</b></span><span>'+o.n+'</span><span class="u">'+o.up+'</span><span>'+o.same+'</span><span class="d">'+o.down+'</span><span>'+(a>0?'+':'')+a+'%</span><span class="'+dcls(o.d)+'">'+(o.d?sgn(o.d):'0')+'</span></div>'}).join('')+'</div>':'<div class="empty">아직 기록이 없어요. 목록에서 단계를 <b>계약 완료</b>로 바꾸면 인상·동결·인하와 금액이 여기 쌓여요.</div>')+rnPlan(y)+'</div></div>'
@@ -1221,7 +1228,7 @@ function renderRn(){
    +(AGRX?'':'<div class="chips agch"><span class="lml">💬 인상 동의</span>'+[['all','전체',agc.none+agc.wait+agc.agree+agc.disagree],['agree','✅ 동의',agc.agree],['disagree','✕ 동의 안 함',agc.disagree],['wait','⏳ 미응답',agc.wait],['none','안 보냄',agc.none]].map(function(x){return '<button type="button" class="chip" data-rnag="'+x[0]+'" aria-pressed="'+(rnAg===x[0])+'">'+x[1]+' <b>'+x[2]+'</b></button>'}).join('')+'</div>')
    +(rnSel.size?'<div class="rnsel"><span><b>'+rnSel.size+'곳</b> 선택</span><button type="button" class="btn sm pri" data-rnbulk="1">📦 선택한 곳 서류 한꺼번에</button>'+(AGRX?'':'<button type="button" class="btn sm" data-rnagr="1">💬 선택한 곳 동의 링크</button>')+'<select data-rnbst="1" aria-label="선택한 곳 단계"><option value="">단계 한꺼번에 바꾸기</option>'+RNS.filter(function(s){return s[0]!=='done'}).map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm" data-rnclr="1">선택 해제</button></div>':'')
    +'<div class="rnl">'+(list.length?list.slice(0,rnLim).map(function(c){var st=rnSt(c,y),s=rnS(st),r=rnRec(c,y);return '<div class="rnr" style="--qc:'+s[2]+'"><input type="checkbox" data-rnsel="'+esc(c.id)+'"'+(rnSel.has(c.id)?' checked':'')+' aria-label="'+esc(c.name)+' 선택"><div class="rnn"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button><span class="mt">'+esc(c.kind||'')+(c.svc?' · 월 '+won(c.svc)+'원':'')+(r.dAt?' · 서류 ✓'+esc(dshort(r.dAt)):'')+'</span></div><span class="rnrs">'+rnResTxt(r)+'</span><select data-rnst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 단계">'+RNS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm pri" data-rndoc="'+esc(c.id)+'">📑 서류</button><button type="button" class="btn sm" data-doc="'+esc(c.id)+'">견적서</button>'+(AGRX?'':agBtn(c,y))+'</div>'}).join(''):'<div class="empty">'+(n?'조건에 맞는 곳이 없어요.':'재계약 대상이 없어요. 계약처 분류에 \'재계약\'을 넣거나 종료일이 2월 말인 곳이 자동으로 잡혀요.')+'</div>')+(list.length>rnLim?'<div class="more"><button class="btn" data-more="r">더 보기 ('+won(list.length-rnLim)+'곳 더)</button></div>':'')+'</div></div>';
-  setTimeout(fitAll,0)}
+  keepIn(box,H,'rn-q');setTimeout(fitAll,0)}
 /* ----- 인상 공문 동의 링크 (2026-12-18 재식 님): 곳마다 추측 못 하는 링크 → 고객이 공문 보고 동의/동의하지 않음 → consents 표에 기록 → 재계약 탭에 표시 ----- */
 var AGL={},AGR={},AGRX=false,AGRt=0,AGB={ids:[],rows:{}},rnAg='all',AGURL=location.origin+location.pathname.replace(/[^\/]*$/,'')+'agree.html';
 function agTok(){var a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a).map(function(x){return ('0'+x.toString(36)).slice(-2)}).join('').replace(/[^a-z0-9]/g,'x').slice(0,30)}
@@ -1387,7 +1394,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)
   if(t.dataset.rnst){var c=contracts.find(function(x){return x.id===t.dataset.rnst});if(!c)return;if(t.value==='done'){openRnFin(c.id);return}rnPut(c,rnYear(),{st:t.value}).then(function(){toast(c.name+' · '+rnS(t.value)[1])}).catch(function(){});return}
   if(t.dataset.rnbst&&t.value){var v=t.value,ids=Array.from(rnSel),bt=newBatch();(async function(){for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c){var rn=Object.assign({},c.rn||{});rn[rnYear()]=Object.assign({},rn[rnYear()]||{},{st:v,at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,{rn:rn}),bt)}}rnSel.clear();render();toast(ids.length+'곳을 「'+rnS(v)[1]+'」(으)로 바꿨어요')})().catch(function(){toast('일부만 바뀌었어요')});return}
   if(t.id==='f-rnm'){var p=findP(t.value);if(p&&$('#f-rnt'))$('#f-rnt').value=p.tel||'';return}});
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-name'&&!editId){mlFill(t.value);return}if(t.id==='rn-q'){rnQ=t.value.trim();var pos=t.selectionStart;render();var q=$('#rn-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR();if(t.id==='f-imptx'){var tx=t.value;if(!tx.trim())return;var rr=erpTsv(tx).filter(function(r){return r.some(function(v){return String(v).trim()})});IMP.raw=rr;impParse(rr)}});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-name'&&!editId){mlFill(t.value);return}if(t.id==='rn-q'){rnQ=t.value.trim();clearTimeout(window._rnT);window._rnT=setTimeout(function(){rnLim=80;renderRn()},180);return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR();if(t.id==='f-imptx'){var tx=t.value;if(!tx.trim())return;var rr=erpTsv(tx).filter(function(r){return r.some(function(v){return String(v).trim()})});IMP.raw=rr;impParse(rr)}});
 
 /* ===== 제안 상품 안내서: 상품별 설명·사진을 견적서 뒤에 같이 붙임 ===== */
 var PRODS0=['비상벨','CCTV(영상보안)','출입통제','무인경비','화재감시'];
@@ -3153,7 +3160,7 @@ document.addEventListener('input',function(e){
   if(t.id==='f-svc'||t.id==='f-inst'||t.id==='f-equip'||(t.closest&&t.closest('#lines')))chgCheck();
   if(t.closest&&t.closest('#edit-body')&&t.id!=='q-pct')qRender();
   if(t.id&&t.id.indexOf('cv-')===0&&CVMAP[t.id]){if(t.id==='cv-title')cov.tsel=1;cov[CVMAP[t.id]]=t.value;saveCov();renderPrev();return}
-  if(t.id==='cv-q'){cvF.q=t.value;renderCv();var q=$('#cv-q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  if(t.id==='cv-q'){cvF.q=t.value;clearTimeout(window._cvT);window._cvT=setTimeout(renderCv,180)}
 });
 document.addEventListener('change',function(e){
   if(e.target.id==='q-ku'){var w=e.target.value==='w',ip=$('#q-pct'),bx=e.target.closest('.qpct');if(bx)bx.classList.toggle('kw',w);ip.step=w?'1000':'0.5';ip.value=w?'10000':'5';ip.setAttribute('aria-label',w?'조정 금액(원)':'조정 비율(%)');return}
