@@ -699,6 +699,7 @@ function subscribe(b){
 
 /* --- 견적 제출 이력 · 계약 변경 이력 --- */
 function sortHist(){Object.keys(QH).forEach(function(k){QH[k].sort(function(a,b){return (b.qdate>a.qdate?1:b.qdate<a.qdate?-1:0)||(b.id-a.id)})});Object.keys(CH).forEach(function(k){CH[k].sort(function(a,b){return (b.eff_date>a.eff_date?1:b.eff_date<a.eff_date?-1:0)||(b.id-a.id)})})}
+function quoteBase(cid){var c=contracts.find(function(x){return x.id===cid})||{},h=(CH[cid]||[])[0];return c.quoteBase!=null?Number(c.quoteBase):h&&h.after_svc!=null?Number(h.after_svc):c.base&&c.base.svc!=null?Number(c.base.svc):null}
 function lastQ(id){return (QH[id]||[])[0]}
 function dshort(d){d=String(d||'');return d?d.slice(2,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):''}
 function dlt(a,b){var x=(b||0)-(a||0);if(!x)return '<span class="dz">변동 없음</span>';var pct=a?' ('+(x>0?'+':'')+(Math.round(x/a*1000)/10)+'%)':'';return '<span class="'+(x>0?'up':'dn')+'">'+(x>0?'▲ ':'▼ ')+won(Math.abs(x))+'원'+pct+'</span>'}
@@ -766,7 +767,7 @@ async function delRec(tbl,id,cid){try{var r=await sb.from(tbl).delete().eq('id',
 function qTable(cid){
   var L=QH[cid]||[];
   if(!L.length)return '<div class="empty">아직 견적 제출 이력이 없습니다. 견적서를 <b>PDF 저장</b>하거나 <b>보내기</b>하면 그때 금액이 자동으로 남습니다.</div>';
-  return qChain(cid)+'<div class="rtbl"><table><thead><tr><th>제출일</th><th class="num">월 서비스료</th><th class="num">설치비</th><th class="num">기기비</th><th>방식 · 담당</th><th></th></tr></thead><tbody>'+L.map(function(x,i){var p=L[i+1];return '<tr><td class="mono rd" data-l="제출일">'+esc(dot(x.qdate))+'</td><td class="num" data-l="월 서비스료"><b>'+won(x.svc)+'</b>'+(p?'<br>'+dlt(p.svc,x.svc):'')+'</td><td class="num" data-l="설치비">'+won(x.inst)+(p&&(p.inst||x.inst)?'<br>'+dlt(p.inst,x.inst):'')+'</td><td class="num" data-l="기기비">'+(x.equip?won(x.equip):'-')+'</td><td data-l="방식"><span class="pill '+(x.kind==='sent'?'quote':x.kind==='manual'&&!x.snap?'far':'done')+'">'+(x.kind==='manual'&&x.snap?'새 견적':QK[x.kind])+'</span><br><span class="mono">'+esc(x.by_name||'')+(x.note?' · '+esc(x.note):'')+'</span></td><td class="rx">'+(canQ(x)?'<span class="qbt"><button class="btn sm" data-qed="'+x.id+'" data-cid="'+esc(cid)+'">수정</button><button class="btn sm danger" data-qdel="'+x.id+'" data-cid="'+esc(cid)+'">삭제</button></span>':'')+'</td></tr>'
+  return qChain(cid)+'<div class="rtbl"><table><thead><tr><th>제출일</th><th class="num">월 서비스료</th><th class="num">설치비</th><th class="num">기기비</th><th>방식 · 담당</th><th></th></tr></thead><tbody>'+L.map(function(x,i){var p=quoteBase(cid);return '<tr><td class="mono rd" data-l="제출일">'+esc(dot(x.qdate))+'</td><td class="num" data-l="월 서비스료"><b>'+won(x.svc)+'</b>'+(p!=null?'<br>'+dlt(p,x.svc):'')+'</td><td class="num" data-l="설치비">'+won(x.inst)+'</td><td class="num" data-l="기기비">'+(x.equip?won(x.equip):'-')+'</td><td data-l="방식"><span class="pill '+(x.kind==='sent'?'quote':x.kind==='manual'&&!x.snap?'far':'done')+'">'+(x.kind==='manual'&&x.snap?'새 견적':QK[x.kind])+'</span><br><span class="mono">'+esc(x.by_name||'')+(x.note?' · '+esc(x.note):'')+'</span></td><td class="rx">'+(canQ(x)?'<span class="qbt"><button class="btn sm" data-qed="'+x.id+'" data-cid="'+esc(cid)+'">수정</button><button class="btn sm danger" data-qdel="'+x.id+'" data-cid="'+esc(cid)+'">삭제</button></span>':'')+'</td></tr>'
    +(qEdit===String(x.id)?'<tr class="qer"><td colspan="6"><div class="qeg">'+F('qe-d','제출일',x.qdate||'',{type:'date'})+F('qe-s','월 서비스료',x.svc||0,{type:'money'})+F('qe-i','설치비',x.inst||0,{type:'money'})+F('qe-e','기기비',x.equip||0,{type:'money'})+F('qe-n','메모',x.note||'',{})+'<div class="qeb"><button class="btn" data-qec="1" data-cid="'+esc(cid)+'">취소</button><button class="btn pri" data-qes="'+x.id+'" data-cid="'+esc(cid)+'">이력 저장</button></div><span class="h" style="grid-column:1/-1">이력 저장은 제출 기록만 수정하며 현재 견적 금액은 그대로 유지됩니다.</span></div></td></tr>':'')}).join('')+'</tbody></table></div>'}
 function cTable(cid){
   var L=CH[cid]||[];
@@ -788,11 +789,12 @@ async function vcUpload(f){if(!f)return;var t=await f.text();if(!/<html|<body|<s
 function vcNew(){if(!VC||!VC.html)return;var u=URL.createObjectURL(new Blob([VC.html],{type:'text/html'}));var w=window.open(u,'_blank');if(!w)toast('팝업이 막혀 있습니다')}
 
 function recBox(c){
-  var cc=(CH[c.id]||[])[0];
+  var cc=(CH[c.id]||[])[0],qb=quoteBase(c.id);
   return '<div class="rec" id="rec">'
    +'<div class="rnq"><button type="button" class="btn nq" id="b-nq2">📝 새 견적</button><span>고객 정보는 그대로 두고 금액만 새로 넣어요. 저장하면 아래 견적 이력에 쌓여요.</span></div>'
    +'<div class="rsum"><div><span class="k">지금 계약</span><b>월 '+won(c.svc||0)+'원</b><span class="s">'+(cc?esc(cc.type)+' · '+esc(dot(cc.eff_date)):'')+'</span></div>'
    +'<div><span class="k">이력</span><b>견적 '+(QH[c.id]||[]).length+'회 · 변경 '+(CH[c.id]||[]).length+'건</b><span class="s">아래에서 자세히</span></div></div>'
+   +'<div style="padding:10px 0"><label>견적 비교 기준가 (월)</label><div style="display:flex;gap:8px"><input id="quote-base-edit" inputmode="numeric" value="'+esc(qb==null?'':qb)+'" style="min-width:0;flex:1"><button type="button" class="btn sm" data-qbase="'+esc(c.id)+'">기준가 저장</button></div><small>모든 제안은 이 금액과 비교합니다. 실제 계약 확정과 별개입니다.</small></div>'
    +'<div class="seg rseg"><button type="button" data-rt="q" aria-pressed="'+(recTab==='q')+'">견적 제출 이력</button><button type="button" data-rt="c" aria-pressed="'+(recTab==='c')+'">계약 변경 이력</button><button type="button" data-rt="e" aria-pressed="'+(recTab==='e')+'">수정 기록</button></div>'
    +'<div id="rbody"></div></div>'}
 function renderRec(cid){
@@ -806,6 +808,7 @@ async function addManualQuote(cid){var d=$('#f-mq-d').value,sv=num($('#f-mq-s').
   (r.data||[]).forEach(function(x){(QH[cid]=QH[cid]||[]).push(x)});sortHist();toast('견적 이력을 넣었습니다');refreshRec(cid)}
 async function addManualChange(cid){var d=$('#f-mc-d').value;if(!d){toast('적용일을 넣어 주세요');return}var c=contracts.find(function(x){return x.id===cid})||{};
   if(await addChange({contract_id:cid,type:$('#f-mc-t').value,eff_date:d,before_svc:num($('#f-mc-b').value),after_svc:num($('#f-mc-a').value),before_inst:c.inst||0,after_inst:c.inst||0,detail:$('#f-mc-x').value.trim()||null})){toast('변경 이력을 넣었습니다');refreshRec(cid)}}
+document.addEventListener('click',async function(e){var b=e.target.closest('[data-qbase]');if(!b)return;var c=contracts.find(function(x){return x.id===b.dataset.qbase}),v=String($('#quote-base-edit').value).replace(/,/g,'').trim();if(!c||!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v))){toast('기준가를 숫자로 입력하세요');return}if(!confirm('견적 비교 기준가를 '+won(Number(v))+'원으로 수정할까요? 실제 계약 금액은 변경하지 않습니다.'))return;b.disabled=true;try{await put(Object.assign({},c,{quoteBase:Number(v)}));refreshRec(c.id);toast('기준가를 저장했습니다')}catch(e){toast('기준가 저장 실패')}finally{b.disabled=false}});
 function refreshRec(cid){var c=contracts.find(function(x){return x.id===cid});var box=$('#rec');if(!c||!box)return;box.outerHTML=recBox(c);renderRec(cid);render()}
 /* 저장할 때 금액·물건이 바뀌었으면 변경 이력 칸을 띄움 */
 function guessType(o,n){var dl=(n.lines||[]).length-(o.lines||[]).length;if(dl>0)return '물건 추가';if(dl<0)return '물건 해지';if((n.svc||0)>(o.svc||0))return '인상';if((n.svc||0)<(o.svc||0))return '인하';return '계약 변경'}
@@ -1881,7 +1884,7 @@ function recHtml(c){var r=recPct(c);if(!r)return '';var b=baseOf(c).svc||c.svc||
 /* ---------- ⑪ 1차 · 2차 견적 비교 ---------- */
 function qChain(cid){var L=(QH[cid]||[]).slice().reverse(),R=[];L.forEach(function(q){if(!R.length||R[R.length-1].svc!==q.svc)R.push(q)});if(R.length<2)return '';
   var c=contracts.find(function(x){return x.id===cid})||{},st=stOf(c);
-  return '<div class="qch">'+R.map(function(q,i){var p=R[i-1],d=p?q.svc-p.svc:0;return (i?'<i>→</i>':'')+'<span><em>'+(i+1)+'차</em> '+esc(dshort(q.qdate))+' <b>'+won(q.svc)+'</b>'+(d?' <u class="'+(d<0?'dn':'up')+'">'+(d<0?'▼':'▲')+won(Math.abs(d))+'</u>':'')+'</span>'}).join('')+(st==='done'?'<i>→</i><span class="ok">✓ 계약 '+won(c.svc||0)+'</span>':'')+'</div>'}
+  return '<div class="qch">'+R.map(function(q,i){var p=quoteBase(cid),d=p!=null?q.svc-p:0;return (i?'<i>→</i>':'')+'<span><em>'+(i+1)+'차</em> '+esc(dshort(q.qdate))+' <b>'+won(q.svc)+'</b>'+(d?' <u class="'+(d<0?'dn':'up')+'">'+(d<0?'▼':'▲')+won(Math.abs(d))+'</u>':'')+'</span>'}).join('')+(st==='done'?'<i>→</i><span class="ok">✓ 계약 '+won(c.svc||0)+'</span>':'')+'</div>'}
 /* ---------- ERP 내역 붙여 넣기 (자재 · 기기 · 설치비) — 앱 안에서 바로 읽고 합계 ---------- */
 var ERPM=null,ERPV=null,ERPD=null,ERPK=[['자재','자재 · 기기'],['노무','노무비'],['경비','경비'],['관리','일반관리비']],ERPKV=[['서비스','서비스'],['렌탈','기기 렌탈']];function erpOf(w){return w==='v'?ERPV:w==='m'?ERPM:ERPD}
 var ERPH={n:/품명|자재명|품목|명칭|항목|내역|모델명|공종명/,s:/규격|사양|모델|형식|기종/,l:/설치\s*장소|설치위치|^장소$|^위치$/,q:/수량|대수/,u:/단위/,p:/단가/,a:/금액|공급가|^가격$/,k:/구분|분류|^공종$/,nt:/산출\s*기준|비고|적요/};
@@ -2242,6 +2245,7 @@ async function saveEdit(then){if(editSaving||qSaving)return;if(qEdit){toast('수
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');
   var chg=null,cb=$('#chgbox');if(old&&cb&&!cb.hidden&&$('#f-ch-t').value){chg={contract_id:c.id,type:$('#f-ch-t').value,eff_date:$('#f-ch-d').value||undefined,before_svc:old.svc||0,after_svc:c.svc||0,before_inst:old.inst||0,after_inst:c.inst||0,detail:$('#f-ch-x').value.trim()||g('reason')||null}}
+  if(old&&c.status==='done'&&(old.status!=='done'||chg)){if(!confirm('실제 계약이 확정되었습니까? 견적 제안이나 고객 관심 표시는 확정이 아닙니다.'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 실제 계약을 확정합니까?'))return;if(!chg){chg={contract_id:c.id,type:c.svc>quoteBase(c.id)?'인상':c.svc<quoteBase(c.id)?'인하':'계약 변경',eff_date:c.effDate||new Date().toISOString().slice(0,10),before_svc:quoteBase(c.id),after_svc:c.svc,detail:'실제 계약 확정'}}}else if(chg){if(!confirm('실제 계약 변경이 완료되었습니까?'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 계약 변경을 기록합니까?'))return}if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}else if(chg){c.quoteBase=c.svc;chg.before_svc=quoteBase(old.id)}
   var b=$('#b-save'),actions=['#b-save','#b-savesend','#b-qdoc','#b-editdoc','#b-del'].map(function(k){return $(k)}).filter(Boolean);editSaving=true;actions.forEach(function(x){x.disabled=true});
   try{await put(c);if(chg&&!(await addChange(chg))){toast('견적은 저장됐지만 변경 이력 저장은 실패했습니다. 다시 저장하기 전에 변경 이력을 확인하세요',6500);return}if(NQS){NQS=0;var nq=c;setTimeout(async function(){if(await subAsk([nq.id],'이 새 견적을')){if(await addQuotes([nq.id],'manual',function(x){return (nq.qtype?nq.qtype+' · ':'')+docLabel(x)},nq.qdate||''))toast('견적 제출 이력에 남겼어요')}else toast('제출 전 견적으로 저장했어요 (이력에는 안 남김)')},400)}close('ov-edit');if(then==='send'){quickSend([c.id])}else if(then==='doc'){toast('저장했습니다');openDocs([c.id])}else toast('저장했습니다')}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
   finally{editSaving=false;actions.forEach(function(x){x.disabled=false})}}
