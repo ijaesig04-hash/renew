@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220480000">
+<meta name="renew-ver" content="20261220490000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2869,7 +2869,7 @@ function docCover0(c){
     return '<section class="pg cv cv2 '+cov.style+'"><img class="art2" src="'+IMG.art2+'" alt="">'+brandBlock()
      +'<div class="flow"><div class="k1">에스원</div><div class="k2">'+esc(cov.title)+'</div>'+(cov.style==='stat4'&&cov.en?'<div class="en">'+esc(cov.en)+'</div>':'')+'<i class="rb"></i>'+(cov.tag?'<div class="tgl">'+nl(cov.style==='band'?cov.tag.split(/\n|\\n/).pop():cov.tag)+'</div>':'')+body+'</div>'
      +'<div class="rcp"><div class="to2"><u>'+esc(to)+'</u> 귀중</div><div class="mt">'+esc(dt)+'</div><div class="mt">담당자 '+esc(cov.name)+' · '+esc(cov.tel)+(covMail()?' · '+esc(covMail()):'')+'</div></div></section>'}
-  var b2=cov.style==='basic2',art=b2?'<img class="art2" src="'+IMG.art2+'" alt="">':'<img class="art" src="'+ARTURL+'" alt="">';
+  var b2=cov.style==='basic',art=b2?'<img class="art2" src="'+IMG.art2+'" alt="">':'<img class="art" src="'+ARTURL+'" alt="">';
   return '<section class="pg cv'+(b2?' cvb2':'')+'">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(to)+'</u> &nbsp;귀중</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+(covMail()?'<br>이메일 &nbsp;: &nbsp;'+esc(covMail()):'')+'</div><div class="ft2">에스원</div></section>'}
 function covBar(){
   var b=$('#covbar');if(!b)return;
