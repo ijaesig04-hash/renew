@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220400000">
+<meta name="renew-ver" content="20261220410000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1263,7 +1263,7 @@ var PRL={},AGA=[],AGL={},AGR={},AGRX=false,AGRt=0,AGB={ids:[],rows:{}},rnAg='all
 function agTok(){var a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a).map(function(x){return ('0'+x.toString(36)).slice(-2)}).join('').replace(/[^a-z0-9]/g,'x').slice(0,30)}
 async function loadAgr(force){if(!sb||!curBr)return;if(!force&&Date.now()-AGRt<20000)return;AGRt=Date.now();
   try{var r=await sb.from('consents').select('token,contract_id,yr,info,ans,ans_at,ans_name,ans_note,created_at,created_by,by_name').eq('branch_id',curBr).order('created_at',{ascending:false}).limit(5000);
-    if(r.error){AGRX=true;return}AGRX=false;var m={},l={},pm={};AGA=r.data||[];AGA.forEach(function(x){if((x.info||{}).kind==='P'){if(!pm[x.contract_id])pm[x.contract_id]=x;return}var k=x.contract_id+'|'+x.yr;if(!m[k])m[k]=x;if(!l[x.contract_id])l[x.contract_id]=x});AGR=m;AGL=l;PRL=pm;alRender()}catch(e){AGRX=true}}
+    if(r.error){AGRX=true;return}AGRX=false;var m={},l={},pm={};AGA=r.data||[];AGA.forEach(function(x){if((x.info||{}).kind==='P'){if(!pm[x.contract_id])pm[x.contract_id]=x;return}var k=x.contract_id+'|'+x.yr;if(!m[k])m[k]=x;if(!l[x.contract_id])l[x.contract_id]=x});AGR=m;AGL=l;PRL=pm;await alLoad();alRender()}catch(e){AGRX=true}}
 function agG(c){var a=AGL[c.id];if(!a)return null;return String((a.info||{}).eff||'')>=isoD(new Date(Date.now()-60*864e5))?a:null}
 function agOf(c,y){if(y==='G')return agG(c);return AGR[c.id+'|'+(y||rnYear())]||null}
 function agSt(c,y){var a=agOf(c,y);return !a?'none':a.ans==='agree'?'agree':a.ans==='disagree'?'disagree':'wait'}
@@ -1363,10 +1363,13 @@ document.addEventListener('click',async function(e){var t=e.target.closest&&e.ta
 /* ===== 고객 답 알림 (2026-12-19 재식 님: 견적 요청·인상 동의를 누른 고객은 첫 화면 맨 위에 깜빡이는 알림, 보낸 담당자에게 알림) ===== */
 var ALK=null;
 function alSeenKey(){return 'cr_alseen_'+((me&&me.user_id)||'')}
-function alSeen(){try{return JSON.parse(localStorage.getItem(alSeenKey())||'{}')}catch(e){return {}}}
-function alMark(keys){var m=alSeen();keys.forEach(function(k){m[k]=Date.now()});var ks=Object.keys(m);if(ks.length>500)ks.sort(function(a,b){return m[a]-m[b]}).slice(0,ks.length-500).forEach(function(k){delete m[k]});try{localStorage.setItem(alSeenKey(),JSON.stringify(m))}catch(e){}}
+var ALS={},ALX=false;
+async function alLoad(){if(ALX||!me||!me.user_id)return;try{var r=await sb.from('alert_seen').select('k').eq('user_id',me.user_id).limit(5000);if(r.error){ALX=true;return}var m={};(r.data||[]).forEach(function(x){m[x.k]=1});ALS=m}catch(e){ALX=true}}
+function alSeen(){var m={};try{m=JSON.parse(localStorage.getItem(alSeenKey())||'{}')}catch(e){}Object.keys(ALS).forEach(function(k){m[k]=m[k]||1});return m}
+function alMark(keys){var m=alSeen();keys.forEach(function(k){m[k]=Date.now()});var ks=Object.keys(m);if(ks.length>500)ks.sort(function(a,b){return m[a]-m[b]}).slice(0,ks.length-500).forEach(function(k){delete m[k]});try{localStorage.setItem(alSeenKey(),JSON.stringify(m))}catch(e){}
+  if(!ALX&&me&&me.user_id&&keys.length){keys.forEach(function(k){ALS[k]=1});sb.from('alert_seen').upsert(keys.map(function(k){return {user_id:me.user_id,k:k}}),{onConflict:'user_id,k',ignoreDuplicates:true}).then(function(r){if(r&&r.error)ALX=true})}}
 function alK(x){return x.token+'|'+x.ans_at}
-function alMine(x){if(!me)return false;return me.role==='admin'||me.role==='branch_admin'||!x.created_by||x.created_by===me.user_id}
+function alMine(x){return !!me}
 function alAll(){var lim=Date.now()-45*864e5;return AGA.filter(function(x){return x.ans==='agree'&&x.ans_at&&new Date(x.ans_at).getTime()>lim&&alMine(x)&&!((x.info||{}).manual)}).sort(function(a,b){return String(b.ans_at).localeCompare(String(a.ans_at))})}
 function alNew(){var m=alSeen();return alAll().filter(function(x){return !m[alK(x)]})}
 function alKind(x){return (x.info||{}).kind==='P'?['🙋 견적 요청','#e3122b']:['✅ 인상 동의','#14804a']}
