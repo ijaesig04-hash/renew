@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220630000">
+<meta name="renew-ver" content="20261220640000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -640,10 +640,10 @@ function pName(p){return p.n+(p.t?' '+p.t:'')}
 function findP(v){v=String(v||'').trim();if(!v)return null;var k=v.replace(/\s+/g,'');return people().find(function(p){return p.n===v||pName(p)===v||pName(p).replace(/\s+/g,'')===k||(k.indexOf(p.n)===0&&p.n.length>=2)})||null}
 function pList(){return '<datalist id="plist">'+people().map(function(p){return '<option value="'+esc(pName(p))+'" label="'+esc([p.tel,p.em].filter(Boolean).join(' · '))+'"></option>'}).join('')+'</datalist>'}
 function pRow(p){p=p||{};return '<div class="prow"><input class="p-n" placeholder="이름" value="'+esc(p.n||'')+'" aria-label="이름"><input class="p-t" placeholder="직급" value="'+esc(p.t||'')+'" aria-label="직급"><input class="p-tel" data-tel inputmode="tel" placeholder="연락처" value="'+esc(p.tel||'')+'" aria-label="연락처"><input class="p-em" type="email" inputmode="email" placeholder="이메일" value="'+esc(p.em||'')+'" aria-label="이메일"><input class="p-dept" placeholder="소속" value="'+esc(p.dept||'')+'" aria-label="소속"><button type="button" class="btn sm" data-pdel aria-label="지우기">×</button></div>'}
-function meDefault(){if(!me)return;try{var sv=JSON.parse(localStorage.getItem('cr_cover')||'null');if(sv&&sv.name&&sv.uid===me.id)return}catch(e){}var p=findP(me.name);cov.name=settings.mgr||me.name;cov.tel=settings.mgrTel||'';cov.email=settings.mgrEmail||'';cov.dept=(p&&p.dept)||''}
+function meDefault(){if(!me)return;try{var sv=JSON.parse(localStorage.getItem('cr_cover')||'null');if(sv&&sv.name&&sv.uid===me.id){if(/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name)&&sv.name!==me.name){cov.name=me.name;sv.name=me.name;localStorage.setItem('cr_cover',JSON.stringify(sv))}return}}catch(e){}var p=findP(me.name);cov.name=settings.mgr||me.name;cov.tel=settings.mgrTel||'';cov.email=settings.mgrEmail||'';cov.dept=(p&&p.dept)||''}
 function applySettings(){settings=Object.assign({},DEF,brSet);COMPANY_KEYS.forEach(function(k){if(company[k]!==undefined)settings[k]=company[k]});myMgr();meDefault()}
 /* 담당자·연락처·이메일은 로그인한 사람마다 따로 (2026-12-18 사용자 지시): 지사 settings.mgrs[직원 id] */
-function myMgr(){if(!me)return;var u=(brSet.mgrs||{})[me.id];if(u){settings.mgr=u.mgr||me.name;settings.mgrTel=u.mgrTel||'';settings.mgrEmail=u.mgrEmail||'';return}var p=findP(me.name);settings.mgr=p?pName(p):me.name;settings.mgrTel=p&&p.tel||'';settings.mgrEmail=p&&p.em||''}
+function myMgr(){if(!me)return;var u=(brSet.mgrs||{})[me.id],p=findP(me.name),hasTitle=/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name);if(u){settings.mgr=hasTitle?me.name:(u.mgr||me.name);settings.mgrTel=u.mgrTel||'';settings.mgrEmail=u.mgrEmail||'';return}settings.mgr=hasTitle?me.name:(p?pName(p):me.name);settings.mgrTel=p&&p.tel||'';settings.mgrEmail=p&&p.em||''}
 function newBatch(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 async function put(c,batch){
   c=clean(Object.assign({},c,{updated:Date.now()}));delete c._batch;delete c._undo;delete c._src;
@@ -954,19 +954,39 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 
 /* --- 직원 · 지사 관리 --- */
 function code6(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
+var STAFFROWS=[];
 async function renderStaff(){
   var box=$('#staff-body');box.innerHTML='<div class="empty">불러오는 중…</div>';
   var r=await sb.from('staff').select('id,login_id,name,branch_id,role,user_id,init_code,active,code_tries').eq('branch_id',curBr).order('name');
-  var L=r.data||[],adm=me.role==='admin';
+  var L=r.data||[],adm=me.role==='admin';STAFFROWS=L;
   var roles=adm?['member','branch_admin','admin']:['member','branch_admin'];
   var rows=L.map(function(x){
     var st=!x.active?'<span class="pill end">사용 중지</span>':x.user_id?'<span class="pill done">사용 중</span>':'<span class="pill plan">등록 대기</span> 코드 <span class="code">'+esc(x.init_code||'-')+'</span>';
     var can=adm||x.role!=='admin';
-    return '<tr><td><b>'+esc(x.name)+'</b></td><td class="mono">'+esc(x.login_id)+'</td><td>'+(can&&x.id!==me.id?'<select class="sel" data-strole="'+x.id+'">'+roles.map(function(k){return '<option value="'+k+'"'+(k===x.role?' selected':'')+'>'+ROLE[k]+'</option>'}).join('')+'</select>':esc(ROLE[x.role]))+'</td><td>'+st+'</td><td><div class="acts">'+(can&&x.id!==me.id?'<button class="btn sm" data-streset="'+x.id+'">'+(x.user_id?'비밀번호 초기화':'코드 재발급')+'</button><button class="btn sm" data-stact="'+x.id+'" data-on="'+(x.active?0:1)+'">'+(x.active?'사용 중지':'다시 사용')+'</button>'+(x.user_id?'':'<button class="btn sm danger" data-stdel="'+x.id+'">삭제</button>'):'')+'</div></td></tr>'}).join('');
+    return '<tr><td><b>'+esc(x.name)+'</b>'+(can?'<button type="button" class="btn sm" data-stname="'+esc(x.id)+'" style="margin-left:5px">이름 수정</button>':'')+'</td><td class="mono">'+esc(x.login_id)+'</td><td>'+(can&&x.id!==me.id?'<select class="sel" data-strole="'+x.id+'">'+roles.map(function(k){return '<option value="'+k+'"'+(k===x.role?' selected':'')+'>'+ROLE[k]+'</option>'}).join('')+'</select>':esc(ROLE[x.role]))+'</td><td>'+st+'</td><td><div class="acts">'+(can&&x.id!==me.id?'<button class="btn sm" data-streset="'+x.id+'">'+(x.user_id?'비밀번호 초기화':'코드 재발급')+'</button><button class="btn sm" data-stact="'+x.id+'" data-on="'+(x.active?0:1)+'">'+(x.active?'사용 중지':'다시 사용')+'</button>'+(x.user_id?'':'<button class="btn sm danger" data-stdel="'+x.id+'">삭제</button>'):'')+'</div></td></tr>'}).join('');
   box.innerHTML='<div class="sec" style="margin:0">'+esc(brName(curBr))+' 직원 등록</div><div class="grid">'+F('ns-name','이름','',{})+F('ns-id','아이디 (사번 8자리)','',{ph:'사번 8자리 숫자'})+F('ns-role','권한','member',{type:'select',opts:roles.map(function(k){return [k,ROLE[k]]})})+'<div class="fld" style="justify-content:flex-end"><button class="btn pri" id="b-nsadd">등록하고 코드 받기</button></div></div>'
    +'<div class="empty">등록하면 사번과 별도로 <b>처음 등록 코드</b>(6자리 숫자)가 나옵니다. 직원에게 아이디와 코드를 알려 주면, 직원이 「처음 등록」에서 직접 비밀번호를 정합니다. 비밀번호를 잊으면 「비밀번호 초기화」로 새 코드를 주세요.</div>'
+   +(adm?'<div class="fld"><label for="st-rename-bulk">직원 이름·직책 일괄 수정</label><textarea id="st-rename-bulk" rows="4" placeholder="기존 이름, 변경할 이름 (한 줄에 한 명)"></textarea><button type="button" class="btn pri" id="b-strename">이름 일괄 저장</button></div>':'')
    +'<div class="tbl stb" style="box-shadow:none"><table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>상태</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">등록된 직원이 없습니다</td></tr>')+'</tbody></table></div>'
    +(adm?'<div class="sec">지사 추가 (전체 관리자)</div><div class="grid">'+F('nb-name','지사명','',{ph:'예) 부산지사'})+F('nb-team','소속 사업팀','',{ph:'예) 부산사업팀'})+'<div class="fld full"><button class="btn" id="b-nbadd">지사 추가</button><span class="h">지금 지사 '+branches.length+'곳: '+esc(branches.map(function(b){return b.name}).join(', '))+'</span></div></div>':'')}
+async function staffRename(rows){
+  var ok=0,failed=[];
+  for(var p of rows){var x=p[0],n=p[1];if(!n||n===x.name)continue;
+    try{var r=await sb.from('staff').update({name:n}).eq('id',x.id).eq('branch_id',curBr).select('id,name');if(r.error||!r.data||r.data.length!==1)throw Error('save');ok++;
+      if(me.id===x.id){var old=me.name;me.name=n;myMgr();if(!cov.name||cov.name===old||recipientName(cov.name)===old){cov.name=settings.mgr;saveCov()}userBar()}
+    }catch(e){failed.push(x.name)}
+  }
+  toast(ok+'명 이름 수정 완료'+(failed.length?' · 실패 '+failed.join(', '):''),6000);renderStaff();render();
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-stname],#b-strename');if(!t||!me||!isMgr())return;
+  if(t.dataset.stname){var x=STAFFROWS.find(function(v){return String(v.id)===t.dataset.stname});if(!x||(me.role!=='admin'&&x.role==='admin'))return;var n=prompt('직책을 포함한 이름',x.name);if(n&&n.trim())staffRename([[x,n.trim()]]);return}
+  if(me.role!=='admin')return;
+  var lines=document.getElementById('st-rename-bulk').value.trim().split(/\r?\n/),rows=[],bad=[],seen=new Set();
+  lines.filter(Boolean).forEach(function(line){var a=line.split(',').map(function(v){return v.trim()}),hits=STAFFROWS.filter(function(x){return x.name===a[0]||x.name.replace(/\s+(지사장|서비스팀장|파트장|프로)$/,'')===a[0]});if(a.length!==2||!a[1]||hits.length!==1||seen.has(hits[0].id)){bad.push(line);return}seen.add(hits[0].id);rows.push([hits[0],a[1]])});
+  if(bad.length||!rows.length){toast('이름을 확인해 주세요: '+bad.join(' / '));return}
+  if(confirm(rows.map(function(p){return p[0].name+' → '+p[1]}).join('\n')+'\n이름만 변경할까요?')){t.disabled=true;staffRename(rows)}
+});
 async function addStaff(){
   var n=$('#f-ns-name').value.trim(),id=$('#f-ns-id').value.trim(),role=$('#f-ns-role').value;
   if(!n||!id){toast('이름과 사번을 입력하세요');return}
