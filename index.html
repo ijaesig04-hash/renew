@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220680000">
+<meta name="renew-ver" content="20261220690000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -744,9 +744,9 @@ async function subRec(ids,kind,how,ev,what){ids=(ids||[]).slice();if(!ids.length
   var bt=ids.length>1?newBatch():null;for(var j=0;j<ids.length;j++){var c0=contracts.find(function(x){return x.id===ids[j]});if(c0&&stOf(c0)==='plan'){try{await put(Object.assign({},c0,{status:'quote'}),bt)}catch(e){}}}
   toast('견적 제출 이력에 남겼어요');return true}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#b-subok,#b-subno');if(!t)return;subEnd(t.id==='b-subok')});
-async function addChange(row){row.branch_id=curBr;var r=await sb.from('contract_changes').insert(row).select();if(r.error){toast('변경 이력을 남기지 못했습니다');return false}(r.data||[row]).forEach(function(x){(CH[x.contract_id]=CH[x.contract_id]||[]).push(x)});sortHist();return true}
+async function addChange(row){var branch=curBr;row.branch_id=branch;try{var r=await sb.from('contract_changes').insert(row).select();if(r.error||!r.data||r.data.length!==1){toast('변경 이력 저장을 확인하지 못했습니다');return false}if(curBr===branch){r.data.forEach(function(x){(CH[x.contract_id]=CH[x.contract_id]||[]).push(x)});sortHist()}return true}catch(e){toast('변경 이력을 남기지 못했습니다');return false}}
 var qSaving=false;
-function qEditFooter(){var b=$('#b-save');if(b)b.textContent=qEdit?'이력 저장':'저장'}
+function qEditFooter(){var b=$('#b-save');if(b)b.textContent=qEdit?'이력 저장':'저장';['#b-savesend','#b-editdoc','#b-qdoc','#b-del'].forEach(function(k){var el=$(k);if(el)el.disabled=!!qEdit||editSaving})}
 async function saveQEdit(id,cid){
   if(qSaving)return false;var d0=$('#f-qe-d'),old=(QH[cid]||[]).find(function(x){return String(x.id)===String(id)});
   if(!d0||!old||!canQ(old)){toast('수정할 견적 이력 또는 권한을 확인해 주세요');return false}
@@ -760,7 +760,7 @@ async function saveQEdit(id,cid){
     QH[cid]=(QH[cid]||[]).map(function(x){return String(x.id)===String(id)?r.data[0]:x});sortHist();qEdit='';qEditFooter();toast('견적 제출 이력을 저장했습니다');refreshRec(cid);
     var rec=$('#rec');if(rec)rec.scrollIntoView({block:'start',behavior:'auto'});return true;
   }catch(e){toast('이력을 저장하지 못했습니다. 다시 시도해 주세요');return false}
-  finally{qSaving=false;if(btn)btn.disabled=false;if(inline)inline.disabled=false}
+  finally{qSaving=false;if(btn)btn.disabled=false;if(inline)inline.disabled=false;qEditFooter()}
 }
 async function delRec(tbl,id,cid){try{var r=await sb.from(tbl).delete().eq('id',id).eq('contract_id',cid).eq('branch_id',curBr).select('id');if(r.error||!r.data||r.data.length!==1){toast('삭제하지 못했습니다. 권한을 확인해 주세요');return}var M=tbl==='quotes'?QH:CH;M[cid]=(M[cid]||[]).filter(function(x){return String(x.id)!==String(id)});if(String(qEdit)===String(id)){qEdit='';qEditFooter()}toast('지웠습니다');refreshRec(cid)}catch(e){toast('삭제하지 못했습니다. 다시 시도해 주세요')}}
 function qTable(cid){
@@ -3261,7 +3261,7 @@ window.addEventListener('popstate',function(){
   if(Date.now()-BKX<2500){history.back();return}
   BKX=Date.now();toast('뒤로 가기를 한 번 더 누르면 앱이 닫혀요',2500);bkGuard()});
 /* 창 바깥(어두운 곳)을 '눌렀다 뗀' 경우만 닫기 — 칸 안에서 글자를 끌어 선택하다 바깥에서 놓으면 닫히지 않게 */
-var ovDown=null,ovBack=0,OVKEEP=/^ov-(prev|edit|bulk|rnd|imp|rep|cof)$/;window.addEventListener('focus',function(){ovBack=Date.now()});document.addEventListener('visibilitychange',function(){ovBack=Date.now()});document.addEventListener('mousedown',function(e){ovDown=e.target});document.addEventListener('touchstart',function(e){ovDown=e.target},{passive:true});
+var ovDown=null,ovBack=0,OVKEEP=/^ov-(prev|edit|bulk|rnd|imp|rep|cof|sub)$/;window.addEventListener('focus',function(){ovBack=Date.now()});document.addEventListener('visibilitychange',function(){ovBack=Date.now()});document.addEventListener('mousedown',function(e){ovDown=e.target});document.addEventListener('touchstart',function(e){ovDown=e.target},{passive:true});
 document.addEventListener('click',function(e){
   var dr0=e.target.closest&&e.target.closest('tr[data-docx]');if(dr0&&e.target.closest('[data-docup]'))dr0=null;if(dr0&&!e.target.closest('button')){openDoc(dr0.dataset.docx);return}
   var cr0=e.target.closest&&e.target.closest('[data-cvo]');if(cr0){cvF.open=cvF.open===cr0.dataset.cvo?null:cr0.dataset.cvo;renderCv();return}
@@ -3478,7 +3478,7 @@ document.addEventListener('change',function(e){
   if(t.closest&&t.closest('#edit-body'))qRender();
 });
 document.addEventListener('focusout',function(e){var t=e.target;if(t.classList&&t.classList.contains('m')&&t.tagName==='INPUT'){var n=num(t.value);t.value=n?won(n):''}});
-document.addEventListener('keydown',function(e){if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&$('.pdsc')&&$('#ov-pd').classList.contains('on')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){pdShow(e.key==='ArrowRight'?1:-1);return}if(e.key==='Enter'&&!$('#login').hidden&&e.target.closest&&e.target.closest('#lgform')){e.preventDefault();doLogin();return}if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(function(o){o.classList.remove('on')})});
+document.addEventListener('keydown',function(e){if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&$('.pdsc')&&$('#ov-pd').classList.contains('on')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){pdShow(e.key==='ArrowRight'?1:-1);return}if(e.key==='Enter'&&!$('#login').hidden&&e.target.closest&&e.target.closest('#lgform')){e.preventDefault();doLogin();return}if(e.key==='Escape'){var os=BKO.filter(function(o){return o.isConnected&&o.classList.contains('on')}),o=os[os.length-1];if(o){var cb=o.querySelector('.mh [data-close]')||o.querySelector('[data-close]');if(cb)cb.click();else if(o.id==='ov-sub')subEnd(false);else close(o.id)}}});
 document.querySelectorAll('[data-logo]').forEach(function(i){i.src=LOGO});
 artReady.then(function(){var L=$('#login');if(L){L.style.backgroundImage='url('+IMG.art2+')';L.style.backgroundRepeat='no-repeat';L.style.backgroundPosition='left bottom';L.style.backgroundSize='min(620px,100%) auto'}});
 render();
