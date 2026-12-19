@@ -3612,16 +3612,35 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
    if(b)b.hidden=!(mobile||window.__bip);
    if(!mobile||prompting)return;
    if(window.__bip){steps.hidden=true;go.textContent='앱 설치하기'}
-   if(!dismissed)g.hidden=false;
+   if(!dismissed){g.hidden=false;if(!window.__bip&&embedded)showFallback(false)}
  }
  window.refreshInstallGuide=refresh;
+ function showFallback(openExternal){
+   dismissed=false;g.hidden=false;steps.hidden=false;
+   if(embedded){
+     steps.textContent='외부 브라우저가 열리지 않으면 우측 상단 메뉴 → 다른 브라우저로 열기';
+     go.textContent='외부 브라우저로 열기';
+     if(openExternal){
+       var url=location.href;
+       try{
+         if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url)}
+         else if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\\/\\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end'}
+         else{window.open(url,'_blank')}
+       }catch(e){}
+     }
+   }else{
+     steps.textContent=ios?'Safari 공유 버튼 → 홈 화면에 추가':'브라우저 메뉴(⋮ 또는 ☰) → 앱 설치 또는 홈 화면 추가';
+     go.textContent='확인';
+   }
+ }
  window.installDashboard=async function(){
    if(standalone()||installed){done();return}
    if(prompting)return;
+   if(!embedded&&!window.__bip&&go.textContent==='확인'){dismissed=true;g.hidden=true;return}
    if(window.__bip){var p=window.__bip;window.__bip=null;prompting=true;go.disabled=true;g.hidden=true;
      try{await p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted'){done();return}dismissed=true}catch(e){dismissed=false}
-     finally{prompting=false;go.disabled=false;refresh()}return}
-   if(mobile){dismissed=false;refresh();steps.textContent=embedded?'외부 브라우저로 열고 앱 설치를 눌러 주세요.':ios?'Safari 공유 버튼 → 홈 화면에 추가':'브라우저 메뉴(⋮ 또는 ☰) → 앱 설치 또는 홈 화면 추가';steps.hidden=false;go.textContent='앱 설치하기'}
+     finally{prompting=false;go.disabled=false;refresh()}if(!installed&&!dismissed)showFallback(false);return}
+   showFallback(true);
  };
  go.addEventListener('click',window.installDashboard);
  later.addEventListener('click',function(){dismissed=true;g.hidden=true});
