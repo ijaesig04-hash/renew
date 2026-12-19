@@ -3604,15 +3604,16 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
  var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),mobile=ios||/Android|Mobile/i.test(ua),embedded=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
  var g=document.getElementById('mobile-install-guide'),steps=document.getElementById('ig-steps'),go=document.getElementById('ig-install'),later=document.getElementById('ig-later'),b=document.getElementById('b-install'),dismissed=false,installed=false,prompting=false;
  function standalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches}
- try{installed=localStorage.getItem('cr_pwa_installed')==='1'}catch(e){}
- function done(){installed=true;g.hidden=true;if(b)b.hidden=true;try{localStorage.setItem('cr_pwa_installed','1')}catch(e){}}
+ // Only a confirmed installation or standalone launch suppresses the guide.
+ try{installed=localStorage.getItem('cr_pwa_installed_v2')==='1'}catch(e){}
+ function done(){installed=true;g.hidden=true;if(b)b.hidden=true;try{localStorage.setItem('cr_pwa_installed_v2','1')}catch(e){}}
  function refresh(){
    if(standalone()){done();return}
    if(installed){g.hidden=true;if(b)b.hidden=true;return}
    if(b)b.hidden=!(mobile||window.__bip);
    if(!mobile||prompting)return;
    if(window.__bip){steps.hidden=true;go.textContent='앱 설치하기'}
-   if(!dismissed){g.hidden=false;if(!window.__bip&&embedded)showFallback(false)}
+   if(!dismissed){g.hidden=false;if(!window.__bip)showFallback(false)}
  }
  window.refreshInstallGuide=refresh;
  function showFallback(openExternal){
@@ -3630,20 +3631,22 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
      }
    }else{
      steps.textContent=ios?'Safari 공유 버튼 → 홈 화면에 추가':'브라우저 메뉴(⋮ 또는 ☰) → 앱 설치 또는 홈 화면 추가';
-     go.textContent='확인';
+     go.textContent='앱 설치 다시 시도';
    }
  }
  window.installDashboard=async function(){
    if(standalone()||installed){done();return}
    if(prompting)return;
-   if(!embedded&&!window.__bip&&go.textContent==='확인'){dismissed=true;g.hidden=true;return}
+   dismissed=false;
    if(window.__bip){var p=window.__bip;window.__bip=null;prompting=true;go.disabled=true;g.hidden=true;
-     try{await p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted'){done();return}dismissed=true}catch(e){dismissed=false}
+     try{await p.prompt();var c=await p.userChoice;if(c&&c.outcome==='accepted'){steps.textContent='설치 완료를 기다리는 중입니다.';steps.hidden=false;return}dismissed=false}catch(e){dismissed=false}
      finally{prompting=false;go.disabled=false;refresh()}if(!installed&&!dismissed)showFallback(false);return}
    showFallback(true);
  };
  go.addEventListener('click',window.installDashboard);
- later.addEventListener('click',function(){dismissed=true;g.hidden=true});
+ later.addEventListener('click',function(){dismissed=true;g.hidden=true;setTimeout(function(){if(!installed&&!standalone()){dismissed=false;refresh()}},60000)});
+ function resume(){if(document.visibilityState==='hidden'||installed||prompting)return;dismissed=false;refresh()}
+ document.addEventListener('visibilitychange',resume);window.addEventListener('pageshow',resume);window.addEventListener('focus',resume);
  window.addEventListener('appinstalled',done);
  try{matchMedia('(display-mode: standalone)').addEventListener('change',function(e){if(e.matches)done()})}catch(e){}
  if(standalone())done();else if(mobile)refresh();
