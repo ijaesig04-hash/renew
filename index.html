@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220620000">
+<meta name="renew-ver" content="20261220630000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1235,7 +1235,7 @@ function rnPct(a,b){return a?Math.round((b-a)/a*1000)/10:0}
 function rnResTxt(r){if(!r||!r.res)return '';var x=RNR[r.res];return '<span class="rnres" style="--rc:'+x[1]+'">'+x[0]+(r.res==='same'?'':' '+(r.pct>0?'+':'')+r.pct+'%')+'</span>'}
 async function rnPut(c,y,patch,extra){var rn=Object.assign({},c.rn||{});rn[y]=Object.assign({},rn[y]||{},patch,{at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,extra||{},{rn:rn}))}
 function rnPlan(y){var t=new Date(),ym=t.getFullYear()*12+t.getMonth(),P=[[y-1,10,'11~12월','견적 요청 받기'],[y,0,'1월','견적 제출'],[y,1,'2월','서류 · 계약'],[y,2,'3월 1일','새 계약 시작']];return '<div class="rnplan"><b>재계약 일정</b><div>'+P.map(function(p,i){var a=p[0]*12+p[1],e=i===0?a+1:a,on=ym>=a&&ym<=e;return '<span class="'+(on?'on':ym>e?'ok':'')+'"><i>'+p[2]+'</i>'+p[3]+'</span>'}).join('')+'</div></div>'}
-function rnTo(c){return agTo(c.name)}
+function rnTo(c){return agTo(c.name,c)}
 function rnTitle(c){return c.title||(c.name+' 시스템 경비 용역')}
 /* 검색칸 한글 조합 지키기 (2026-12-19 재식 님 '북서울 치면 ㅂㅡㄱ…'): 다시 그릴 때 입력 중인 검색칸은 그대로 두고 둘레만 바꿈 */
 function keepIn(box,html,id){var live=box.querySelector('#'+id);if(!live||document.activeElement!==live){box.innerHTML=html;return}
@@ -1286,9 +1286,11 @@ function agWhen(t){var d=new Date(t);if(isNaN(d))return '';return String(d.getMo
 function agPub(c){var t=(c.kind||'')+' '+(c.ind||'')+' '+(c.name||''),k=rnCatOf(c);return k==='학교'||k==='대학교'||/관공서|공공기관|교육청|시청|구청|군청|도청|주민센터|행정복지센터|보건소|경찰|소방|우체국|법원|검찰|세무서|공단|도서관|청사|의회/.test(t)}
 function agVx(i,c,n){n=+n||0;var p=i.vat?i.vat==='in':(c?agPub(c):true);return p?n:Math.round(n/1.1)}
 function agVl(i,c){return (i.vat?i.vat==='in':(c?agPub(c):true))?'부가세 포함':'부가세 별도'}
-function agTo(n){return String(n||'').trim().replace(/\s*귀하$/,'').replace(/(학교|유치원)장$/,'$1')+' 귀하'}
+function recipientName(n){return String(n||'').trim().replace(/\s*(귀하|귀중)$/,'').replace(/(학교|유치원)장$/,'$1').trim()}
+function recipientHonor(c,n){c=c||{};n=String(n==null?c.name||'':n).trim();var explicit=n.match(/\s*(귀하|귀중)$/);if(explicit)return explicit[1];if(c.recipientType==='person')return '귀하';if(c.recipientType==='org')return '귀중';return /^(개인|개인 고객|개인고객)$/.test(String(c.kind||''))?'귀하':'귀중'}
+function agTo(n,c){return recipientName(n)+' '+recipientHonor(c,n)}
 function agCn4(c){var d=String((c&&c.contractNo)||'').replace(/[^\dA-Za-z]/g,'');return d.slice(-4)}
-function agMsg(c,a){var i=a.info||{},br=i.br||'',v0=agVx(i,c,i.s0),v1=agVx(i,c,i.s1),d=v1-v0,cn=i.cn4||agCn4(c),nm=agTo(i.to||c.name).replace(/ 귀하$/,''),e=String(i.eff||''),ek=e.length>=10?e.slice(0,4)+'년 '+(+e.slice(5,7))+'월 '+(+e.slice(8,10))+'일':dot(e);nm=nm+' 고객님';
+function agMsg(c,a){var i=a.info||{},br=i.br||'',v0=agVx(i,c,i.s0),v1=agVx(i,c,i.s1),d=v1-v0,cn=i.cn4||agCn4(c),nm=recipientName(i.to||c.name),e=String(i.eff||''),ek=e.length>=10?e.slice(0,4)+'년 '+(+e.slice(5,7))+'월 '+(+e.slice(8,10))+'일':dot(e);nm=nm+' 고객님';
   return '안녕하세요, '+nm+'.\n에스원 '+br+' 담당 '+(i.mgr||'')+'입니다.\n늘 에스원을 믿고 이용해 주셔서 진심으로 감사드립니다.\n\n다름이 아니오라, 최근 물가 상승으로 인해 인건비와 장비 유지비가 올라 부득이하게 월 서비스료 조정 안내를 드리게 되었습니다. 너른 양해 부탁드립니다.\n\n'+(cn?'· 계약번호 끝자리: '+cn+'\n':'')+'· 현재: 월 '+won(v0)+'원\n· 조정 후: 월 '+won(v1)+'원 ('+(d>0?'+':d<0?'−':'')+won(d)+'원)\n· 적용일: '+ek+'부터\n('+agVl(i,c)+')\n\n편하실 때 아래 안내문을 한번 살펴봐 주시고, 동의 여부를 눌러 주시면 감사하겠습니다.\n'+AGURL+'?t='+a.token+'\n(로그인이나 개인정보 입력 없이 바로 보실 수 있어요.)\n\n혹시 링크가 염려되시면 이 메시지에 편하게 답장 주시거나 저에게 전화 주셔도 괜찮습니다. 에스원 대표전화 1588-3112로도 확인하실 수 있습니다.\n\n궁금하신 점은 언제든 말씀해 주세요. 감사합니다.\n'+(i.mgr||'')+' 드림'+(i.tel?' ('+i.tel+')':'')}
 function agNext(){var d=new Date();return isoD(new Date(d.getFullYear(),d.getMonth()+1,1))}
 function openAgr(ids,g){var y=g?'G':rnYear();AGB={ids:ids.slice(),rows:{},y:y,eff:g?agNext():y+'-03-01'};
@@ -1317,7 +1319,7 @@ async function agKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderAgr();var 
   try{await kkLoad()}catch(x){toast('카카오 기능을 불러오지 못했어요. 인터넷 연결을 확인하거나 📋 카톡 문구 복사를 써 주세요',5000);return}
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요. 키를 다시 확인해 주세요 ('+(x&&x.message||x)+')',6000);return}
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요 ('+(Kakao.VERSION||'')+'). 📋 카톡 문구 복사를 써 주세요',6000);return}
-  var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=agTo(i.to||c.name).replace(/ 귀하$/,'');nm=nm+' 고객님';
+  var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=recipientName(i.to||c.name);nm=nm+' 고객님';
   var img=AGURL.replace(/agree\.html$/,'og-agree.png?v=2');
   try{Kakao.Share.sendDefault({objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내',description:nm+', 안내 공문을 보내 드립니다. 아래 버튼을 눌러 확인해 주세요.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 확인하기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
 function agVn(c,R,a){var i=(a&&a.info)||{},l=agVl(i,c);return '<span class="agvn">고객 안내: '+l+(l==='부가세 별도'&&R.s1?' · 월 '+won(agVx(i,c,R.s0))+' → '+won(agVx(i,c,R.s1))+'원':'')+'</span>'}
@@ -1356,7 +1358,7 @@ async function prMake(){var L=PRB.ids.map(function(id){return contracts.find(fun
   for(var i=0;i<rows.length;i+=200){var r=await sb.from('consents').insert(rows.slice(i,i+200));if(r.error){toast('링크를 만들지 못했어요');if(bt)bt.disabled=false;return}}
   rows.forEach(function(x){PRL[x.contract_id]=x;x.created_by=me&&me.user_id;AGA.unshift(x)});toast(rows.length+'곳 제안서 링크를 만들었어요');renderPr();render()}
 function prJo(w){var ch=String(w||'').trim().slice(-1),cd=ch.charCodeAt(0);if(cd>=0xAC00&&cd<=0xD7A3)return (cd-0xAC00)%28?'을':'를';return /[013678LMNlmn]$/.test(ch)?'을':'를'}
-function prNm(c,i){var nm=agTo(i.to||c.name).replace(/ 귀하$/,'');return nm+' 고객님'}
+function prNm(c,i){var nm=recipientName(i.to||c.name);return nm+' 고객님'}
 function smsRow(c,k){var n=mobOf(c)||String(c.ctel||'').replace(/[^0-9-]/g,'');return '<span class="agsm"><input type="tel" inputmode="tel" data-smsn="'+esc(c.id)+'" value="'+esc(n?telFmt(n):'')+'" placeholder="고객 휴대폰 번호 (없으면 직접 입력)" aria-label="'+esc(c.name)+' 휴대폰 번호"><button type="button" class="btn sm" data-sms="'+esc(c.id)+'" data-smsk="'+k+'">📱 문자로 보내기</button><button type="button" class="btn sm smcopy" data-smscp="'+esc(c.id)+'" data-smsk="'+k+'">📋 문자 문구 복사</button></span>'}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-smscp]');if(!t)return;
   var c=contracts.find(function(x){return x.id===t.dataset.smscp}),a=c&&(t.dataset.smsk==='pr'?PRL[c.id]:agOf(c,AGB.y));if(!a){toast('링크를 먼저 만들어 주세요');return}
@@ -1429,7 +1431,7 @@ document.addEventListener('click',async function(e){var t=e.target.closest&&e.ta
   if(t.id==='b-alperm'){try{await Notification.requestPermission()}catch(x){}renderAl();return}});
 setInterval(function(){if(loaded&&document.visibilityState==='visible')loadAgr(1).then(function(){if(tab==='rn'||tab==='c')render()})},60000);
 function agInfo(c,R,eff,yr,i){var br=brName(curBr)||'',s=settings||{},nb=/북서울/.test(br),dt=isoD().replace(/-/g,'');
-  return {to:c.name,vat:agPub(c)?'in':'ex',cn4:agCn4(c),s0:R.s0,s1:R.s1,eff:eff,yr:yr,br:br,mgr:s.mgr||(me&&me.name)||'',tel:s.mgrTel||'',main:'1588-3112',addr:s.brAddr||(nb?'서울시 도봉구 도봉로 699 농협동지점 2층':''),fax:s.brFax||(nb?'(02) 999-0680':''),no:'제'+dt+'-'+String((i||0)+1).padStart(2,'0')+'호',dt:isoD()}}
+  return {to:recipientName(c.name),recipientType:recipientHonor(c,c.name)==='귀하'?'person':'org',vat:agPub(c)?'in':'ex',cn4:agCn4(c),s0:R.s0,s1:R.s1,eff:eff,yr:yr,br:br,mgr:s.mgr||(me&&me.name)||'',tel:s.mgrTel||'',main:'1588-3112',addr:s.brAddr||(nb?'서울시 도봉구 도봉로 699 농협동지점 2층':''),fax:s.brFax||(nb?'(02) 999-0680':''),no:'제'+dt+'-'+String((i||0)+1).padStart(2,'0')+'호',dt:isoD()}}
 async function agMan(c){var y=AGB.y,a=agOf(c,y),eff=($('#f-agd')&&$('#f-agd').value)||AGB.eff,R=AGB.rows[c.id];
   if(!a&&(!R.s0||!R.s1||R.s0===R.s1)){toast('현재 월과 조정 후 월 금액을 먼저 넣어 주세요');renderAgr();return}
   var yr=a?a.yr:(y==='G'?+eff.slice(0,4):y),info=a?Object.assign({},a.info,{cn4:(a.info||{}).cn4||agCn4(c)}):agInfo(c,R,eff,yr,0);info.manual=1;
@@ -2089,7 +2091,7 @@ function openEdit(id){
    sec(3,'고객 · 계약 기본정보','','<button type="button" class="btn sm qrst" id="b-qrst" title="이 창에 입력한 칸을 모두 비웁니다">↺ 입력 초기화</button>')+'<div class="grid g3">'+
    (id?F('name','고객명(계약처)',c.name||'',{req:1,full:1}):'<div class="fld full"><label for="f-name">고객명(계약처) 선택 <span class="req">*</span></label><input id="f-name" list="mlist" autocomplete="off" placeholder="이름이나 고객코드를 입력해 목록에서 고르세요">'+masterList()+'<span class="h">이름 · 고객코드 · 계약번호 중 하나만 쳐도 저장된 정보가 모두 불러와져요. 처음 넣는 곳은 한 번만 입력하면 다음부터 자동이에요.</span><div class="note" id="pickInfo" hidden style="background:var(--ok-bg);color:var(--ok)"></div></div>')+
    F('contractNo','계약번호',c.contractNo||'',{req:1})+F('qdate','견적일',c.qdate||'',{type:'date',req:1})+'<div class="fld"><label for="f-qby">견적 제출자 <span class="h" style="display:inline">· 로그인한 사람 자동</span></label><input id="f-qby" readonly tabindex="-1" value="'+esc((settings.mgr||(me&&me.name)||'')+(settings.mgrTel?' · '+settings.mgrTel:''))+'" style="background:var(--sf2);color:var(--ink,#222);font-weight:700"></div>'+
-   F('cperson','고객 담당자',c.cperson||'',{ph:'예) 행정실장'})+F('ctel','고객 연락처',c.ctel||'',{tel:1,ph:'02-000-0000'})+F('email','메일 주소',c.email||'',{type:'email',ph:'예) office@school.go.kr'})+
+   F('recipientType','문서 수신 대상',c.recipientType||'',{type:'select',opts:[['','자동 (기본 귀중)'],['org','기관·법인·단체 (귀중)'],['person','개인 (귀하)']]})+F('cperson','고객 담당자',c.cperson||'',{ph:'예) 행정실장'})+F('ctel','고객 연락처',c.ctel||'',{tel:1,ph:'02-000-0000'})+F('email','메일 주소',c.email||'',{type:'email',ph:'예) office@school.go.kr'})+
    '</div><details class="xinfo"><summary>추가 정보 <span>영업담당 · 계약 기간 · 변경 적용일 · 공사명 · 주소 · 업종 · 진행 상태 등</span></summary><div class="grid g3">'+
    F('start','계약 시작일',c.start||'',{type:'date'})+
    F('months','계약 기간',c.months||12,{type:'select',opts:monthsOpts(c.months||12)})+
@@ -2193,7 +2195,7 @@ async function saveEdit(then){NQ=0;pdQ=null;
   var name=g('name');if(!name){toast('계약처명을 입력하세요');$('#f-name').focus();return}
   var old=editId?contracts.find(function(x){return x.id===editId}):null;
   var c=Object.assign({},old||{id:uid()});
-  c.name=name;c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
+  c.name=name;c.recipientType=g('recipientType');c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
   c.addr=g('addr');c.quoteNo=g('quoteNo');c.qdate=g('qdate');c.title=g('title');c.months=parseInt(g('months'),10)||12;c.structure=g('structure');
   c.svcList=amt('p-svc');c.instList=amt('p-inst');c.equip=amt('equip');c.equipList=amt('p-equip');
   var pc=document.querySelector('#pcat [data-pcat][aria-pressed="true"]');c.pcat=pc?pc.dataset.pcat:'';c.pvar=c.pcat&&PCAT[c.pcat].vars?g('pvar'):'';c.bellKind=c.pcat&&!c.pvar?g('bellKind'):'';c.bellMode=c.pcat?g('bellMode'):'';c.bellNote=g('bellNote');c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
@@ -2565,7 +2567,7 @@ function spyLtr(c,gm){var d=bellD(c),s=settings||{},br=brName(curBr)||'',nb=/북
   var adr0=s.brAddr||(nb?'서울시 도봉구 도봉로 699 농협동지점 2층':''),fax=s.brFax||(nb?'(02) 999-0680':''),main=d.main||'1588-3112';
   var D=function(k,t,r){return '<div class="ds"><span>-</span><span>'+(k?'<u'+(r?' class="r"':'')+'>'+k+' :</u> ':'')+t+'</span></div>'};
   return '<section class="pg ltr"><div class="lh"><span class="lg">에스원</span><div class="ad">'+(adr0?'('+esc(adr0)+', (주)에스원) '+esc(br):'(주)에스원 '+esc(br))+'<br>TEL : '+esc(main)+(fax?'&nbsp;&nbsp;&nbsp; FAX : '+esc(fax):'')+'</div></div><div class="lr"></div>'
-   +'<div class="mt"><b>에 스 원</b><span>제'+esc(dt)+'-01호</span><b>발신일자</b><span>'+esc(dd)+'</span><b>수 신</b><span>'+esc(agTo(to))+'</span><b class="sj">제 목</b><span class="sj">학교 안전 강화(몰카탐지 점검 · 시스템 보강) 및 월 서비스료 조정 안내 件</span></div>'
+   +'<div class="mt"><b>에 스 원</b><span>제'+esc(dt)+'-01호</span><b>발신일자</b><span>'+esc(dd)+'</span><b>수 신</b><span>'+esc(agTo(to,c))+'</span><b class="sj">제 목</b><span class="sj">학교 안전 강화(몰카탐지 점검 · 시스템 보강) 및 월 서비스료 조정 안내 件</span></div>'
    +'<ol class="in"><li><span>1.</span><span>귀교의 발전과 학생들의 안전한 학교생활을 진심으로 기원합니다.</span></li><li><span>2.</span><span>「학교 안전 강화 서비스」를 아래와 같이 안내드리니 검토하여 주시기 바랍니다.</span></li></ol>'
    +'<div class="dm">- 다 음 -</div>'
    +'<h5>1. 추진 배경</h5>'+D('','당사는 최근 학교 내 강력사건과 불법촬영 우려가 이어지는 점을 고려하여, 학생과 교직원이 안심할 수 있도록 불법촬영 정기점검과 보안시스템(비상벨 · CCTV · 출입통제) 보강이 필요하다고 판단하였습니다.')
@@ -2680,13 +2682,13 @@ function docWork(c){
   var svcTxt=c.svc?kor(c.svc)+'원정':'無원정',instTxt=c.inst?kor(c.inst)+'원정':'無원정';
   var det=has?'<h3>설치비 산출 내역</h3><table><tr><th>자재비</th><td class="r">₩ '+won(k.mat||0)+'</td></tr><tr><th>노무비</th><td class="r">₩ '+won(k.labor||0)+'</td></tr><tr><th>경비</th><td class="r">₩ '+won(k.exp||0)+'</td></tr><tr><th>일반관리비</th><td class="r">₩ '+won(k.admin||0)+'</td></tr></table><p class="fine">* 총 설치비는 천원 미만 절사하여 표기됩니다.</p>':'';
   var head=[['견적번호',c.quoteNo],['견적일',dot(c.qdate)||ymd()],['공사명',c.title||c.name],['계약번호',c.contractNo]].filter(function(r){return r[1]});
-  return '<section class="pg"><h1>견 적 서</h1><table><tr><th>수 신</th><td colspan="1"><b style="font-size:16px">'+esc(c.name)+'</b> 귀중</td></tr>'+head.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+esc(r[1])+'</td></tr>'}).join('')+'<tr><th>견적자</th><td>'+esc(s.co)+' · 대표이사 '+esc(s.ceo)+(s.coAddr?'<br>'+adr(s.coAddr):'')+'</td></tr></table><p class="intro" style="margin-top:16px">하기와 같이 정히 견적합니다.</p><table><tr><th>서 비 스 료<br><span style="font-weight:400;font-size:12px">(월, VAT 포함)</span></th><td><span class="amt">'+svcTxt+'</span><br>[ ₩ '+won(c.svc||0)+' ]</td></tr><tr><th>설 치 비<br><span style="font-weight:400;font-size:12px">(VAT 포함)</span></th><td><span class="amt">'+instTxt+'</span><br>[ ₩ '+won(c.inst||0)+' ]</td></tr></table>'+det+itemsTable(c)+'<h3>견적 조건</h3><ol><li>납기 : '+esc(s.due)+'</li><li>유효기간 : '+esc(s.valid)+'</li><li>대금지불조건 : '+esc(s.payTerm)+'</li><li>무상 A/S 기간 : '+esc(s.as)+'</li><li>부가가치세 포함 금액임</li></ol>'+signBlock()+'</section>'}
+  return '<section class="pg"><h1>견 적 서</h1><table><tr><th>수 신</th><td colspan="1"><b style="font-size:16px">'+esc(recipientName(c.name))+'</b> '+recipientHonor(c,c.name)+'</td></tr>'+head.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+esc(r[1])+'</td></tr>'}).join('')+'<tr><th>견적자</th><td>'+esc(s.co)+' · 대표이사 '+esc(s.ceo)+(s.coAddr?'<br>'+adr(s.coAddr):'')+'</td></tr></table><p class="intro" style="margin-top:16px">하기와 같이 정히 견적합니다.</p><table><tr><th>서 비 스 료<br><span style="font-weight:400;font-size:12px">(월, VAT 포함)</span></th><td><span class="amt">'+svcTxt+'</span><br>[ ₩ '+won(c.svc||0)+' ]</td></tr><tr><th>설 치 비<br><span style="font-weight:400;font-size:12px">(VAT 포함)</span></th><td><span class="amt">'+instTxt+'</span><br>[ ₩ '+won(c.inst||0)+' ]</td></tr></table>'+det+itemsTable(c)+'<h3>견적 조건</h3><ol><li>납기 : '+esc(s.due)+'</li><li>유효기간 : '+esc(s.valid)+'</li><li>대금지불조건 : '+esc(s.payTerm)+'</li><li>무상 A/S 기간 : '+esc(s.as)+'</li><li>부가가치세 포함 금액임</li></ol>'+signBlock()+'</section>'}
 function sqCover(c,to,dt){
   var s=settings,d=pd(String(dt||'').replace(/\./g,'-'))||pd(dt)||new Date();if(isNaN(d))d=new Date();
   var cn=String(s.co||'에스원').replace(/^\(?주식회사\)?\s*|\s*\(?주식회사\)?$/g,'')||'에스원',br=String(brName(curBr)||''),org='(주)'+cn+(br?' '+br:'');
   var nm=cov.name||s.mgr||'',tl=cov.tel||s.mgrTel||'',mn=s.main||'1588-3112';
   return '<section class="pg sq c"><div class="qt">QUOTATION</div><img class="lg" src="'+LOGO+'" alt="에스원"><div class="rb t"></div><h1>견적서</h1><div class="en">SERVICE QUOTATION</div>'
-   +'<div class="bn">'+esc(to)+'의 안전과 안심을 책임지겠습니다.</div><div class="to"><div><b>'+esc(to)+'</b><span>귀중</span></div></div>'
+   +'<div class="bn">'+esc(to)+'의 안전과 안심을 책임지겠습니다.</div><div class="to"><div><b>'+esc(recipientName(to))+'</b><span>'+recipientHonor(c,to)+'</span></div></div>'
    +'<div class="dt">제출일자<b>'+d.getFullYear()+' 년 '+(d.getMonth()+1)+' 월</b></div>'
    +'<div class="bx"><b class="n">'+esc(org)+'</b>대표전화&nbsp; '+esc(mn)+(tl?'<br>C.P&nbsp; '+esc(tl):'')+(nm?'<br><b>담당&nbsp; '+esc(nm)+'</b>':'')+'</div><div class="rb b"></div></section>';
 }
@@ -2694,7 +2696,7 @@ function biOrg(){var s=settings,cn=String(s.co||'에스원').replace(/^\(?주식
 function biCover(c,to,dt){
   var d=pd(String(dt||'').replace(/\./g,'-'))||pd(dt)||new Date();if(isNaN(d))d=new Date();var o=biOrg();
   return '<section class="pg bi c"><div class="gr1"></div><div class="x gr2"></div><div class="bl1"></div><div class="bl2"></div><div class="x bl3"></div><div class="rd1"></div><div class="x rd2"></div>'
-   +'<div class="en">QUOTATION</div><div class="ko">견적서</div><div class="to"><div><b>'+esc(to)+'</b><span>귀중</span></div></div>'
+   +'<div class="en">QUOTATION</div><div class="ko">견적서</div><div class="to"><div><b>'+esc(recipientName(to))+'</b><span>'+recipientHonor(c,to)+'</span></div></div>'
    +'<div class="dt">'+d.getFullYear()+'. '+(d.getMonth()+1)+'.</div>'
    +'<div class="ct"><b>'+esc(o.org)+'</b><br>대표전화 '+esc(o.mn)+(o.nm?'<br>담당 '+esc(o.nm)+(o.tl?' · '+esc(o.tl):''):'')+(o.em?'<br>'+esc(o.em):'')+'</div><div class="wm">에스원</div></section>'}
 function docBi(c){
@@ -2721,7 +2723,7 @@ function stCover(c,to,dt){
   var o=biOrg(),t=String(cov.title||'서비스 견적서').trim().replace(/^에스원\s*/,''),m=/^(.*\S)\s+(\S+)$/.exec(t),a=m?m[1]:'',b=m?m[2]:t;
   return '<section class="pg st c"><div class="x g1"></div><div class="x r1"></div><div class="x r2"></div><div class="x b1"></div><div class="x b2"></div><div class="x b3"></div><div class="x g3"></div>'
    +'<div class="tt"><span class="b">에스원</span>'+(a?' <span class="g">'+esc(a)+'</span>':'')+'<br>'+esc(b)+'</div><div class="dt">'+esc(dt)+'</div>'
-   +'<div class="to">'+esc(to)+'<span>귀중</span></div>'
+   +'<div class="to">'+esc(recipientName(to))+'<span>'+recipientHonor(c,to)+'</span></div>'
    +'<div class="ct"><b>'+esc(o.org)+'</b><br>대표전화 '+esc(o.mn)+(o.nm?'<br>담당 '+esc(o.nm)+(o.tl?' · '+esc(o.tl):''):'')+(o.em?'<br>'+esc(o.em):'')+'</div><div class="wm">에스원</div></section>'}
 function docSt(c){
   var e=eff(c),s=settings,b=baseOf(c),d=pd(c.qdate)||new Date(),o=biOrg(),ex=function(n){return n?Math.round(n/1.1):0};
@@ -2777,7 +2779,7 @@ function docStd(c){
   var cd=[['납 기',s.dueStd||'계약일로부터 90일'],['유효기간',s.validProp||'발행일로부터 3개월'],['대금지불조건',e.pay||'수급자의 수급조건에 의함'],['무상 A/S기간',s.asStd||'1년'],['부가가치세','포함 금액임']];
   var dt=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
   return '<section class="pg sd">'+sband()+'<div class="bd"><h1>견적서</h1>'
-   +'<table class="if"><tr><td class="to" colspan="3"><u>'+esc(c.name)+'</u> 귀중</td><td class="co"><b>주식회사 &nbsp; '+esc(cn.split('').join(' '))+'</b></td></tr>'
+   +'<table class="if"><tr><td class="to" colspan="3"><u>'+esc(recipientName(c.name))+'</u> '+recipientHonor(c,c.name)+'</td><td class="co"><b>주식회사 &nbsp; '+esc(cn.split('').join(' '))+'</b></td></tr>'
    +'<tr><td class="k">공 사 명</td><td class="c">:</td><td>'+esc(c.title||c.name)+'</td><td class="co">'+adr(s.coAddr||'')+'</td></tr>'
    +'<tr><td class="k">견 적 일</td><td class="c">:</td><td>'+dt+'</td><td class="co">'+(s.ceo?'대표이사 &nbsp; '+esc(s.ceo):'')+'</td></tr>'
    +'<tr><td class="k">계약번호</td><td class="c">:</td><td>'+esc(c.contractNo||'')+'</td><td class="co">'+(o.nm?'담당 '+esc(o.nm)+(o.tl?' · '+esc(o.tl):''):'대표전화 '+esc(o.mn))+'</td></tr></table>'
@@ -2834,7 +2836,7 @@ function docFee(c){
   var sub=function(l,v){return '<div class="l">- '+l+'</div><div>[ ₩</div><div class="v">'+(v?won(v):'')+'</div><div>]</div>'};
   var hasK=k.mat||k.labor||k.exp||k.admin;
   return '<section class="pg bd2 fe"><div class="tp"><div class="lg"></div><h1>견적서</h1></div><div class="bx"><h2 class="t">견적서</h2>'
-   +'<div class="r2"><div><div class="to">'+esc(c.name)+' <span style="font-weight:400;text-decoration:none;display:inline-block">귀중</span></div><div class="kv"><span>제공처명</span><span>:</span><span>'+esc(c.title||c.name)+'</span><span>견 적 일</span><span>:</span><span>'+esc(dot(c.qdate)||ymd())+'</span></div></div>'
+   +'<div class="r2"><div><div class="to">'+esc(recipientName(c.name))+' <span style="font-weight:400;text-decoration:none;display:inline-block">'+recipientHonor(c,c.name)+'</span></div><div class="kv"><span>제공처명</span><span>:</span><span>'+esc(c.title||c.name)+'</span><span>견 적 일</span><span>:</span><span>'+esc(dot(c.qdate)||ymd())+'</span></div></div>'
    +'<div class="co"><div><span>주식회사</span><span>'+esc(cn)+'</span></div>'+(s.coAddr?'<div><span>'+adr(s.coAddr)+'</span></div>':'')+'<div><span>대표이사</span><span>'+esc(s.ceo||'')+'</span></div></div></div>'
    +'<p class="say">하기와 같이 정히 견적합니다.</p>'
    +am('서 비 스 료','('+yr+'년 월 사용료)',c.svc)+am('연간 사용료',per,yv)
@@ -2847,7 +2849,7 @@ function docForm(c){
   var svcTxt=c.svc?kor(c.svc)+'원정':'無원정',instTxt=c.inst?kor(c.inst)+'원정':'無원정';
   var sub='<div class="sub"><span>- 자 재 비</span><span class="v">'+(k.mat?won(k.mat):'')+'</span><span>* 고소장비비는(자재비에 포함)</span><span class="v">0</span><span>- 노 무 비</span><span class="v">'+won(k.labor||0)+'</span><span>- 경 비</span><span class="v">'+won(k.exp||0)+'</span><span>- 일반관리비</span><span class="v">'+won(k.admin||0)+'</span></div><div class="sub" style="display:block;margin-top:4px">* 총 설치비는 천원 미만 절사하여 표기됩니다.</div>';
   return '<section class="pg fm"><div class="hd"></div><div class="bd"><h1>견 적 서</h1>'
-   +'<div class="r2"><div><span class="to">'+esc(c.name)+'</span> <b>귀중</b><div class="kv"><span>공사명 :</span><span>'+esc(c.title||c.name)+'</span><span>견적일 :</span><span>'+esc(dot(c.qdate)||ymd())+'</span><span>견적번호 :</span><span>'+esc(c.quoteNo||'')+'</span></div></div>'
+   +'<div class="r2"><div><span class="to">'+esc(recipientName(c.name))+'</span> <b>'+recipientHonor(c,c.name)+'</b><div class="kv"><span>공사명 :</span><span>'+esc(c.title||c.name)+'</span><span>견적일 :</span><span>'+esc(dot(c.qdate)||ymd())+'</span><span>견적번호 :</span><span>'+esc(c.quoteNo||'')+'</span></div></div>'
    +'<div><div>'+esc(s.co)+'</div><div>'+adr(s.coAddr||'')+'</div><div>대표이사 &nbsp; '+esc(s.ceo)+'</div></div></div>'
    +'<p style="margin:26px 0 0 8px">하기와 같이 정히 견적합니다.</p>'
    +'<div class="am"><b class="t">서 비 스 료</b><div><div class="w">'+svcTxt+'</div><div class="w" style="font-weight:400">'+R(c.svc)+'</div></div></div>'
@@ -2886,9 +2888,9 @@ function docCover0(c){
     else body='<div class="bands">'+A.map(function(a,i){var m=/^(\S+)\s?(.*)$/.exec(a.l||'')||['',a.l,''];return '<div class="bd"><img class="bg" src="'+IMG['band'+i]+'" alt=""><img class="ic" src="'+IMG['w_'+['cal','trophy','chart','medal'][i]]+'" alt=""><div class="tx"><div>'+(i===0?'<b>'+esc(m[1])+'</b> '+esc(m[2]):'<b>'+esc(m[1])+'</b> '+esc(m[2])+'<br>'+esc(a.t)+' <b>'+esc(a.h)+'</b>')+'</div></div></div>'}).join('')+'</div>';
     return '<section class="pg cv cv2 '+cov.style+'"><img class="art2" src="'+IMG.art2+'" alt="">'+brandBlock()
      +'<div class="flow"><div class="k1">에스원</div><div class="k2">'+esc(cov.title)+'</div>'+(cov.style==='stat4'&&cov.en?'<div class="en">'+esc(cov.en)+'</div>':'')+'<i class="rb"></i>'+(cov.tag?'<div class="tgl">'+nl(cov.style==='band'?cov.tag.split(/\n|\\n/).pop():cov.tag)+'</div>':'')+body+'</div>'
-     +'<div class="rcp"><div class="to2"><u>'+esc(to)+'</u> 귀중</div><div class="mt">'+esc(dt)+'</div><div class="mt">담당자 '+esc(cov.name)+' · '+esc(cov.tel)+(covMail()?' · '+esc(covMail()):'')+'</div></div></section>'}
+     +'<div class="rcp"><div class="to2"><u>'+esc(recipientName(to))+'</u> '+recipientHonor(c,to)+'</div><div class="mt">'+esc(dt)+'</div><div class="mt">담당자 '+esc(cov.name)+' · '+esc(cov.tel)+(covMail()?' · '+esc(covMail()):'')+'</div></div></section>'}
   var b2=cov.style==='basic',art=b2?'<img class="art2" src="'+IMG.art2+'" alt="">':'<img class="art" src="'+ARTURL+'" alt="">';
-  return '<section class="pg cv'+(b2?' cvb2':'')+'">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(to)+'</u> &nbsp;귀중</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+(covMail()?'<br>이메일 &nbsp;: &nbsp;'+esc(covMail()):'')+'</div><div class="ft2">에스원</div></section>'}
+  return '<section class="pg cv'+(b2?' cvb2':'')+'">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(recipientName(to))+'</u> &nbsp;'+recipientHonor(c,to)+'</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+(covMail()?'<br>이메일 &nbsp;: &nbsp;'+esc(covMail()):'')+'</div><div class="ft2">에스원</div></section>'}
 function covBar(){
   var b=$('#covbar');if(!b)return;
   var one=prevIds.length===1,hasE=prevIds.some(function(id){var c=contracts.find(function(x){return x.id===id});return c&&(c.erp||c.erpv||c.erpm)}),onE=prevIds.some(function(id){var c=contracts.find(function(x){return x.id===id});return c&&((c.erp&&c.erp.page)||(c.erpv&&c.erpv.page)||(c.erpm&&c.erpm.page))});
@@ -3085,7 +3087,7 @@ function xqSheet(wb,c,sn){
   function box(a,b,v,o){ws.mergeCells(a+':'+b);var x=cell(a,v,o);if(o&&o.bd){var r1=ws.getCell(a).row,c1=ws.getCell(a).col,r2=ws.getCell(b).row,c2=ws.getCell(b).col;for(var i=r1;i<=r2;i++)for(var j=c1;j<=c2;j++){var y=ws.getCell(i,j);y.border=BD;if(o.fill)y.fill=o.fill}}return x}
   function H(h){ws.getRow(r).height=h}
   box('A1','F1','견    적    서',{sz:22,b:true,h:'center'});H(44);r=3;
-  box('A3','C3',(c.name||'')+'  귀중',{sz:14,b:true,u:true});H(24);
+  box('A3','C3',agTo(c.name,c),{sz:14,b:true,u:true});H(24);
   var L=[['견 적 일',ymd()],['계약기간',(c.start||c.end)?dot(c.start)+' ~ '+dot(c.end):''],['계약번호',c.contractNo||''],['견적번호',c.quoteNo||'']],R=[['상    호',s.co||'주식회사 에스원'],['주    소',(s.coAddr||'').length>22?(s.coAddr||'').replace(/\s*(\([^()]*\))\s*$/,'\n$1'):(s.coAddr||'')],['대표이사',s.ceo||''],['담    당',[cov.name,cov.tel].filter(Boolean).join('  ')]];
   for(var i=0;i<4;i++){var rr=4+i;cell('A'+rr,L[i][0],{b:true,col:'FF555555',wrap:false,h:'center'});box('B'+rr,'C'+rr,L[i][1],{wrap:false});cell('D'+rr,R[i][0],{b:true,col:'FF555555',wrap:false,h:'center'});box('E'+rr,'F'+rr,R[i][1]);ws.getRow(rr).height=/\n/.test(R[i][1])?34:20}
   r=9;box('A9','F9',c.name+' 경비대상물에 대한 감시업무를 아래와 같이 견적합니다.',{b:true});H(22);
