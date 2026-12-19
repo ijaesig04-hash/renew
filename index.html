@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220530000">
+<meta name="renew-ver" content="20261220540000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -3461,9 +3461,11 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
   #app-scale button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
   #app-scale button:disabled{opacity:.35;cursor:default}
   #app-scale #az-toggle{flex:0 0 auto;min-width:0;min-height:32px;padding:4px 8px;font-size:11px;line-height:1.2;color:var(--mut);background:var(--sf);border-radius:7px;white-space:nowrap}
-  #app-scale.az-collapsed{justify-content:flex-end;gap:0;padding:3px 10px;background:transparent;border:0;box-shadow:none;pointer-events:none}
+  #app-scale.az-collapsed{position:fixed;top:max(4px,env(safe-area-inset-top));right:5px;left:auto;z-index:20;width:30px;height:30px;min-height:0;max-height:30px;margin:0;justify-content:center;align-items:center;gap:0;padding:0;background:transparent;border:0;box-shadow:none;pointer-events:none}
+  #app-scale.az-collapsed + .wrap{padding-top:0}
   #app-scale.az-collapsed .az-label,#app-scale.az-collapsed .az-keys{display:none}
-  #app-scale.az-collapsed #az-toggle{pointer-events:auto;color:var(--acc);background:var(--sf);box-shadow:var(--sh)}
+  #app-scale.az-collapsed #az-toggle{pointer-events:auto;display:grid;place-items:center;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;margin:0;border:1px solid var(--line);border-radius:6px;color:var(--acc);background:var(--sf);box-shadow:none;opacity:.86;touch-action:manipulation}
+  #app-scale.az-collapsed #az-toggle svg{width:15px;height:15px;display:block}
   body:has(#login:not([hidden])) #app-scale{display:none}
   .wrap,.ov>.md{zoom:var(--dash-scale)}
   .ov>.md{max-height:calc((100vh - var(--dash-inset))/var(--dash-scale));max-height:calc((100dvh - var(--dash-inset))/var(--dash-scale))}
@@ -3480,7 +3482,9 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 
     bar.classList.toggle('az-collapsed',folded);
     toggle.setAttribute('aria-expanded',String(!folded));
     toggle.setAttribute('aria-label',folded?'화면 크기 메뉴 보이기, 현재 '+pct+'%':'화면 크기 메뉴 숨기기');
-    toggle.textContent=folded?'화면 '+pct+'% ▾':'숨기기 ▴';
+    toggle.title=folded?'화면 크기 조절 ('+pct+'%)':'화면 크기 메뉴 숨기기';
+    if(folded)toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5M10.5 8v5"/></svg>';
+    else toggle.textContent='숨기기 ▴';
   }
   function set(n,save){
     n=Number(n);if(!Number.isFinite(n))n=100;
