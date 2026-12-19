@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220490000">
+<meta name="renew-ver" content="20261220500000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2903,12 +2903,24 @@ function docIntro(c){
    +'<h3>에스원의 핵심 경쟁력</h3><div class="aw">'+A.slice(1).map(function(a,i){return '<div class="a'+i+'"><img src="'+IMG['w_trophy']+'" alt=""><span>'+esc(a.y)+'<br>'+esc(a.t)+'</span><b>'+esc(a.h)+'</b></div>'}).join('')+'</div>'
    +'<p class="src">자료 기준: 에스원 공식 사이트 및 공식 수상 정보 · '+esc(A[0].l||'')+'</p></section>'}
 function covLv(){return cov.lite===2?2:cov.lite?1:0}
-function docsHtml(ids){var t=tpl;return ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;if(k==='pcat')return docBell(c,0,covLv())+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');return (cov.on?docCover(c):'')+(cov.intro?docIntro(c):'')+(k==='work'?docWork(c):k==='sq'?docSq(c):k==='bi'?docBi(c):k==='std'?docStd(c):k==='st'?docSt(c):k==='bid'?docBid(c):k==='fee'?docFee(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c))+(cov.prod&&pcatOf(c)?docGuide(pcatOf(c),covLv(),c.pvar,c):'')+docErp(c,k,1)+docErp(c,k)+docErp(c,k,'m')}).join('')}
+/* Mark the actual first page of each preview section, including attached guide covers. */
+function pvMark(html,k){return html?html.replace(/<section\b/i,'<section data-pv-page="'+k+'"'):''}
+function docsHtml(ids){var t=tpl;return ids.map(function(id){
+  var c=contracts.find(function(x){return x.id===id});if(!c)return '';var k=t==='auto'?pickTpl(c):t;
+  var intro=cov.intro?pvMark(docIntro(c),'intro'):'';
+  if(k==='pcat'){
+    var proposal=docBell(c,0,covLv()),cut=proposal.indexOf('</section>')+10;
+    if(cut<10)return proposal+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');
+    return (cov.on?pvMark(proposal.slice(0,cut),'cv'):'')+intro+pvMark(proposal.slice(cut),'pd')+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');
+  }
+  var quote=k==='work'?docWork(c):k==='sq'?docSq(c):k==='bi'?docBi(c):k==='std'?docStd(c):k==='st'?docSt(c):k==='bid'?docBid(c):k==='fee'?docFee(c):k==='form'?docForm(c):k==='basic'?docBasic(c):docProp(c);
+  return (cov.on?pvMark(docCover(c),'cv'):'')+intro+pvMark(quote,'tpl')+pvMark(cov.prod&&pcatOf(c)?docGuide(pcatOf(c),covLv(),c.pvar,c):'','pd')+docErp(c,k,1)+docErp(c,k)+docErp(c,k,'m')
+}).join('')}
 function pvSave(){try{if(prevIds&&prevIds.length)sessionStorage.setItem('cr_pv',JSON.stringify({ids:prevIds,tpl:tpl,cov:cov}))}catch(e){}}
 function pvRestore(){try{var v=JSON.parse(sessionStorage.getItem('cr_pv')||'null');if(!v||!v.ids)return;var ids=v.ids.filter(function(id){return contracts.some(function(x){return x.id===id})});if(!ids.length||$('#ov-prev').classList.contains('on'))return;openDocs(ids);if(v.tpl)tpl=v.tpl;if(v.cov)Object.assign(cov,v.cov);covBar();renderPrev();pvSave()}catch(e){}}
 setInterval(function(){var o=document.getElementById('ov-prev');if(o&&o.classList.contains('on'))pvSave()},3000);
 function openDocs(ids){
-  if(!ids.length)return;prevIds=ids;pvZ=0;tpl='auto';cov.on=true;cov.style='basic';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev');pvSave();var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
+  if(!ids.length)return;PVGO=null;prevIds=ids;pvZ=0;tpl='auto';cov.on=true;cov.style='basic';cov.to='';cov.date='';covBar();renderPrev();open('ov-prev');pvSave();var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
 var pvZ=0,pvFit=1,ZST=[1,1.5,2,2.5];
 function pvZoom(d){var cur=pvZ||pvFit,n;if(d===0)n=0;else if(d>0){n=ZST.find(function(z){return z>cur+.01})||ZST[ZST.length-1]}else{n=ZST.slice().reverse().find(function(z){return z<cur-.01})||ZST[0];if(n<=pvFit+.01)n=0}
   var pb=$('#prev-body'),rx=pb.scrollWidth?(pb.scrollLeft+pb.clientWidth/2)/pb.scrollWidth:.5,ry=pb.scrollHeight?(pb.scrollTop+pb.clientHeight/2)/pb.scrollHeight:0;var was=pvZ;pvZ=n;if(window.__lay)window.__lay();if(!was){pb.scrollTop=0;pb.scrollLeft=0}else{pb.scrollLeft=rx*pb.scrollWidth-pb.clientWidth/2;pb.scrollTop=ry*pb.scrollHeight-pb.clientHeight/2}}
@@ -2918,18 +2930,25 @@ async function printDocs(){toast('인쇄 준비 중…');var body;try{body=await
   var imgs=[].slice.call(d.images);await Promise.all(imgs.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r;setTimeout(r,4000)})}));
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('인쇄하지 못했습니다')}setTimeout(function(){f.remove()},60000)},300);
   var pids=prevIds.slice();setTimeout(function(){subRec(pids,'pdf','인쇄','견적서 인쇄','인쇄한 견적서를')},1500)}
-/* 설정을 바꾸면 미리보기가 그 쪽으로 (2026-12-19 재식 님): 표지 → 표지 쪽, 양식 → 견적서 쪽, 상품 안내 → 안내서 쪽 */
+/* 2026-12-19: 각 추가 페이지 체크 시 그 페이지로 이동. 해제 시 강제 이동하지 않음. */
 var PVGO=null;
-['click','change','input'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(!t||!t.closest||!t.closest('#ov-prev'))return;if(ev==='click'&&!t.closest('button,input[type=checkbox]'))return;
-  var k=t.closest('#covbar,#covbar2')?'cv':t.closest('#pvr-tpl')?'tpl':t.closest('#pbar')?'pd':null;if(k){PVGO={k:k,at:Date.now()};setTimeout(pvGo,80);setTimeout(pvGo,600)}},true)});
-function pvGo(){var g=PVGO;if(!g||Date.now()-g.at>2500)return;var pb=$('#prev-body'),sh=pb&&$('.sheet',pb),wr=pb&&$('.sheetwrap',pb);if(!sh)return;
-  var P=[].slice.call(sh.querySelectorAll(':scope>section.pg, :scope section.pg')),el=null;
-  var isCv=function(x){return x.classList.contains('cv')},isIn=function(x){return x.classList.contains('in')},isPd=function(x){return /\b(bl|blc|og4|ogt)\b/.test(x.className)};
-  if(g.k==='cv')el=P.find(isCv)||P[0];
-  else if(g.k==='pd')el=P.find(function(x){return isPd(x)&&!isCv(x)&&!x.classList.contains('blc')})||P.find(function(x){return isPd(x)&&!isCv(x)})||P.find(function(x){return !isCv(x)&&!isIn(x)});
-  else el=P.find(function(x){return !isCv(x)&&!isIn(x)})||P[0];
+var PVCHECK={'cv-on':'cv','cv-intro':'intro','cv-prod':'pd','cv-erp':'erp'};
+['click','change','input'].forEach(function(ev){document.addEventListener(ev,function(e){
+  var t=e.target;if(!t||!t.closest||!t.closest('#ov-prev'))return;
+  var ck=PVCHECK[t.id],k=null;
+  if(ck){if(ev!=='change')return;if(!t.checked){PVGO=null;return}k=ck}
+  else{if(ev==='click'&&!t.closest('button'))return;k=t.closest('#covbar,#covbar2')?'cv':t.closest('#pvr-tpl')?'tpl':t.closest('#pbar')?'pd':null}
+  if(k){var g=PVGO={k:k,at:Date.now()};setTimeout(function(){if(PVGO===g)pvGo()},80);setTimeout(function(){if(PVGO===g)pvGo()},600)}
+},true)});
+function pvGo(){
+  var g=PVGO;if(!g||Date.now()-g.at>2500)return;
+  var pb=$('#prev-body'),sh=pb&&$('.sheet',pb);if(!sh||!pb.clientHeight)return;
+  var P=[].slice.call(sh.querySelectorAll(':scope>section.pg')),el=P.find(function(x){return x.dataset.pvPage===g.k});
+  if(!el&&g.k==='erp')el=P.find(function(x){return x.classList.contains('erpd')});
+  if(!el&&g.k==='tpl')el=P.find(function(x){return x.querySelector('.bq')});
   if(!el)return;
-  pb.scrollTop=Math.max(0,pb.scrollTop+el.getBoundingClientRect().top-pb.getBoundingClientRect().top-8);}
+  pb.scrollTop=Math.max(0,pb.scrollTop+el.getBoundingClientRect().top-pb.getBoundingClientRect().top-8);
+}
 function renderPrev(){
   var lv=covLv(),cs=prevIds.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean),one=cs.length===1?pcatOf(cs[0]):null;
   var hasP=cs.some(function(c){return pcatOf(c)&&(tpl==='auto'||cov.prod)}),hasO=cs.some(function(c){return ogsOf(pcatOf(c),c.pvar)});$('#lvseg').hidden=!hasP;
@@ -3366,7 +3385,7 @@ document.addEventListener('change',function(e){
   if(t.id==='fTag'){fTag=t.value;render()}
   if(t.id==='cv-on'){cov.on=t.checked;saveCov();renderPrev();return}
   if(t.id==='cv-intro'){cov.intro=t.checked;saveCov();renderPrev();return}
-  if(t.id==='cv-prod'){cov.prod=t.checked;saveCov();renderPrev();return}
+  if(t.id==='cv-prod'){cov.prod=t.checked;saveCov();renderPrev();if(t.checked&&!$('#prev-body [data-pv-page="pd"]'))toast('첨부할 상품 안내서가 없어요. 제안 상품을 먼저 선택해 주세요.');return}
   if(t.id==='cv-erp'){prevIds.forEach(function(id){var c=contracts.find(function(x){return x.id===id});if(c&&(c.erp||c.erpv||c.erpm)){[c.erp,c.erpv,c.erpm].forEach(function(x){if(x)x.page=t.checked?1:0});put(c)}});renderPrev();return}
   if(t.id==='f-pfile'){pdUpload(t.files);t.value='';return}
   if(t.id==='f-mbfile'){mbFile(t.files[0]);t.value='';return}
