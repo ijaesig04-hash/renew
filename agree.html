@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>서비스료 조정 안내 · 에스원</title>
+<title>고객 안내문 · 에스원</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="에스원 Security No.1">
-<meta property="og:title" content="[에스원] 월 서비스료 조정 안내 공문">
+<meta property="og:title" content="[에스원] 고객님께 보내 드리는 안내문">
 <meta property="og:description" content="에스원 담당자가 보내 드린 안내문입니다. 로그인·개인정보·앱 설치·결제 없이 확인만 하시면 됩니다.">
-<meta property="og:image" content="https://ijaesig04-hash.github.io/renew/og-agree.png?v=2">
+<meta property="og:image" content="https://ijaesig04-hash.github.io/renew/og-doc.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="description" content="에스원 담당자가 보내 드린 안내문입니다. 로그인·개인정보·앱 설치·결제 없이 확인만 하시면 됩니다.">
@@ -47,6 +47,7 @@ button:disabled{opacity:.55}
 .done{text-align:center;padding:8px 0 4px}.done .ic{font-size:44px}.done h2{margin:6px 0}.done .t{color:#5b6474;font-size:14px}
 .chg{display:inline-block;margin-top:12px;background:none;border:1px solid #cfd6e2;color:#5b6474;font-size:14px;padding:9px 14px;font-weight:700}
 .err{text-align:center;padding:40px 10px;color:#5b6474;line-height:1.6}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.pt div{border:1px solid #d5dbe5;border-top:3px solid #0a4ea2;border-radius:10px;padding:10px 11px;font-size:13px;color:#5b6474;line-height:1.5;word-break:keep-all}.pt div:nth-child(2n){border-top-color:#e3122b}.pt b{display:block;color:#1a2233;font-size:14.5px;margin-bottom:2px}.hl{background:#f4f7fc;border-left:4px solid #e3122b;border-radius:8px;padding:11px 13px;font-weight:800;font-size:16px;line-height:1.5;margin:0 0 12px;word-break:keep-all}.hl small{display:block;font-weight:500;font-size:13.5px;color:#5b6474;margin-top:4px}@media(max-width:420px){.pt{grid-template-columns:1fr}}
 .ft{font-size:12px;color:#8a93a3;text-align:center;margin-top:14px;line-height:1.5}
 @media(max-width:520px){.lh{flex-direction:column;align-items:flex-start;gap:4px}.ad{text-align:left}}
 @media(max-width:420px){.doc{padding:18px 14px 20px}.lg{font-size:22px}.mt{font-size:14px}.bt button{font-size:15px;padding:14px 6px}ol li{font-size:14.5px}th,td{padding:8px 3px;font-size:12.5px}}
@@ -78,13 +79,29 @@ function letter(i){var d=(i.s1||0)-(i.s0||0),p=i.s0?Math.round(d/i.s0*1000)/10:0
    +'<div class="vat">(단위: 원 · 부가가치세 포함)</div>'
    +'<ol><li><span>3.</span><span>내용을 확인하시고 아래에서 <b>동의 여부</b>를 눌러 주시기 바랍니다. 궁금한 점은 담당자에게 연락 부탁드립니다.</span></li></ol>'
    +'<div class="sig">주식회사 에스원 '+esc(i.br||'')+'<small>담당 '+esc(i.mgr||'')+(i.tel?' · <a href="tel:'+esc(String(i.tel).replace(/[^\d+]/g,''))+'">'+esc(i.tel)+'</a>':'')+'</small></div></div>'}
+function jo(w){var ch=String(w||'').trim().slice(-1),cd=ch.charCodeAt(0);if(cd>=0xAC00&&cd<=0xD7A3)return (cd-0xAC00)%28?'을':'를';return /[013678LMNlmn]$/.test(ch)?'을':'를'}
+function letterP(i){var addr=i.addr?'('+esc(i.addr)+', (주)에스원) '+esc(i.br||''):'(주)에스원 '+esc(i.br||''),pr=esc(i.prod||'보안 서비스');
+  return '<div class="doc"><div class="lh"><span class="lg">에스원</span><div class="ad">'+addr+'<br>TEL : '+esc(i.main||'1588-3112')+(i.fax?' · FAX : '+esc(i.fax):'')+'</div></div><div class="rr"></div>'
+   +'<div class="mt"><b>문서번호</b><span>'+esc(i.no||'')+'</span><b>발신일자</b><span>'+esc(dot(i.dt))+'</span><b>수신</b><span>'+esc(to(i.to))+'</span>'+(i.cn4?'<b>계약번호</b><span>끝자리 <b class="cn">'+esc(i.cn4)+'</b> <small>(고객님 계약번호와 같은지 확인해 주세요)</small></span>':'')+'<b>제목</b><span class="sj">'+pr+' 제안 안내</span></div>'
+   +'<ol><li><span>1.</span><span>고객님의 가정과 사업장에 늘 건강과 발전이 함께하시기를 기원합니다.</span></li>'
+   +'<li><span>2.</span><span>그동안 당사 보안 서비스를 이용해 주셔서 감사드립니다. 고객님께 도움이 될 만한 <b>'+pr+'</b>'+jo(i.prod||'보안 서비스')+' 아래와 같이 소개해 드립니다.</span></li></ol>'
+   +'<div class="dm">- 아 래 -</div>'
+   +((i.h&&i.h.length)||i.ld?'<div class="hl">'+esc((i.h||[]).join(' '))+(i.ld?'<small>'+esc(i.ld)+'</small>':'')+'</div>':'')
+   +(i.pts&&i.pts.length?'<div class="pt">'+i.pts.map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div>':'')
+   +'<ol><li><span>3.</span><span>견적이 궁금하시면 아래에서 <b>「네, 견적 받아 볼게요」</b>를 눌러 주세요. 담당자가 확인하는 대로 연락드려 고객님께 맞춘 견적서를 보내 드리겠습니다.</span></li></ol>'
+   +'<div class="sig">주식회사 에스원 '+esc(i.br||'')+'<small>담당 '+esc(i.mgr||'')+(i.tel?' · <a href="tel:'+esc(String(i.tel).replace(/[^\d+]/g,''))+'">'+esc(i.tel)+'</a>':'')+'</small></div></div>'}
+function formP(){return '<div class="box" id="fb"><h2>견적을 받아 보시겠어요?</h2><p>누르시면 담당자에게 바로 전달돼요. 비용이 들거나 계약되는 것이 아니에요.</p>'
+   +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 홍길동"></label>'
+   +'<label class="fl">연락받으실 시간 · 의견 (선택)<textarea id="nt" maxlength="300" placeholder="예: 평일 오후에 연락 주세요"></textarea></label>'
+   +'<div class="bt"><button type="button" class="y" data-a="agree">✅ 네, 견적 받아 볼게요</button><button type="button" class="n" data-a="disagree">괜찮습니다</button></div></div>'}
+function resultP(){var ok=D.ans==='agree';return '<div class="box"><div class="done"><div class="ic">'+(ok?'🙋':'📝')+'</div><h2>'+(ok?'견적 요청을 전달했습니다':'괜찮다고 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+'<br>'+(ok?'담당자가 곧 연락드려 견적서를 보내 드리겠습니다.':'관심 가져 주셔서 감사합니다.')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
 function safe(i){return '<div class="safe">🔒 로그인이나 개인정보 입력 없이 편하게 보실 수 있는 안내문이에요.<br>궁금하신 점은 담당자'+(i.tel?' ('+esc(i.tel)+')':'')+' 또는 에스원 대표전화 <a href="tel:15883112">1588-3112</a>로 언제든 문의해 주세요.</div>'}
 function form(){return '<div class="box" id="fb"><h2>동의 여부를 눌러 주세요</h2><p>누르시면 담당자에게 바로 전달돼요.</p>'
    +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 홍길동"></label>'
    +'<label class="fl">의견 (선택)<textarea id="nt" maxlength="300" placeholder="전하실 말씀이 있으면 적어 주세요"></textarea></label>'
    +'<div class="bt"><button type="button" class="y" data-a="agree">✅ 동의합니다</button><button type="button" class="n" data-a="disagree">동의하지 않습니다</button></div></div>'}
 function result(){var ok=D.ans==='agree';return '<div class="box"><div class="done"><div class="ic">'+(ok?'✅':'📝')+'</div><h2>'+(ok?'동의해 주셔서 감사합니다':'동의하지 않음으로 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+'<br>담당자에게 전달되었습니다.'+(ok?'':' 곧 연락드리겠습니다.')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
-function draw(edit){app.innerHTML=safe(D.info||{})+letter(D.info||{})+(D.ans&&!edit?result():form())+'<div class="ft">이 화면은 받으신 고객님 전용 안내입니다.<br>(주)에스원 · Security No.1</div>'}
+function draw(edit){var P=(D.info||{}).kind==='P';document.title=(P?((D.info||{}).prod||'보안 서비스')+' 제안 안내':'서비스료 조정 안내')+' · 에스원';app.innerHTML=safe(D.info||{})+(P?letterP(D.info||{}):letter(D.info||{}))+(D.ans&&!edit?(P?resultP():result()):(P?formP():form()))+'<div class="ft">이 화면은 받으신 고객님 전용 안내입니다.<br>(주)에스원 · Security No.1</div>'}
 app.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;
   if(b.id==='chg'){draw(true);document.getElementById('fb').scrollIntoView({behavior:'smooth'});return}
   var a=b.dataset.a;if(!a||busy)return;busy=true;app.querySelectorAll('.bt button').forEach(function(x){x.disabled=true});
