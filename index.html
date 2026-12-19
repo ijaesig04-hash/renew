@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220450000">
+<meta name="renew-ver" content="20261220460000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -3143,6 +3143,18 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(t.dataset.edit)close('ov-ql')},true);
 document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.kq){e.preventDefault();openQl(t.dataset.kq)}});
 function close(id){$('#'+id).classList.remove('on')}
+/* 폰 뒤로 가기 = 앞 화면으로 (2026-12-19 재식 님): 열린 창이 있으면 맨 나중에 연 창을 닫고, 없으면 앞 탭으로, 첫 화면이면 '한 번 더 누르면 닫혀요' */
+var BKO=[],BKT=[],BKX=0;
+new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(!t.classList||!t.classList.contains('ov'))return;var i=BKO.indexOf(t);if(t.classList.contains('on')){if(i<0)BKO.push(t)}else if(i>=0)BKO.splice(i,1)})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabs [data-tab]');if(b&&b.dataset.tab!==tab&&!window.__bkTab){BKT.push(tab);if(BKT.length>20)BKT.shift()}},true);
+function bkGuard(){try{history.pushState({crg:1},'')}catch(_){}}
+if(!(history.state&&history.state.crg))bkGuard();
+window.addEventListener('popstate',function(){
+  var ov=BKO.filter(function(x){return x.isConnected&&x.classList.contains('on')});
+  if(ov.length){var o=ov[ov.length-1],cb=o.querySelector('.mh [data-close]')||o.querySelector('[data-close]');if(cb)cb.click();else o.classList.remove('on');bkGuard();return}
+  if(BKT.length){var pt=BKT.pop(),tb=document.querySelector('#tabs [data-tab="'+pt+'"]');if(tb){window.__bkTab=1;tb.click();window.__bkTab=0;window.scrollTo(0,0)}bkGuard();return}
+  if(Date.now()-BKX<2500){history.back();return}
+  BKX=Date.now();toast('뒤로 가기를 한 번 더 누르면 앱이 닫혀요',2500);bkGuard()});
 /* 창 바깥(어두운 곳)을 '눌렀다 뗀' 경우만 닫기 — 칸 안에서 글자를 끌어 선택하다 바깥에서 놓으면 닫히지 않게 */
 var ovDown=null,ovBack=0,OVKEEP=/^ov-(prev|edit|bulk|rnd|imp|rep|cof)$/;window.addEventListener('focus',function(){ovBack=Date.now()});document.addEventListener('visibilitychange',function(){ovBack=Date.now()});document.addEventListener('mousedown',function(e){ovDown=e.target});document.addEventListener('touchstart',function(e){ovDown=e.target},{passive:true});
 document.addEventListener('click',function(e){
