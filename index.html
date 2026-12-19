@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220470000">
+<meta name="renew-ver" content="20261220480000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -489,7 +489,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .ov{position:fixed;inset:0;background:rgba(10,16,30,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:20}
 .ov.on{display:flex}
 .md{background:var(--sf);border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:hidden}
-.md>.mh,.md>.mf,.md>.covbar,.md>.qcmp{flex:none}
+.md>.mh,.md>.mf,.md>.covbar,.md>.qcmp{flex:none}#ov-prev #covbar2{padding:6px 16px}#ov-prev .pvset{flex:none}#ov-prev .pvset>*{flex:none}@media (max-width:700px){#ov-prev .pvset{max-height:40vh;max-height:40dvh;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}}
 .md.wide{max-width:900px}
 .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .mh h2{font-size:16px;font-weight:800;flex:1;white-space:nowrap;word-break:keep-all}
@@ -532,7 +532,7 @@ details .grid{padding-bottom:14px}
 
 <div class="ov" id="ov-ql"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-ql"><div class="mh"><h2 id="t-ql">견적 낸 고객</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="qft" id="qft"></div><div class="qlist" id="qlist"></div></div></div></div>
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
-<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><div class="seg" id="lvseg"></div><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="확대"><button class="btn" id="b-zo" aria-label="작게 보기">－</button><button class="btn" id="b-zf" title="화면에 맞춤">맞춤</button><button class="btn" id="b-zi" aria-label="크게 보기">🔍 확대</button></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
+<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="pvset"><div class="covbar" id="covbar"></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><div class="seg" id="lvseg"></div><span class="pvx" id="pv-prodck"></span></div><div class="covbar cvb2w" id="covbar2"></div></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="확대"><button class="btn" id="b-zo" aria-label="작게 보기">－</button><button class="btn" id="b-zf" title="화면에 맞춤">맞춤</button><button class="btn" id="b-zi" aria-label="크게 보기">🔍 확대</button></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
 <div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
 <div class="login" id="login" hidden><div class="lbox">
  <div class="lhd"><img class="brandlogo" data-logo alt="에스원"><div><h1>계약 견적서 대시보드</h1><div class="sub">에스원 지사 계약 · 견적 · 이력 관리</div></div></div>
@@ -2877,12 +2877,13 @@ function covBar(){
   var px=$('#pv-xtra');if(px)px.innerHTML=hasE?'<label class="ck"><input type="checkbox" id="cv-erp"'+(onE?' checked':'')+'>산출 내역 쪽</label>':'';
   var pp=$('#pv-prodck');if(pp)pp.innerHTML='<label class="ck" title="양식 견적서 뒤에 상품 안내서를 붙입니다"><input type="checkbox" id="cv-prod"'+(cov.prod?' checked':'')+'>견적서 뒤에 안내서 붙이기</label>';
   var c0=contracts.find(function(x){return x.id===prevIds[0]})||{},tAuto=!cov.tsel&&(!cov.title||COVPRE.some(function(x){return x[0]===cov.title}));
-  b.innerHTML='<details class="cvd"'+(window.innerWidth>700?' open':'')+'><summary>🖼 표지 · 담당자 설정 ▾</summary>'
+  b.innerHTML='<details class="cvd"'+(window.innerWidth>700?' open':'')+'><summary>🖼 표지 설정 ▾</summary>'
    +'<div class="pvr2"><span class="pvl">🖼 표지</span><div class="cvg c1"><label class="ck"><input type="checkbox" id="cv-on"'+(cov.on?' checked':'')+'>표지 넣기</label>'
    +'<label>표지 디자인<select id="cv-style">'+COVSTY.map(function(x){return '<option value="'+x[0]+'"'+(cov.style===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'
    +'<label>제목 고르기<select id="cv-preset"><option value="auto"'+(tAuto?' selected':'')+'>자동 (상품에 맞춤)</option><option value=""'+(tAuto?'':' selected')+'>직접 입력</option>'+COVPRE.map(function(x,i){return '<option value="'+i+'">'+x[0]+'</option>'}).join('')+'</select></label>'
    +'<label>제목<input id="cv-title" value="'+esc(tAuto?covT(c0).t:cov.title)+'"></label>'
-   +'<label class="ck"><input type="checkbox" id="cv-intro"'+(cov.intro?' checked':'')+'>회사 소개 쪽</label></div></div>'
+   +'<label class="ck"><input type="checkbox" id="cv-intro"'+(cov.intro?' checked':'')+'>회사 소개 쪽</label></div></div></details>';
+  var b2=$('#covbar2');if(b2)b2.innerHTML='<details class="cvd"'+(window.innerWidth>700?' open':'')+'><summary>👤 받는 곳 · 담당자 설정 ▾</summary>'
    +'<div class="pvr2"><span class="pvl">👤 받는 곳 · 담당자</span><div class="cvg c2">'
    +'<label>계약처 (1건일 때)<input id="cv-to" value="'+esc(cov.to||(one?((contracts.find(function(x){return x.id===prevIds[0]})||{}).name||''):''))+'"'+(one?'':' disabled placeholder="각 계약처명"')+'></label>'
    +'<label>날짜<input id="cv-date" value="'+esc(cov.date||ymd())+'"></label>'
@@ -2917,6 +2918,18 @@ async function printDocs(){toast('인쇄 준비 중…');var body;try{body=await
   var imgs=[].slice.call(d.images);await Promise.all(imgs.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r;setTimeout(r,4000)})}));
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('인쇄하지 못했습니다')}setTimeout(function(){f.remove()},60000)},300);
   var pids=prevIds.slice();setTimeout(function(){subRec(pids,'pdf','인쇄','견적서 인쇄','인쇄한 견적서를')},1500)}
+/* 설정을 바꾸면 미리보기가 그 쪽으로 (2026-12-19 재식 님): 표지 → 표지 쪽, 양식 → 견적서 쪽, 상품 안내 → 안내서 쪽 */
+var PVGO=null;
+['click','change','input'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(!t||!t.closest||!t.closest('#ov-prev'))return;if(ev==='click'&&!t.closest('button,input[type=checkbox]'))return;
+  var k=t.closest('#covbar,#covbar2')?'cv':t.closest('#pvr-tpl')?'tpl':t.closest('#pbar')?'pd':null;if(k){PVGO={k:k,at:Date.now()};setTimeout(pvGo,80);setTimeout(pvGo,600)}},true)});
+function pvGo(){var g=PVGO;if(!g||Date.now()-g.at>2500)return;var pb=$('#prev-body'),sh=pb&&$('.sheet',pb),wr=pb&&$('.sheetwrap',pb);if(!sh)return;
+  var P=[].slice.call(sh.querySelectorAll(':scope>section.pg, :scope section.pg')),el=null;
+  var isCv=function(x){return x.classList.contains('cv')},isIn=function(x){return x.classList.contains('in')},isPd=function(x){return /\b(bl|blc|og4|ogt)\b/.test(x.className)};
+  if(g.k==='cv')el=P.find(isCv)||P[0];
+  else if(g.k==='pd')el=P.find(function(x){return isPd(x)&&!isCv(x)&&!x.classList.contains('blc')})||P.find(function(x){return isPd(x)&&!isCv(x)})||P.find(function(x){return !isCv(x)&&!isIn(x)});
+  else el=P.find(function(x){return !isCv(x)&&!isIn(x)})||P[0];
+  if(!el)return;
+  pb.scrollTop=Math.max(0,pb.scrollTop+el.getBoundingClientRect().top-pb.getBoundingClientRect().top-8);}
 function renderPrev(){
   var lv=covLv(),cs=prevIds.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean),one=cs.length===1?pcatOf(cs[0]):null;
   var hasP=cs.some(function(c){return pcatOf(c)&&(tpl==='auto'||cov.prod)}),hasO=cs.some(function(c){return ogsOf(pcatOf(c),c.pvar)});$('#lvseg').hidden=!hasP;
@@ -2926,7 +2939,7 @@ function renderPrev(){
   var pb=$('#prev-body');pb.innerHTML='<style>'+DOCCSS+'</style><div class="sheetwrap"><div class="sheet">'+docsHtml(prevIds)+'</div></div>';
   var sh=$('.sheet',pb),wr=$('.sheetwrap',pb);
   var lay=function(){fitPages(sh);var pad=window.innerWidth<=700?16:32;var fk=Math.min(1,(pb.clientWidth-pad)/794,(pb.clientHeight-pad)/1123),k=pvZ||fk;pvFit=fk;var zf=$('#b-zf');if(zf)zf.textContent=pvZ?Math.round(k*100)+'% · 맞춤':'맞춤 '+Math.round(fk*100)+'%';sh.style.transform='scale('+k+')';wr.style.width=(794*k)+'px';wr.style.height=(sh.offsetHeight*k)+'px'};
-  window.__lay=lay;lay();artReady.then(function(){sh.querySelectorAll('img.art').forEach(function(i){i.src=ARTURL})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);setTimeout(lay,350);
+  window.__lay=lay;lay();pvGo();setTimeout(pvGo,400);artReady.then(function(){sh.querySelectorAll('img.art').forEach(function(i){i.src=ARTURL})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);setTimeout(lay,350);
   $('#prev-info').textContent=prevIds.length+'건 · 쪽마다 A4 한 장에 맞춤';
   $('#b-dl').disabled=false}
 function blobSave(name,data){
