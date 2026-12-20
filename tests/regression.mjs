@@ -41,7 +41,7 @@ async function runAudit(html){
  const i13=imported('고객명\t기타 비고\n가나상사\t현장 안내');check('Unmapped data retained',Object.values(i13.rows[0].x).includes('현장 안내'));
  const mail=new Function(section('var SI_FIELDS=','var IMP={k:')+'\n'+line('siMailMatch')+';return siMailMatch;')();const m1=mail([['mail@a.kr','00123']],[old]);check('Bulk mail exact customer code',m1.out.length===1&&m1.out[0].c.id==='old');const m2=mail([['mail@a.kr','가나초등']],[old]);check('Bulk mail unsafe partial match blocked',m2.out.length===0&&m2.miss.length===1);const m3=mail([['a@b.kr','00123'],['c@d.kr','00123']],[old]);check('Bulk mail conflicting emails blocked',m3.out.length===0&&m3.miss.length>0);
  check('Import writes actual contracts table',html.includes("sb.from('contracts').upsert(payload).select('id')"));
- return {passed,failed,scripts,buttonIds:ids.length};
+ const sharedLead=new Function('me','salesOwner','k',line('salesAllowed')+'\n'+line('salesTabAllowed')+';return salesTabAllowed(k)');check('Authenticated staff see leads but not owner AI',sharedLead({user_id:'staff'},null,'lead')&&!sharedLead({user_id:'staff'},null,'ai'));check('Owner sees both; logged-out sees neither',sharedLead({user_id:'owner'},'owner','lead')&&sharedLead({user_id:'owner'},'owner','ai')&&!sharedLead(null,null,'lead')&&!sharedLead(null,null,'ai'));return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
 console.log(JSON.stringify(result,null,2));
