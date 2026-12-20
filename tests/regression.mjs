@@ -56,6 +56,20 @@ async function runAudit(html){
  check('Dismissal per viewer, individual and all',winCore.pending([renewWin],branchId,{[pending[0].key]:1}).length===1&&winCore.pending([renewWin],branchId,Object.fromEntries(pending.map(x=>[x.key,1]))).length===0&&winCore.pending([renewWin],branchId,{}).length===2);
  check('Customer response wording updated',html.includes('고객 응답 '+ "'+L.length")&&!html.includes('고객 답 알림'));
  check('Confetti never blocks input and respects reduced motion',html.includes('pointer-events:none;overflow:hidden;z-index:9999')&&html.includes('prefers-reduced-motion: reduce')&&html.includes('winTimer=setTimeout(winStop,4500)'));
+ 
+ const pref=new Function('lsGet',line('workModeKey')+'\n'+line('workModeFor')+';return workModeFor;')((k,d)=>({'cr_workmode_expertUser':'expert','cr_workmode_badUser':'invalid'}[k]||d));
+ check('Simple default and independent expert preferences',pref('newUser')==='simple'&&pref('expertUser')==='expert'&&pref('badUser')==='simple');
+ const trail=new Function(line('simpleTrail')+';return simpleTrail;')();check('Four-step progress labels and active stage',trail(2).includes('<b>2 상품·금액</b>')&&trail(2).includes('1 고객·업무 ✓')&&trail(2).includes('4 보내기'));
+ const validate=new Function('v','qType','calls',line('simpleValidate')+';function qVal(){return v}function toast(x){calls.push(x)}function simpleEditApply(){}function $(){return {focus(){}}}return simpleValidate(2)');
+ const base={name:'학교',svc:455000,inst:0,equip:0,b:{svc:435000},start:'2027-03-01',end:'2028-02-29'};
+ check('Guided validation rejects wrong increase/decrease and empty proposal',validate(base,'인상',[])&&!validate({...base,svc:420000},'인상',[])&&!validate(base,'인하',[])&&!validate({...base,svc:0},'재계약',[]));
+ check('Guided validation allows one-time equipment proposal',validate({...base,svc:0,equip:100000},'신규 계약',[]));
+ check('Guided editor preserves underlying inputs and expert restores hidden sections',html.includes("e.dataset.simpleHide='1'")&&html.includes("delete e.dataset.simpleHide")&&html.includes("simpleEditApply(false,simpleStep)"));
+ check('Quote type statistics collapsed by default',html.includes('<details class="card fold" data-sec="kt"><summary>'));
+ check('Preview selection retained on single-document send',html.includes('quickSend(prevIds.slice(),true)')&&html.includes("if(!keepPreview){pvZ=0;tpl='auto'"));
+ check('Guided draft uses confirmed price and no premature submission prompt',html.includes("newQ();NQS=0;var base=quoteBase(id)")&&html.includes("setAmt('b-svc',base);setAmt('svc',base)"));
+ check('Simple preview toggles original document settings',html.includes('data-simplecheck="cv-on"')&&html.includes('data-simplecheck="cv-intro"')&&html.includes("real.dispatchEvent(new Event('change',{bubbles:true}))"));
+ check('Guided mode reuses original editor save and authenticated entry',html.includes("saveEdit(k==='preview'?'doc':undefined)")&&html.includes("function simplePick(){if(!loaded||!me)"));
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
