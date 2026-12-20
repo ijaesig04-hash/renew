@@ -145,6 +145,13 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Simulated explicit update navigates once only after work is clear',up.manual===1);
  check('Simulated offline update preserves existing screen',off.manual===0&&off.notice>0);
 
+ 
+ const historyPanel=section('function recBox(c){','function renderRec(cid){');
+ check('Removed duplicate new quote and summary controls from customer stage',!html.includes('b-nq2')&&!html.includes('quote-base-edit')&&!html.includes('data-qbase')&&!historyPanel.includes('지금 계약')&&!historyPanel.includes('class="rsum"'));
+ check('All three history tabs and record body remain',["견적 제출 이력","계약 변경 이력","수정 기록",'id="rbody"'].every(x=>historyPanel.includes(x))&&html.includes('if(recTab===\'q\')b.innerHTML=qTable(cid)'));
+ check('Existing baseline still auto-populates amount tab and cannot be overwritten by a draft',html.includes('if(id&&quoteBase(id)!=null)b0=Object.assign({},b0,{svc:quoteBase(id)})')&&html.includes('if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}'));
+ check('Automatic draft setup preserves confirmed base and no separate submission prompt',html.includes("var confirmed=k==='svc'?quoteBase(editId):null")&&html.includes('function newQ(){if(!editId)return;NQS=0;')&&!html.includes("if(NQS){NQS=0;var nq=c;"));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
