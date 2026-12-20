@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700014">
+<meta name="renew-ver" content="20261220700015">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1476,7 +1476,7 @@ document.addEventListener('click',async function(e){var t=e.target.closest&&e.ta
 /* ===== 고객 응답 알림 (2026-12-19 재식 님: 견적 요청·인상 동의를 누른 고객은 첫 화면 맨 위에 깜빡이는 알림, 보낸 담당자에게 알림) ===== */
 
 /* Confirmed contract celebrations. Event stored with the confirmed contract, shared only in its branch. */
-var winReady=false,winAnimated=new Set(),winSig='',winBusy=false,winTimer=null;
+var winReady=false,winAnimated=new Set(),winSig='',winTimer=null;
 function winStamp(c,old,actor,branch,now,mode){if(!mode||!actor||!branch)return c;var list=Array.isArray(c.winEvents)?c.winEvents.slice():[],kind='',year=mode.year,fee=Number(c.svc||0),before=null,signature='';
  if(year){var r=(c.rn||{})[year],prev=((old||{}).rn||{})[year];if(!r||r.st!=='done'||(prev&&prev.st==='done'))return c;kind='재계약';fee=Number(r.s1||0);before=Number(r.s0||0);signature='renew:'+year}
  else{if(!mode.contract||c.status!=='done'||(old&&old.status==='done'))return c;kind=c.qtype||'신규 계약';if(!old||(!old.contractNo&&!Number((old.base||{}).svc||0)&&!Number(old.quoteBase||0)))kind='신규 계약';var base=old&&(old.quoteBase!=null?old.quoteBase:(old.base||{}).svc);if(base!=null&&Number.isFinite(Number(base))&&Number(base)>0)before=Number(base);signature=JSON.stringify(['contract',c.contractNo||'',c.quoteNo||'',c.start||'',c.end||'',c.effDate||'',kind,fee,Number(c.inst||0),Number(c.equip||0)])}
@@ -1489,8 +1489,8 @@ function winConfetti(){winStop();if(window.matchMedia&&matchMedia('(prefers-redu
 function winSeen(){if(!me)return {};return Object.assign({},ALS,lsGet(winLocalKey(me.user_id),{})||{})}
 function winRender(){var b=$('#winbar'),v=$('#wincontent');if(!b||!v)return;if(!me||!loaded||!winReady){b.hidden=true;v.innerHTML='';winSig='';return}var L=winPending(contracts,curBr,winSeen());if(!L.length){b.hidden=true;v.innerHTML='';winSig='';winStop();return}b.hidden=false;var sig=L.map(function(x){return x.key}).join('|');if(winSig!==sig){winSig=sig;v.innerHTML='<div class="wtop">🏆 CONTRACT SUCCESS · '+esc(brName(curBr))+'</div><h2>계약 성사를 축하합니다!</h2><div class="wsub">값진 성과를 만들어주신 담당자님, 수고하셨습니다. 새로운 성과 '+L.length+'건</div>'+L.slice(0,5).map(function(x){var e=x.e,d=e.before===null?null:e.fee-e.before;return '<div class="wrow"><div><div class="wname">'+esc(e.name||x.c.name)+' · '+esc(e.kind)+'</div><div class="wdetail">'+esc(e.by||'담당 직원')+(e.year?' · '+esc(e.year)+'학년도':'')+' · '+esc(new Date(e.at).toLocaleDateString('ko-KR'))+'</div><div class="wamount">월 '+won(e.fee)+'원'+(d>0?' · 월 +'+won(d)+'원 인상':d<0?' · 월 −'+won(-d)+'원 조정':'')+'</div></div><button type="button" class="wbtn" data-winok="'+esc(x.key)+'">확인</button></div>'}).join('')+'<div class="wfoot"><span>'+(L.length>5?'외 '+(L.length-5)+'건 · ':'')+'확인하면 내 화면에서 사라집니다.</span>'+(L.length>1?'<button type="button" class="wbtn" data-winall>모두 확인</button>':'')+'</div>'}
  if(document.visibilityState!=='hidden'&&!document.querySelector('.ov.on')&&L.some(function(x){return !winAnimated.has(x.key)})){L.forEach(function(x){winAnimated.add(x.key)});winConfetti()}}
-async function winConfirm(keys){if(winBusy||!me||!loaded||!keys.length)return;var u=me.user_id,branch=curBr,local=lsGet(winLocalKey(u),{})||{};keys.forEach(function(k){local[k]=1;ALS[k]=1});lsSet(winLocalKey(u),local);winStop();winRender();winBusy=true;try{var r=await sb.from('alert_seen').upsert(keys.map(function(k){return {user_id:u,k:k}}),{onConflict:'user_id,k',ignoreDuplicates:true});if(r.error)throw r.error}catch(e){if(me&&me.user_id===u&&curBr===branch)toast('이 기기에서는 확인했습니다. 다른 기기와 확인 상태를 동기화하지 못했습니다.',4500)}finally{winBusy=false}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#winbar [data-winok],#winbar [data-winall]');if(!b||!me||!loaded||winBusy)return;var keys=winPending(contracts,curBr,winSeen()).map(function(x){return x.key});winConfirm(b.hasAttribute('data-winall')?keys:keys.filter(function(k){return k===b.dataset.winok}))});
+async function winConfirm(keys){if(!me||!loaded||!keys.length)return;var u=me.user_id,branch=curBr,local=lsGet(winLocalKey(u),{})||{};keys.forEach(function(k){local[k]=1;ALS[k]=1});lsSet(winLocalKey(u),local);winStop();winRender();try{var r=await sb.from('alert_seen').upsert(keys.map(function(k){return {user_id:u,k:k}}),{onConflict:'user_id,k',ignoreDuplicates:true});if(r.error)throw r.error}catch(e){if(me&&me.user_id===u&&curBr===branch)toast('이 기기에서는 확인했습니다. 다른 기기와 확인 상태를 동기화하지 못했습니다.',4500)}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#winbar [data-winok],#winbar [data-winall]');if(!b||!me||!loaded)return;var keys=winPending(contracts,curBr,winSeen()).map(function(x){return x.key});winConfirm(b.hasAttribute('data-winall')?keys:keys.filter(function(k){return k===b.dataset.winok}))});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')winRender()});
 
 var ALK=null;
@@ -3356,7 +3356,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(t.dataset.qlm){var b=$('#ov-ql .mb'),y=b.scrollTop;window.QLM=(window.QLM||150)+300;render();b.scrollTop=y;return}
   if(t.dataset.edit)close('ov-ql')},true);
 document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.kq){e.preventDefault();openQl(t.dataset.kq)}});
-function close(id){var o=$('#'+id);if(o)o.classList.remove('on');if(id==='ov-edit'||id==='ov-rnf')requestAnimationFrame(winRender);if(id==='ov-prev'){try{sessionStorage.removeItem('cr_pv')}catch(e){}if(pvRO)pvRO.disconnect()}}
+function close(id){var o=$('#'+id);if(o)o.classList.remove('on');if($('#winbar')&&!$('#winbar').hidden)requestAnimationFrame(winRender);if(id==='ov-prev'){try{sessionStorage.removeItem('cr_pv')}catch(e){}if(pvRO)pvRO.disconnect()}}
 /* 폰 뒤로 가기 = 앞 화면으로 (2026-12-19 재식 님): 열린 창이 있으면 맨 나중에 연 창을 닫고, 없으면 앞 탭으로, 첫 화면이면 '한 번 더 누르면 닫혀요' */
 var BKO=[],BKT=[],BKX=0;
 new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(!t.classList||!t.classList.contains('ov'))return;var i=BKO.indexOf(t);if(t.classList.contains('on')){if(i<0)BKO.push(t)}else if(i>=0)BKO.splice(i,1)})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
