@@ -57,8 +57,6 @@ async function runAudit(html){
  check('Customer response wording updated',html.includes('고객 응답 '+ "'+L.length")&&!html.includes('고객 답 알림'));
  check('Confetti never blocks input and respects reduced motion',html.includes('pointer-events:none;overflow:hidden;z-index:9999')&&html.includes('prefers-reduced-motion: reduce')&&html.includes('winTimer=setTimeout(winStop,4500)'));
  
- const pref=new Function('lsGet',line('workModeKey')+'\n'+line('workModeFor')+';return workModeFor;')((k,d)=>({'cr_workmode_expertUser':'expert','cr_workmode_badUser':'invalid'}[k]||d));
- check('Simple default and independent expert preferences',pref('newUser')==='simple'&&pref('expertUser')==='expert'&&pref('badUser')==='simple');
  const trail=new Function(line('simpleTrail')+';return simpleTrail;')();check('Four-step progress labels and active stage',trail(2).includes('<b>2 상품·금액</b>')&&trail(2).includes('1 고객·업무 ✓')&&trail(2).includes('4 보내기'));
  const validate=new Function('v','qType','calls',line('simpleValidate')+';function qVal(){return v}function toast(x){calls.push(x)}function simpleEditApply(){}function $(){return {focus(){}}}return simpleValidate(2)');
  const base={name:'학교',svc:455000,inst:0,equip:0,b:{svc:435000},start:'2027-03-01',end:'2028-02-29'};
@@ -70,7 +68,7 @@ async function runAudit(html){
  check('Guided draft uses confirmed price and no premature submission prompt',html.includes("newQ();NQS=0;var base=quoteBase(id)")&&html.includes("setAmt('b-svc',base);setAmt('svc',base)"));
  check('Simple preview toggles original document settings',html.includes('data-simplecheck="cv-on"')&&html.includes('data-simplecheck="cv-intro"')&&html.includes("real.dispatchEvent(new Event('change',{bubbles:true}))"));
  check('Guided mode reuses original editor save and authenticated entry',html.includes("saveEdit(k==='preview'?'doc':undefined)")&&html.includes("function simplePick(){if(!loaded||!me)"));
- check('Both modes always use staged editor',html.includes("simpleEditApply(true,1,workMode==='expert')")&&html.includes("simpleEditApply(true,simpleStep,mode==='expert')"));
+ check('Unified workspace always opens detailed staged editor',html.includes("simpleEditApply(true,1,true)")&&html.includes("simpleEditApply(true,2,true)"));
 check('Expert detail sections available on appropriate stage',html.includes("editAdvanced&&(e.matches('details')?simpleStep===2:simpleStep===1)")&&html.includes("ov.classList.toggle('expert-edit',simpleEditOn&&editAdvanced)"));
 check('Expert retains deletion action',html.includes('data-simplego="delete"')&&html.includes("if(k==='delete'&&editAdvanced)"));
 check('Both modes show preview step navigation',line('simplePreviewApply').includes('pv.hidden=false;set.hidden=!simplePVOpen'));
@@ -83,7 +81,7 @@ check('Original guide retains all original pages',coverFlow('basic',true,2,true)
 check('Unchecked cover does not add standard cover',coverFlow('basic',false,0,false)==='<section>BODY</section>');
  const legacy=new Function('me','value',line('salesLayoutOn')+';function lsGet(k,d){return value===undefined?d:value}return salesLayoutOn()');check('New workspace always active for authenticated users, including old preference',legacy({user_id:'x'},undefined)&&legacy({user_id:'x'},false)&&!legacy(null,true));
 const use=new Function('fee','force','base','allow',line('salesUseAmount')+';var qEdit="",editSaving=false,qSaving=false,qType="재계약",writes={};function salesConfirmedBase(){return base}function salesPrepareDraft(){return allow}function setAmt(k,v){writes[k]=v}function qSetType(k){qType=k}function chgCheck(){}function qRender(){}return {ok:salesUseAmount(fee,force),writes:writes,type:qType}');const u=use(455000,true,435000,true),v=use(465000,true,435000,true);check('Quick raise is noncumulative and preserves confirmed base',u.ok&&u.writes['b-svc']===435000&&u.writes.svc===455000&&v.writes['b-svc']===435000&&v.writes.svc===465000&&u.type==='인상');check('Quick raise requires base and cancelled draft never changes inputs',!use(455000,true,null,true).ok&&Object.keys(use(455000,true,435000,false).writes).length===0);
-check('Both work modes keep existing staged editor and save',html.includes("simpleEditApply(true,1,workMode==='expert')")&&html.includes("saveEdit(k==='preview'?'doc':undefined)"));
+check('Unified workspace keeps existing staged editor and save',html.includes("simpleEditApply(true,1,true)")&&html.includes("saveEdit(k==='preview'?'doc':undefined)"));
 check('Product shortcut retains selected product and restores hidden items',html.includes("b.getAttribute('aria-pressed')!=='true'")&&html.includes("delete b.dataset.salesHidden"));
 check('Previous quote amounts require confirmation and actual submission remains separate',line('salesRestoreLast').includes('confirm(')&&!line('salesRestoreLast').includes('put(')&&html.includes("simplePick(true)"));
 
@@ -97,7 +95,7 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Renewal stage chips retain exact match',states.filter(x=>rf(x,'quote')).join(',')==='quote'&&states.filter(x=>rf(x,'docs')).join(',')==='docs');
  check('Renewal card and list use same filter predicate',html.includes("rnSummaryCount(T,y,'submitted')")&&html.includes("rnSummaryCount(T,y,'documents')")&&html.includes("rnSummaryCount(T,y,'remaining')")&&(html.match(/rnFilterMatch\(rnSt\(c,y\),rnF\)/g)||[]).length===2);
  check('Renewal summary click clears incompatible filters and moves to details',html.includes("rnQ='';rnAg='all';rnSel.clear();render();requestAnimationFrame")&&html.includes("id=\"rn-detail-list\"")&&html.includes("data-rnsummary=\"1\""));
- check('Mode switch contains only two options',!html.includes('id="sales-layout-toggle"')&&!html.includes('id="modehint"')&&html.includes('data-workmode="simple"')&&html.includes('data-workmode="expert"'));
+ check('No global mode switch or saved mode override',!html.includes('id="modebar"')&&!html.includes('data-workmode')&&!html.includes('cr_workmode_')&&!html.includes('workModeFor('));
 
  
  check('Contact filters are two compact rows without duplicated total',html.includes("ch('lem',[['y','있음',y],['n','없음',bE.length-y],['f','↑ 우선','']],fEm)")&&html.includes("ch('lmb',[['y','있음',mb],['n','없음',bM.length-mb],['f','↑ 우선','']],fMob)"));
@@ -124,6 +122,12 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Expert original result metrics remain visible',!html.includes('.sales-enhanced:not(.work-simple):not(.dedit) #v-c [data-sec=res] .qrbox{display:none')&&html.includes('data-sec="res"'));
  check('Quote and previous quote entry remain accessible in shared menu',menu.includes('data-simplego="quote"')&&menu.includes('data-sales-action="history"')&&html.includes("if(k==='quote'){close('ov-more');simplePick();return}")&&html.includes("if(k==='history'){close('ov-more');simplePick(true);return}"));
  check('Existing reports, bulk actions and staff permissions remain',menu.includes('id="b-rep"')&&menu.includes('id="b-bulk"')&&html.includes("sec.hidden=!isMgr()")&&html.includes('data-tab="lead"'));
+
+ 
+ check('Expert home metrics and detailed statistics no longer hidden by mode',!html.includes('work-simple')&&html.includes('data-sec="res"')&&html.includes('id="staffsec"')&&html.includes('data-sec="kt"'));
+ check('Retain local display toggle without changing workspace or inputs',html.includes("editAdvanced?'필수 항목만 보기':'세부 항목 보기'")&&html.includes("simpleEditApply(true,simpleStep,k==='full')")&&html.includes("e.dataset.simpleHide='1'"));
+ check('Quick increase remains available in detailed editor when baseline exists',html.includes("hasBase=salesConfirmedBase()>0")&&html.includes("$('#sales-quick').hidden=!hasBase")&&html.includes("$('#sales-last').hidden=!hasLast"));
+ check('Former simple home functions accessible through menu and tabs',menu.includes('data-simplego="quote"')&&menu.includes('data-sales-action="history"')&&html.includes('data-tab="rn"')&&html.includes('data-tab="pd"')&&html.includes('data-tab="lead"'));
 
  return {passed,failed,scripts,buttonIds:ids.length};
 }
