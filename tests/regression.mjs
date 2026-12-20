@@ -129,6 +129,22 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Quick increase remains available in detailed editor when baseline exists',html.includes("hasBase=salesConfirmedBase()>0")&&html.includes("$('#sales-quick').hidden=!hasBase")&&html.includes("$('#sales-last').hidden=!hasLast"));
  check('Former simple home functions accessible through menu and tabs',menu.includes('data-simplego="quote"')&&menu.includes('data-sales-action="history"')&&html.includes('data-tab="rn"')&&html.includes('data-tab="pd"')&&html.includes('data-tab="lead"'));
 
+ 
+ const updateCode=section('/* UPDATE POLICY:','\n</script>');
+ check('Open session checks never navigate automatically',!updateCode.includes("rv_")&&!updateCode.includes("!busy()")&&line('check').includes('bar(v)')&&!line('check').includes('hardReload'));
+ check('Version checks on open, resume, focus and every minute',updateCode.includes('check();')&&updateCode.includes("addEventListener('pageshow',check)")&&updateCode.includes("addEventListener('focus',check)")&&updateCode.includes('setInterval(check,60*1000)'));
+ check('Manual update refuses active work before and after fetch',updateCode.includes('var why=reason();if(why){notice(why);return false}')&&updateCode.includes('why=reason();if(why){notice(why);return false}')&&updateCode.includes('location.replace(updateUrl())')&&!updateCode.includes('caches.delete'));
+ check('Update guard covers all work dialogs, inline editing and active writes',line('updateBlockReason').includes(".ov.on:not(#ov-more)")&&line('updateBlockReason').includes('deDraft')&&line('updateBlockReason').includes('updateWrites')&&line('updateBlockReason').includes("tab==='vc'")&&line('updateBlockReason').includes('IMP.busy'));
+ check('Database writes tracked by original fetch',html.includes('global:{fetch:updateSafeFetch}')&&line('updateSafeFetch').includes('await window.fetch(input,init)')&&line('updateSafeFetch').includes('finally'));
+ check('Version banner has explicit update and later actions',updateCode.includes('data-update-apply')&&updateCode.includes('data-update-later')&&updateCode.includes('dismissed=latest;d.remove()'));
+ check('Browser reload warning and offline failure retain current screen',updateCode.includes("addEventListener('beforeunload'")&&updateCode.includes('현재 화면과 작업은 유지됩니다.'));
+ const simUpdate=new Function('scenario',"var events={},devents={},navigations=[],messages=[],banner=null,guard='',fetchHook=null;var URL=function(u){this.href=u;this.searchParams={set(){}}};var location={href:'https://example.com/renew/',replace(u){navigations.push(u)}};var window={dashboardUpdateBlockReason(){return guard},dashboardUpdateNotice(m){messages.push(m)},addEventListener(k,f){events[k]=f}};var document={visibilityState:'visible',querySelector(s){return s.includes('meta')?{content:'old'}:null},getElementById(id){return id==='verbar'?banner:null},createElement(){return {dataset:{},setAttribute(){},querySelector(){return {addEventListener(){}}},remove(){banner=null}}},body:{appendChild(d){banner=d}},addEventListener(k,f){devents[k]=f}};var setInterval=function(f){events.timer=f},setTimeout=function(){return 0},clearTimeout=function(){},AbortController=undefined,alert=function(){};function fetch(){if(fetchHook)fetchHook();return scenario.offline?Promise.reject(Error('offline')):Promise.resolve({ok:true,text(){return Promise.resolve('<meta name=\"renew-ver\" content=\"new\">')}})};"+updateCode+";return (async function(){await events.focus();await events.timer();var passive=navigations.length===0,shown=!!banner;guard='working';await window.hardReload();var blocked=navigations.length===0;guard='';fetchHook=function(){guard='new work'};await window.hardReload();var race=navigations.length===0;fetchHook=null;guard='';await window.hardReload();return {passive,shown,blocked,race,manual:navigations.length,notice:messages.length}})();");
+ const up=await simUpdate({offline:false}),off=await simUpdate({offline:true});
+ check('Simulated start/resume/timer only notify on new version',up.passive&&up.shown);
+ check('Simulated update while editing or newly editing never navigates',up.blocked&&up.race);
+ check('Simulated explicit update navigates once only after work is clear',up.manual===1);
+ check('Simulated offline update preserves existing screen',off.manual===0&&off.notice>0);
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
