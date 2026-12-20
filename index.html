@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700024">
+<meta name="renew-ver" content="20261220700025">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -78,8 +78,8 @@ body::before{content:'';display:block;height:4px;background:linear-gradient(90de
 .top .sp{flex:1}
 .fld[hidden]{display:none!important}
 @media (max-width:700px){#pcat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#pcat .chip:first-child{grid-column:1/-1}#pcat .chip:first-child~.chip:last-child:nth-child(3n+2){grid-column:1/-1}#pcat .chip:first-child~.chip:last-child:nth-child(3n){grid-column:span 2}#pcat .chip{justify-content:center;text-align:center;padding-left:4px;padding-right:4px}}
-.hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:700px){.top .sp{display:none}.top>div:nth-child(2){flex:1 1 calc(100% - 100px)}.hact{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.hact>*{width:100%;min-width:0;justify-content:center;text-align:center}.hact>[hidden]{display:none}.fld[hidden]{display:none}.hact .sel{text-align:left}}
+.top{flex-wrap:nowrap}.top>div:nth-child(2){flex:1;min-width:0}.top>.sp{display:none}.top-menu{flex:0 0 36px;width:36px;height:36px;padding:0;justify-content:center;align-self:flex-start;color:var(--acc);border-radius:9px;background:var(--sf)}.top-menu:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.menu-account{display:grid;gap:6px;padding-bottom:10px;margin-bottom:2px;border-bottom:1px solid var(--line)}.menu-account>.mi{padding:9px 12px}.menu-branch{cursor:default}.menu-branch label{font-size:14px;font-weight:700}.menu-branch .sel{width:100%;margin-top:5px}.menu-branch[hidden],.menu-account>.mi[hidden]{display:none!important}
+@media(max-width:700px){.top{padding:10px 12px;gap:9px}.top .brandlogo{height:36px;flex:none}.top h1{font-size:16px;line-height:1.35;overflow-wrap:anywhere}.top .sub{font-size:11px;line-height:1.4}.top-menu{width:34px;height:34px;flex-basis:34px}}
 @media (min-width:701px) and (max-width:1199px){.kpis:has(>.kpi:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi{grid-column:span 2}.kpis:has(>.kpi:nth-child(5):last-child)>.kpi:nth-child(n+4){grid-column:span 3}}
 @media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 .btn{border:1px solid var(--line);background:var(--sf);border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -143,13 +143,7 @@ td.more,div.more{text-align:center;padding:12px}div.more .btn,td.more .btn{width
     <img class="brandlogo" data-logo alt="에스원">
     <div><h1>계약 견적서 대시보드</h1><div class="sub" id="brsub">계약처·계약번호·금액만 입력하면 견적서가 만들어집니다</div></div>
     <div class="sp"></div>
-    <div class="hact">
-    <select class="sel" id="brSel" aria-label="지사 선택" hidden></select>
-    <button class="btn pri" id="b-install" hidden>앱 설치</button>
-    <button class="btn" id="b-reload" type="button" onclick="hardReload()">🔄 새로고침</button>
-    <button class="btn" id="b-pw"><span id="who">내 계정</span> ▾</button>
-    <button class="btn" id="b-more">☰ 더보기</button>
-    </div>
+    <button class="btn top-menu" id="b-more" type="button" aria-label="더보기 메뉴" title="더보기 메뉴" aria-haspopup="dialog" aria-controls="ov-more"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <input type="file" id="f-res" accept=".json,application/json" hidden>
   </div>
   <div id="storeNote" class="note" hidden></div>
@@ -594,6 +588,12 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-bulk"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-bulk"><div class="mh"><h2 id="t-bulk">견적서 일괄 저장 · 발송</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="bulk-body"></div></div></div>
 <div class="ov" id="ov-staff"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-staff"><div class="mh"><h2 id="t-staff">직원 · 지사 관리</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="staff-body"></div></div></div>
 <div class="ov" id="ov-more"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-more"><div class="mh"><h2 id="t-more">더보기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb mnu">
+ <section class="menu-account" aria-label="접속 및 환경 설정">
+ <button class="mi" id="b-pw" type="button"><b>내 계정</b><span id="who">내 계정</span><span>비밀번호 변경 · 로그아웃</span></button>
+ <div class="mi menu-branch" id="menu-branch" hidden><label for="brSel">지사 선택</label><select class="sel" id="brSel" aria-label="지사 선택" hidden></select></div>
+ <button class="mi" id="b-reload" type="button" onclick="hardReload()"><b>새로고침</b><span>최신 화면으로 갱신</span></button>
+ <button class="mi" id="b-install" type="button" hidden><b>앱 설치</b><span>홈 화면에 추가</span></button>
+ </section>
  <button class="mi" id="b-app-scale" hidden><b>🔍 화면 확대·축소</b><span id="az-menu-info">화면 크기 조절 메뉴 열기</span></button>
  <button class="mi" id="b-xlsx"><b>📊 엑셀 내보내기</b><span>지금 목록(거른 결과)을 엑셀로 받기</span></button>
  <button class="mi" id="b-rep"><b>📄 주간 · 월간 보고서 PDF</b><span>견적 · 계약 · 실패 · 매출 효과를 A4 한 장으로 (보고 · 취합용)</span></button>
@@ -962,10 +962,10 @@ async function afterLogin(){
   var pref=lsGet('cr_branch','');
   await loadBranch(me.role==='admin'&&branches.some(function(x){return x.id===pref})?pref:me.branch_id);pvRestore()}
 function userBar(){
-  if(!me)return;var s=$('#brSel');
+  if(!me)return;var s=$('#brSel'),mb=$('#menu-branch');if(mb)mb.hidden=me.role!=='admin';
   if(me.role==='admin'){s.hidden=false;var h=branches.map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===curBr?' selected':'')+'>'+esc(b.name)+'</option>'}).join('');if(s.innerHTML!==h)s.innerHTML=h;s.value=curBr}else s.hidden=true;
   $('#who').textContent=me.name+' · '+ROLE[me.role];
-  $('#brsub').textContent=(brName(curBr)||'')+' · 계약처·계약번호·금액만 입력하면 견적서가 만들어집니다';
+  $('#brsub').textContent=brName(curBr)||'계약 · 견적 관리';
   $('#b-staff').hidden=!isMgr();$('#b-dedit').hidden=!(me&&me.role==='admin');
   document.querySelectorAll('[data-mgr]').forEach(function(x){x.hidden=!isMgr()})}
 async function logout(){clearAccountUI();showLogin();try{var r=await sb.auth.signOut();if(r.error)toast('로그아웃 확인 실패 · 연결을 확인해 주세요')}catch(e){toast('로그아웃 확인 실패 · 연결을 확인해 주세요')}}
@@ -3502,7 +3502,7 @@ document.addEventListener('click',function(e){
     case 'b-seed':importSeed();break;
     case 'b-login':doLogin();break;
     case 'b-out':close('ov-pw');logout();break;
-    case 'b-pw':open('ov-pw');setTimeout(function(){$('#pw1').focus()},50);break;
+    case 'b-pw':close('ov-more');open('ov-pw');setTimeout(function(){$('#pw1').focus()},50);break;
     case 'b-pwsave':changePw();break;
     case 'b-staff':close('ov-more');open('ov-staff');renderStaff();break;
     case 'b-more':open('ov-more');bakInfo();break;
@@ -3516,7 +3516,7 @@ document.addEventListener('click',function(e){
     case 'b-nbadd':addBranch();break;
     case 'b-vcup':$('#f-vcup').click();break;
     case 'b-vcnew':vcNew();break;
-    case 'b-install':if(window.installDashboard)window.installDashboard();else if(window.__bip)window.__bip.prompt();break;
+    case 'b-install':close('ov-more');if(window.installDashboard)window.installDashboard();else if(window.__bip)window.__bip.prompt();break;
     case 'b-cvx':cvXlsx();break;
     case 'b-add':pdQ=null;NQ=0;openEdit(null);break;
     case 'b-nq2':newQ();break;
