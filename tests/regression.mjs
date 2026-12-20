@@ -102,6 +102,11 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Renewal summary click clears incompatible filters and moves to details',html.includes("rnQ='';rnAg='all';rnSel.clear();render();requestAnimationFrame")&&html.includes("id=\"rn-detail-list\"")&&html.includes("data-rnsummary=\"1\""));
  check('Mode switch contains only two options',!html.includes('id="sales-layout-toggle"')&&!html.includes('id="modehint"')&&html.includes('data-workmode="simple"')&&html.includes('data-workmode="expert"'));
 
+ 
+ check('Contact filters are two compact rows without duplicated total',html.includes("ch('lem',[['y','있음',y],['n','없음',bE.length-y],['f','↑ 우선','']],fEm)")&&html.includes("ch('lmb',[['y','있음',mb],['n','없음',bM.length-mb],['f','↑ 우선','']],fMob)"));
+ check('Compact contact filters retain toggle-off and priority sorting',html.includes("fMob=fMob===t.dataset.lmb&&t.dataset.lmb!=='all'?'all':t.dataset.lmb")&&html.includes("fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem")&&html.includes("다시 누르면 해제"));
+ check('Mobile contact filter labels stay inline',html.includes(".lemr{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 54px}")&&html.includes('.lem .lml{grid-column:auto'));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
