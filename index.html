@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700004">
+<meta name="renew-ver" content="20261220700005">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1324,6 +1324,8 @@ async function loadAgr(force){if(!sb||!curBr)return;if(!force&&Date.now()-AGRt<2
     if(curBr!==branch||seq!==branchLoadSeq)return;if(r.error){AGRX=true;salesResponsesReady=false;return}AGRX=false;var m={},l={},pm={};AGA=r.data||[];var views=await sb.from('consents').select('token,viewed_at').eq('branch_id',branch).limit(5000);if(curBr!==branch||seq!==branchLoadSeq)return;var vm={};if(!views.error){(views.data||[]).forEach(function(v){vm[v.token]=v.viewed_at});AGA.forEach(function(v){if(Object.prototype.hasOwnProperty.call(vm,v.token)){v.viewed_at=vm[v.token];v.view_tracking=true}})}AGA.forEach(function(x){if((x.info||{}).kind==='P'){if(!pm[x.contract_id])pm[x.contract_id]=x;return}var k=x.contract_id+'|'+x.yr;if(!m[k])m[k]=x;if(!l[x.contract_id])l[x.contract_id]=x});AGR=m;AGL=l;PRL=pm;salesResponsesReady=true;await alLoad();if(curBr===branch&&seq===branchLoadSeq)alRefresh()}catch(e){if(curBr===branch&&seq===branchLoadSeq){AGRX=true;salesResponsesReady=false}}}
 function agG(c){var a=AGL[c.id];if(!a)return null;return String((a.info||{}).eff||'')>=isoD(new Date(Date.now()-60*864e5))?a:null}
 function agOf(c,y){if(y==='G')return agG(c);return AGR[c.id+'|'+(y||rnYear())]||null}
+function replyOnline(c,k,y){var a=k==='pr'?PRL[c.id]:agOf(c,y);if(a&&!(a.info||{}).manual)return a;if(!a)return null;return AGA.find(function(x){var i=x.info||{},j=a.info||{};return String(x.contract_id)===String(c.id)&&!i.manual&&(k==='pr'?i.kind==='P'&&i.prod===j.prod:i.kind!=='P'&&x.yr===a.yr&&i.s0===j.s0&&i.s1===j.s1&&i.eff===j.eff)})||null}
+function replyCanMake(c,k,y){var a=k==='pr'?PRL[c.id]:agOf(c,y);return !a||((a.info||{}).manual_reply==='sent'&&!replyOnline(c,k,y))}
 function replyState(a){return !a?'none':a.ans==='agree'?'agree':a.ans==='disagree'?'disagree':(a.info||{}).manual_reply==='consult'?'consult':'wait'}
 function agSt(c,y){return replyState(agOf(c,y))}
 var AGS={none:['안 보냄','#8a93a3','💬 동의 요청'],wait:['미응답','#e8730c','⏳ 미응답'],agree:['동의','#14804a','✅ 동의'],disagree:['거절','#c0262d','✕ 동의 안 함'],consult:['상담 요청','#a85d00','☎ 상담 요청']};
@@ -1347,12 +1349,12 @@ function openAgr(ids,g){var y=g?'G':rnYear();AGB={ids:ids.slice(),rows:{},y:y,ef
 function renderAgr(){var y=AGB.y,L=AGB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean);
   $('#t-agr').textContent=L.length===1?'인상 공문 동의 요청':L.length+'곳 인상 공문 동의 요청';
   if(AGRX){$('#agr-body').innerHTML='<div class="rnmiss">동의 기록을 저장할 표가 아직 없어요. 전체 관리자가 Supabase에 표를 만든 뒤에 쓸 수 있어요.</div>';$('#agr-foot').innerHTML='';return}
-  var row=function(c){var R=AGB.rows[c.id],a=agOf(c,y),s=agSt(c,y),d=R.s1-R.s0;
+  var row=function(c){var R=AGB.rows[c.id],a=agOf(c,y),link=replyOnline(c,'ag',y),s=agSt(c,y),d=R.s1-R.s0;
     return '<div class="agr" data-agrow="'+esc(c.id)+'"><div class="agn"><b>'+esc(c.name)+'</b><span class="agp ag-'+s+'">'+AGS[s][0]+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at))+(a.ans_name?' · '+esc(a.ans_name):''):'')+'</span>'+(a&&a.ans_note?'<span class="agnt">💬 '+esc(a.ans_note)+'</span>':'')+'</div>'
      +'<label class="agm"><span>현재 월</span><input inputmode="numeric" data-ags0="'+esc(c.id)+'" value="'+won(R.s0)+'"'+(a?' disabled':'')+'></label><label class="agm"><span>조정 후 월</span>'+(a?'<input inputmode="numeric" data-ags1="'+esc(c.id)+'" value="'+won(R.s1)+'" disabled>':'<span class="agsp"><button type="button" class="agst1" data-agstp="'+esc(c.id)+'" data-v="-1000" aria-label="1,000원 내리기">▼</button><input inputmode="numeric" data-ags1="'+esc(c.id)+'" value="'+won(R.s1)+'"><button type="button" class="agst1" data-agstp="'+esc(c.id)+'" data-v="1000" aria-label="1,000원 올리기">▲</button></span>')+'</label>'
      +'<span class="agd '+dcls(d)+'">'+agDT(R,a)+'</span>'+agVn(c,R,a)
-      +replyPanel(c,'ag',a)+(a&&!(a.info||{}).manual?'<div class="aga">'+smsRow(c,'ag')+'<button type="button" class="btn sm agkk" data-agkk="'+esc(c.id)+'">💬 카톡 버튼으로 보내기</button><button type="button" class="btn sm" data-agcp="'+esc(c.id)+'">📋 카톡 문구 복사</button>'+(navigator.share?'<button type="button" class="btn sm" data-agsh="'+esc(c.id)+'">📤 공유</button>':'')+'<a class="btn sm" href="'+AGURL+'?t='+esc(a.token)+'&preview=1" target="_blank" rel="noopener">👁 미리보기</a><button type="button" class="btn sm" data-agdel="'+esc(c.id)+'" title="두 번 누르면 링크를 없애고 새로 만들 수 있어요">링크 취소</button>'+'</div>':'')+agStL(c,a,s)+'</div>'};
-  var nn=L.filter(function(c){return !agOf(c,y)}).length;
+      +replyPanel(c,'ag',a)+(link?'<div class="aga">'+smsRow(c,'ag')+'<button type="button" class="btn sm agkk" data-agkk="'+esc(c.id)+'">💬 카톡 버튼으로 보내기</button><button type="button" class="btn sm" data-agcp="'+esc(c.id)+'">📋 카톡 문구 복사</button>'+(navigator.share?'<button type="button" class="btn sm" data-agsh="'+esc(c.id)+'">📤 공유</button>':'')+'<a class="btn sm" href="'+AGURL+'?t='+esc(link.token)+'&preview=1" target="_blank" rel="noopener">👁 미리보기</a><button type="button" class="btn sm" data-agdel="'+esc(c.id)+'" title="두 번 누르면 링크를 없애고 새로 만들 수 있어요">링크 취소</button>'+'</div>':'')+agStL(c,a,s)+'</div>'};
+  var nn=L.filter(function(c){return replyCanMake(c,'ag',y)}).length;
   $('#agr-body').innerHTML='<div class="rnif"><b>문자 회신형</b>은 링크 없이 보내고 고객 답장을 확인한 뒤 기록합니다. <b>카톡 카드</b>는 기존 동의 링크 방식입니다. RCS는 기업 서비스 승인 후 사용할 수 있어요. 고객 화면엔 계약처 이름·금액·적용일·담당자만 보여요. 아래 칸은 부가세 포함 금액으로 넣고, 고객에게는 <b>학교·관공서는 부가세 포함</b>, <b>그 밖은 부가세 별도</b> 금액으로 안내돼요.</div>'
    +'<div class="grid rng agg">'+F('agd','적용일',AGB.eff,{type:'date'})+'<div class="fld agkf"><label for="f-agpct">조정 한꺼번에 <small>(아직 링크 안 만든 곳)</small></label><div class="agpc"><span class="seg agku" role="group" aria-label="조정 단위"><button type="button" data-agku="p" aria-pressed="'+(AGB.ku!=='w')+'">%</button><button type="button" data-agku="w" aria-pressed="'+(AGB.ku==='w')+'">원</button></span><span class="agsp"><button type="button" class="agst1" data-agkst="-1" aria-label="내리기">▼</button><input id="f-agpct" inputmode="decimal" value="'+esc(AGB.kv==null?'':String(AGB.kv))+'" placeholder="'+(AGB.ku==='w'?'예: 20000':'예: 5')+'"><button type="button" class="agst1" data-agkst="1" aria-label="올리기">▲</button></span><button type="button" class="btn sm pri" id="b-agpct">적용</button></div><div class="agqk">'+(AGB.ku==='w'?[5000,10000,20000,30000,50000]:[3,5,7,10,15]).map(function(v){return '<button type="button" class="chip" data-agqk="'+v+'">+'+(AGB.ku==='w'?(v>=10000?v/10000+'만':v/1000+'천')+'원':v+'%')+'</button>'}).join('')+'</div><div class="agnt2">'+(AGB.ku==='w'?'현재 월 + 넣은 금액 · ▲▼ 1,000원씩':'현재 월 × % · 천원 미만 절사 · ▲▼ 0.5%씩')+' · 내릴 땐 − 숫자</div></div><div class="fld"><label>담당</label><div class="agme">'+esc(settings.mgr||(me&&me.name)||'')+' '+esc(settings.mgrTel||'')+'</div></div></div>'
    +(AGB.kk?agKeyBox():'')
@@ -1389,16 +1391,16 @@ function prStL(a,s){if(s==='consult')return '<div class="agstl"><span>☎ 상담
 function renderPr(){var L=PRB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean);
   $('#t-prp').textContent=L.length===1?'제안서 보내기':L.length+'곳 제안서 보내기';
   if(AGRX){$('#prp-body').innerHTML='<div class="rnmiss">기록을 저장할 표가 아직 없어요.</div>';$('#prp-foot').innerHTML='';return}
-  var nk=L.filter(function(c){return !prKey(c)}).length,nn=L.filter(function(c){return !PRL[c.id]}).length;
+  var nk=L.filter(function(c){return !prKey(c)}).length,nn=L.filter(function(c){return replyCanMake(c,'pr')}).length;
   $('#prp-body').innerHTML='<div class="rnif"><b>문자 회신형</b>은 링크 없이 발송하고 회신을 직접 기록합니다. 카톡은 기존 고객용 제안 링크 방식입니다. 고객이 견적을 원하면 첫 화면 맨 위에 <b>🔔 알림</b>이 깜빡여요. 고객 화면엔 계약처 이름 · 제안 상품 · 담당자만 보여요 (금액은 안 보여요).</div>'
    +(nk?'<div class="prw">⚠️ 제안 상품을 고르지 않은 곳이 '+nk+'곳 있어요. 편집 창 ② <b>제안 상품</b>을 고르면 그 상품 내용이 공문에 들어가요. 안 고르면 「보안 서비스」 일반 제안으로 가요.</div>':'')
    +(AGB.kk?agKeyBox():'')
-   +'<div class="agl">'+L.map(function(c){var a=PRL[c.id],s=prSt(c);return '<div class="agr prr"><div class="agn"><b>'+esc(c.name)+'</b><span class="prk">'+esc(prName(c))+' 제안</span>'+(a&&a.ans_note?'<span class="agnt">💬 '+esc(a.ans_note)+'</span>':'')+'</div>'
-      +replyPanel(c,'pr',a)+(a&&!(a.info||{}).manual?'<div class="aga">'+smsRow(c,'pr')+'<button type="button" class="btn sm agkk" data-prkk="'+esc(c.id)+'">💬 카톡 버튼으로 보내기</button><button type="button" class="btn sm" data-prcp="'+esc(c.id)+'">📋 카톡 문구 복사</button>'+(navigator.share?'<button type="button" class="btn sm" data-prsh="'+esc(c.id)+'">📤 공유</button>':'')+'<a class="btn sm" href="'+AGURL+'?t='+esc(a.token)+'" target="_blank" rel="noopener">👁 보기</a><button type="button" class="btn sm" data-prdel="'+esc(c.id)+'">링크 취소</button></div>':'')+prStL(a,s)+'</div>'}).join('')+'</div>'
+   +'<div class="agl">'+L.map(function(c){var a=PRL[c.id],link=replyOnline(c,'pr'),s=prSt(c);return '<div class="agr prr"><div class="agn"><b>'+esc(c.name)+'</b><span class="prk">'+esc(prName(c))+' 제안</span>'+(a&&a.ans_note?'<span class="agnt">💬 '+esc(a.ans_note)+'</span>':'')+'</div>'
+      +replyPanel(c,'pr',a)+(link?'<div class="aga">'+smsRow(c,'pr')+'<button type="button" class="btn sm agkk" data-prkk="'+esc(c.id)+'">💬 카톡 버튼으로 보내기</button><button type="button" class="btn sm" data-prcp="'+esc(c.id)+'">📋 카톡 문구 복사</button>'+(navigator.share?'<button type="button" class="btn sm" data-prsh="'+esc(c.id)+'">📤 공유</button>':'')+'<a class="btn sm" href="'+AGURL+'?t='+esc(link.token)+'&preview=1" target="_blank" rel="noopener">👁 미리보기</a><button type="button" class="btn sm" data-prdel="'+esc(c.id)+'">링크 취소</button></div>':'')+prStL(a,s)+'</div>'}).join('')+'</div>'
    +'<div class="prsw">인상 공문을 보내려면 → <button type="button" class="btn sm" id="b-pr2ag">💬 인상 공문 동의 링크로</button></div>';
   $('#prp-foot').innerHTML=nn?'<button type="button" class="btn pri rnbig" id="b-prmk">🔗 '+(L.length>1?nn+'곳 ':'')+'제안서 링크 만들기</button>':'<span class="agok">문자 회신형 또는 카톡 링크를 선택하세요.</span><button type="button" class="btn" id="b-prrf">🔄 결과 새로고침</button>'}
-async function prMake(){var L=PRB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(function(c){return c&&!PRL[c.id]});if(!L.length)return;
-  var yr=new Date().getFullYear(),rows=L.map(function(c,i){return {token:agTok(),branch_id:curBr,contract_id:c.id,yr:yr,by_name:(me&&me.name)||null,info:prInfo(c,i)}});
+async function prMake(){var L=PRB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(function(c){return c&&replyCanMake(c,'pr')});if(!L.length)return;
+  var yr=new Date().getFullYear(),rows=L.map(function(c,i){var old=PRL[c.id],info=old?Object.assign({},old.info):prInfo(c,i);delete info.manual;delete info.manual_reply;delete info.reply_channel;return {token:agTok(),branch_id:curBr,contract_id:c.id,yr:old?old.yr:yr,by_name:(me&&me.name)||null,info:info}});
   var bt=$('#b-prmk');if(bt){bt.disabled=true;bt.textContent='만드는 중…'}
   for(var i=0;i<rows.length;i+=200){var r=await sb.from('consents').insert(rows.slice(i,i+200));if(r.error){toast('링크를 만들지 못했어요');if(bt)bt.disabled=false;return}}
   rows.forEach(function(x){PRL[x.contract_id]=x;x.created_by=me&&me.user_id;AGA.unshift(x)});toast(rows.length+'곳 제안서 링크를 만들었어요');renderPr();render()}
@@ -1423,14 +1425,14 @@ try{var r=await sb.from('consents').insert(x).select('token');if(r.error||!r.dat
 
 function smsRow(c,k){var n=mobOf(c)||String(c.ctel||'').replace(/[^0-9-]/g,'');return '<span class="agsm"><input type="tel" inputmode="tel" data-smsn="'+esc(c.id)+'" value="'+esc(n?telFmt(n):'')+'" placeholder="고객 휴대폰 번호 (없으면 직접 입력)" aria-label="'+esc(c.name)+' 휴대폰 번호"><button type="button" class="btn sm" data-sms="'+esc(c.id)+'" data-smsk="'+k+'">📱 문자로 보내기</button><button type="button" class="btn sm smcopy" data-smscp="'+esc(c.id)+'" data-smsk="'+k+'">📋 문자 문구 복사</button></span>'}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-smscp]');if(!t)return;
-  var c=contracts.find(function(x){return x.id===t.dataset.smscp}),a=c&&(t.dataset.smsk==='pr'?PRL[c.id]:agOf(c,AGB.y));if(!a){toast('링크를 먼저 만들어 주세요');return}
+  var c=contracts.find(function(x){return x.id===t.dataset.smscp}),a=c&&replyOnline(c,t.dataset.smsk,AGB.y);if(!a){toast('링크를 먼저 만들어 주세요');return}
   var body=t.dataset.smsk==='pr'?prMsg(c,a):agMsg(c,a);
   try{await navigator.clipboard.writeText(body);toast('문자 문구와 링크를 복사했어요. 문자 앱에 붙여 넣으세요')}catch(x){prompt('복사해서 문자 앱에 붙여 넣으세요',body)}
 });
 function telFmt(n){n=String(n||'').replace(/[^0-9]/g,'');return n.length===11?n.slice(0,3)+'-'+n.slice(3,7)+'-'+n.slice(7):n.length===10?n.slice(0,3)+'-'+n.slice(3,6)+'-'+n.slice(6):n}
 function smsHref(n,body){var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return 'sms:'+n+(ios?'&':'?')+'body='+encodeURIComponent(body)}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-sms]');if(!t)return;
-  var id=t.dataset.sms,c=contracts.find(function(x){return x.id===id});if(!c)return;var a=t.dataset.smsk==='pr'?PRL[c.id]:agOf(c,AGB.y);if(!a){toast('링크를 먼저 만들어 주세요');return}
+  var id=t.dataset.sms,c=contracts.find(function(x){return x.id===id});if(!c)return;var a=replyOnline(c,t.dataset.smsk,AGB.y);if(!a){toast('링크를 먼저 만들어 주세요');return}
   var inp=t.parentNode.querySelector('[data-smsn]'),n=String(inp&&inp.value||'').replace(/[^0-9]/g,'');
   if(!/^01[016789]\d{7,8}$/.test(n)){if(inp){inp.classList.add('bad');inp.focus()}toast(n?'휴대폰 번호가 맞지 않아요 (010으로 시작하는 10~11자리)':'고객 휴대폰 번호를 넣어 주세요',4000);return}
   if(inp)inp.classList.remove('bad');
@@ -1451,7 +1453,7 @@ document.addEventListener('click',async function(e){var t=e.target.closest&&e.ta
   if(t.id==='b-prmk'){prMake();return}
   if(t.id==='b-prrf'){await loadAgr(1);renderPr();render();toast('결과를 새로 불러왔어요');return}
   if(t.id==='b-pr2ag'){var ids=PRB.ids.slice();close('ov-prp');openAgr(ids,1);return}
-  var id=t.dataset.prkk||t.dataset.prcp||t.dataset.prsh||t.dataset.prdel,c=contracts.find(function(x){return x.id===id}),a=c&&PRL[c.id];if(!a)return;
+  var id=t.dataset.prkk||t.dataset.prcp||t.dataset.prsh||t.dataset.prdel,c=contracts.find(function(x){return x.id===id}),a=c&&replyOnline(c,'pr');if(!a)return;
   if(t.dataset.prkk){prKk(c,a);return}
   if(t.dataset.prcp){try{await navigator.clipboard.writeText(prMsg(c,a));toast('카톡 문구와 링크를 복사했어요. 카톡에 붙여 넣으세요')}catch(x){prompt('복사해서 카톡에 붙여 넣으세요',prMsg(c,a))}return}
   if(t.dataset.prsh){try{await navigator.share({text:prMsg(c,a)})}catch(x){}return}
@@ -1501,15 +1503,15 @@ async function agMan(c){var y=AGB.y,a=agOf(c,y),eff=($('#f-agd')&&$('#f-agd').va
   var r=await sb.from('consents').insert(x);if(r.error){toast('저장하지 못했어요');renderAgr();return}
   AGR[c.id+'|'+yr]=x;AGL[c.id]=x;toast(c.name+' · 직접 동의로 기록했어요');renderAgr();render()}
 async function agMake(){var y=AGB.y,eff=($('#f-agd')&&$('#f-agd').value)||AGB.eff;AGB.eff=eff;
-  var L=AGB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(function(c){return c&&!agOf(c,y)});
+  var L=AGB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(function(c){return c&&replyCanMake(c,'ag',y)});
   var bad=L.filter(function(c){var R=AGB.rows[c.id];return !R.s0||!R.s1||R.s0===R.s1});if(bad.length){toast('금액이 비었거나 같은 곳이 있어요: '+bad.slice(0,3).map(function(c){return c.name}).join(', '));return}
-  var yr=y==='G'?+eff.slice(0,4):y,rows=L.map(function(c,i){return {token:agTok(),branch_id:curBr,contract_id:c.id,yr:yr,by_name:(me&&me.name)||null,info:agInfo(c,AGB.rows[c.id],eff,yr,i)}});
+  var yr=y==='G'?+eff.slice(0,4):y,rows=L.map(function(c,i){var old=agOf(c,y);var info=old?Object.assign({},old.info):agInfo(c,AGB.rows[c.id],eff,yr,i);delete info.manual;delete info.manual_reply;delete info.reply_channel;return {token:agTok(),branch_id:curBr,contract_id:c.id,yr:old?old.yr:yr,by_name:(me&&me.name)||null,info:info}});
   var bt=$('#b-agmk');if(bt){bt.disabled=true;bt.textContent='만드는 중…'}
   for(var i=0;i<rows.length;i+=200){var r=await sb.from('consents').insert(rows.slice(i,i+200));if(r.error){toast('링크를 만들지 못했어요');if(bt)bt.disabled=false;return}}
-  rows.forEach(function(x){AGR[x.contract_id+'|'+yr]=x;AGL[x.contract_id]=x});toast(rows.length+'곳 동의 링크를 만들었어요');renderAgr();render()}
+  rows.forEach(function(x){AGR[x.contract_id+'|'+x.yr]=x;AGL[x.contract_id]=x});toast(rows.length+'곳 동의 링크를 만들었어요');renderAgr();render()}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-agkk],#b-agkk');if(!t)return;
   if(t.id==='b-agkk'){var v=($('#f-agkk').value||'').trim();if(!/^[0-9a-f]{20,}$/i.test(v)){toast('JavaScript 키(영문·숫자 32자리)를 붙여 넣어 주세요');return}try{await saveCompany({kakaoKey:v});AGB.kk=0;toast('카카오 키를 저장했어요. 이제 💬 카톡 버튼으로 보내기를 눌러 주세요');renderAgr()}catch(x){toast('저장하지 못했어요 (전체 관리자만)')}return}
-  var c=contracts.find(function(x){return x.id===t.dataset.agkk}),a=c&&agOf(c,AGB.y);if(a)agKk(c,a)});
+  var c=contracts.find(function(x){return x.id===t.dataset.agkk}),a=c&&replyOnline(c,'ag',AGB.y);if(a)agKk(c,a)});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-agku],[data-agkst],[data-agqk],[data-agstp]');if(!t)return;
   if(t.dataset.agku){if(AGB.ku===(t.dataset.agku==='w'?'w':'p'))return;AGB.ku=t.dataset.agku==='w'?'w':'p';AGB.kv=null;renderAgr();return}
   if(t.dataset.agkst){var ip=$('#f-agpct'),st=AGB.ku==='w'?1000:0.5,cur=parseFloat(String(ip.value||'').replace(/[^\d.\-]/g,''))||0,nv=Math.round((cur+st*(+t.dataset.agkst))*10)/10;ip.value=AGB.ku==='w'?String(Math.round(nv)):String(nv);AGB.kv=nv;agKApply(nv);return}
@@ -1526,7 +1528,7 @@ document.addEventListener('click',async function(e){var t=e.target.closest&&e.ta
   if(t.id==='b-agmk'){agMake();return}
   if(t.id==='b-agrf'){await loadAgr(1);renderAgr();render();toast('결과를 새로 불러왔어요');return}
   if(t.id==='b-agpct'){var p=parseFloat(($('#f-agpct').value||'').replace(/[^\d.\-]/g,''));if(!p&&p!==0){toast(AGB.ku==='w'?'금액을 넣어 주세요':'% 숫자를 넣어 주세요');return}agKApply(p);return}
-  var id=t.dataset.agcp||t.dataset.agsh||t.dataset.agdel,c=contracts.find(function(x){return x.id===id}),a=c&&agOf(c,AGB.y);if(!a)return;
+  var id=t.dataset.agcp||t.dataset.agsh||t.dataset.agdel,c=contracts.find(function(x){return x.id===id}),a=c&&replyOnline(c,'ag',AGB.y);if(!a)return;
   if(t.dataset.agcp){try{await navigator.clipboard.writeText(agMsg(c,a));toast('카톡 문구와 링크를 복사했어요. 카톡에 붙여 넣으세요')}catch(x){prompt('복사해서 카톡에 붙여 넣으세요',agMsg(c,a))}return}
   if(t.dataset.agsh){try{await navigator.share({text:agMsg(c,a)})}catch(x){}return}
   if(t.dataset.agdel){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='한 번 더 누르면 취소';setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent='링크 취소'}},3000);return}
