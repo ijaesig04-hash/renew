@@ -64,13 +64,24 @@ async function runAudit(html){
  const base={name:'학교',svc:455000,inst:0,equip:0,b:{svc:435000},start:'2027-03-01',end:'2028-02-29'};
  check('Guided validation rejects wrong increase/decrease and empty proposal',validate(base,'인상',[])&&!validate({...base,svc:420000},'인상',[])&&!validate(base,'인하',[])&&!validate({...base,svc:0},'재계약',[]));
  check('Guided validation allows one-time equipment proposal',validate({...base,svc:0,equip:100000},'신규 계약',[]));
- check('Guided editor preserves underlying inputs and expert restores hidden sections',html.includes("e.dataset.simpleHide='1'")&&html.includes("delete e.dataset.simpleHide")&&html.includes("simpleEditApply(false,simpleStep)"));
+ check('Guided editor preserves underlying inputs in both modes',html.includes("e.dataset.simpleHide='1'")&&html.includes("delete e.dataset.simpleHide")&&html.includes("simpleEditApply(true,simpleStep,k==='full')"));
  check('Quote type statistics collapsed by default',html.includes('<details class="card fold" data-sec="kt"><summary>'));
  check('Preview selection retained on single-document send',html.includes('quickSend(prevIds.slice(),true)')&&html.includes("if(!keepPreview){pvZ=0;tpl='auto'"));
  check('Guided draft uses confirmed price and no premature submission prompt',html.includes("newQ();NQS=0;var base=quoteBase(id)")&&html.includes("setAmt('b-svc',base);setAmt('svc',base)"));
  check('Simple preview toggles original document settings',html.includes('data-simplecheck="cv-on"')&&html.includes('data-simplecheck="cv-intro"')&&html.includes("real.dispatchEvent(new Event('change',{bubbles:true}))"));
  check('Guided mode reuses original editor save and authenticated entry',html.includes("saveEdit(k==='preview'?'doc':undefined)")&&html.includes("function simplePick(){if(!loaded||!me)"));
- return {passed,failed,scripts,buttonIds:ids.length};
+ check('Both modes always use staged editor',html.includes("simpleEditApply(true,1,workMode==='expert')")&&html.includes("simpleEditApply(true,simpleStep,mode==='expert')"));
+check('Expert detail sections available on appropriate stage',html.includes("editAdvanced&&(e.matches('details')?simpleStep===2:simpleStep===1)")&&html.includes("ov.classList.toggle('expert-edit',simpleEditOn&&editAdvanced)"));
+check('Expert retains deletion action',html.includes('data-simplego="delete"')&&html.includes("if(k==='delete'&&editAdvanced)"));
+check('Both modes show preview step navigation',line('simplePreviewApply').includes('pv.hidden=false;set.hidden=!simplePVOpen'));
+check('Guide length outside settings',html.indexOf('id="pv-levelbar"')<html.indexOf('<div class="pvset"><div class="pbar pvr" id="pbar">')&&(html.match(/id="lvseg"/g)||[]).length===1);
+check('Guide selection scrolls to guide',html.includes("t.closest('#pbar,#pv-levelbar')?'pd'")&&html.includes('data-lv="1"')&&html.includes('data-lv="2"'));
+const coverFlow=new Function('style','on','level','original',section('function docsHtml(ids){','function pvSave(){')+"var tpl='auto',contracts=[{id:'test',pcat:'school'}],cov={style:style,on:on,intro:false};function pickTpl(){return 'pcat'}function docBell(){return '<section>PRODUCT</section><section>BODY</section>'}function docCover(){return '<section>BASIC</section>'}function pvMark(h,k){return h}function docErp(){return ''}function covLv(){return level}function pcatOf(c){return c.pcat}function ogsOf(){return original}return docsHtml(['test']);");
+check('Default first cover used for product proposal',coverFlow('basic',true,0,false)==='<section>BASIC</section><section>BODY</section>');
+check('Optional product-specific cover retained',coverFlow('product',true,0,false)==='<section>PRODUCT</section><section>BODY</section>');
+check('Original guide retains all original pages',coverFlow('basic',true,2,true)==='<section>BASIC</section><section>PRODUCT</section><section>BODY</section>');
+check('Unchecked cover does not add standard cover',coverFlow('basic',false,0,false)==='<section>BODY</section>');
+return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
 console.log(JSON.stringify(result,null,2));
