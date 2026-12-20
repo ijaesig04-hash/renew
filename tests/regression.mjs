@@ -107,6 +107,15 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Compact contact filters retain toggle-off and priority sorting',html.includes("fMob=fMob===t.dataset.lmb&&t.dataset.lmb!=='all'?'all':t.dataset.lmb")&&html.includes("fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem")&&html.includes("다시 누르면 해제"));
  check('Mobile contact filter labels stay inline',html.includes(".lemr{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 54px}")&&html.includes('.lem .lml{grid-column:auto'));
 
+ 
+ const header=section('<div class="top">','<div id="storeNote"');
+ const menu=section('<div class="ov" id="ov-more">','<div class="ov" id="ov-mail">');
+ check('Compact header has single menu button only',header.includes('id="b-more"')&&!['brSel','b-reload','b-pw','b-install'].some(id=>header.includes('id="'+id+'"')));
+ check('All header utilities moved to existing menu', ['brSel','b-reload','b-pw','b-install','who'].every(id=>menu.includes('id="'+id+'"')&&(html.match(new RegExp('id="'+id+'"','g'))||[]).length===1));
+ check('Branch menu visibility preserves admin permissions',html.includes("mb.hidden=me.role!=='admin'")&&html.includes("if(me.role==='admin'){s.hidden=false"));
+ check('Account and installation actions close parent menu',html.includes("case 'b-pw':close('ov-more');open('ov-pw')")&&html.includes("case 'b-install':close('ov-more');if(window.installDashboard)"));
+ check('Reload and branch handlers retained',html.includes('onclick="hardReload()"')&&html.includes("if(t.id==='brSel'&&t.value!==curBr)")&&html.includes('loadBranch(t.value)'));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
