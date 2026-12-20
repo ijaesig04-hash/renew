@@ -81,8 +81,6 @@ check('Default first cover used for product proposal',coverFlow('basic',true,0,f
 check('Optional product-specific cover retained',coverFlow('product',true,0,false)==='<section>PRODUCT</section><section>BODY</section>');
 check('Original guide retains all original pages',coverFlow('basic',true,2,true)==='<section>BASIC</section><section>PRODUCT</section><section>BODY</section>');
 check('Unchecked cover does not add standard cover',coverFlow('basic',false,0,false)==='<section>BODY</section>');
-const calcSales=new Function('base','fee','months',line('salesProjection')+';return salesProjection(base,fee,months)');const aa=calcSales(435000,455000,24),bb=calcSales(435000,485000,12);check('Sales scenarios compare against same confirmed base',aa.delta===20000&&aa.annual===240000&&aa.total===480000&&bb.delta===50000);check('Sales scenario rejects invalid amounts',calcSales(435000,-1,12)===null&&calcSales(435000,1.5,12)===null);
-const parseSales=new Function('v',line('salesParseAmount')+';return salesParseAmount(v)');check('Sales input validates formatted numbers',parseSales('455,000')===455000&&parseSales('')===null&&parseSales('abc')===null);
  const legacy=new Function('me','value',line('salesLayoutOn')+';function lsGet(k,d){return value===undefined?d:value}return salesLayoutOn()');check('New workspace always active for authenticated users, including old preference',legacy({user_id:'x'},undefined)&&legacy({user_id:'x'},false)&&!legacy(null,true));
 const hm=new Function('list',line('salesHomeData')+';var QR=["quote","prog","done","fail"];function stOf(c){return c.status}function perfD(c){return c.delta||0}function annEff(c){return perfD(c)*12}return salesHomeData(list)');const h=hm([{status:'done',delta:20000},{status:'quote',delta:30000},{status:'fail',delta:10000}]);check('Sales pro aggregates actual completed results only',h.quoted===3&&h.monthly===20000&&h.annual===240000&&h.rate===50);
 const use=new Function('fee','force','base','allow',line('salesUseAmount')+';var qEdit="",editSaving=false,qSaving=false,qType="재계약",writes={};function salesConfirmedBase(){return base}function salesPrepareDraft(){return allow}function setAmt(k,v){writes[k]=v}function qSetType(k){qType=k}function chgCheck(){}function qRender(){}return {ok:salesUseAmount(fee,force),writes:writes,type:qType}');const u=use(455000,true,435000,true),v=use(465000,true,435000,true);check('Quick raise is noncumulative and preserves confirmed base',u.ok&&u.writes['b-svc']===435000&&u.writes.svc===455000&&v.writes['b-svc']===435000&&v.writes.svc===465000&&u.type==='인상');check('Quick raise requires base and cancelled draft never changes inputs',!use(455000,true,null,true).ok&&Object.keys(use(455000,true,435000,false).writes).length===0);
@@ -115,6 +113,12 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Branch menu visibility preserves admin permissions',html.includes("mb.hidden=me.role!=='admin'")&&html.includes("if(me.role==='admin'){s.hidden=false"));
  check('Account and installation actions close parent menu',html.includes("case 'b-pw':close('ov-more');open('ov-pw')")&&html.includes("case 'b-install':close('ov-more');if(window.installDashboard)"));
  check('Reload and branch handlers retained',html.includes('onclick="hardReload()"')&&html.includes("if(t.id==='brSel'&&t.value!==curBr)")&&html.includes('loadBranch(t.value)'));
+
+ 
+ check('Removed daily task widgets and related report section',!html.includes('id="todo"')&&!html.includes('todoSets(')&&!html.includes('openTodo(')&&!html.includes('다음 할 일')&&!html.includes("['todo','오늘 할 일']"));
+ check('Removed multiple quote scenario editor and shortcuts',!html.includes('복수 견적')&&!html.includes('sales-compare')&&!html.includes('data-sales-use')&&html.includes('＋ 상세 견적 작성'));
+ check('Actual quote entry and save retained',html.includes("sec(4,'견적 금액','증감 자동 계산')")&&html.includes("cmpRow('svc','월 서비스료','매월')")&&html.includes("cmpRow('inst','설치비','1회')")&&html.includes("cmpRow('equip','기기비 (매각)','1회')")&&html.includes("saveEdit(k==='preview'?'doc':undefined)"));
+ check('Quick raise and previous quote tools retain original confirmed base',line('salesQuickUpdate').includes('salesConfirmedBase()')&&html.includes("setAmt('b-svc',base);setAmt('svc',fee)")&&html.includes('지난 견적 금액 불러오기'));
 
  return {passed,failed,scripts,buttonIds:ids.length};
 }
