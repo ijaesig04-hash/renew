@@ -83,13 +83,26 @@ check('Original guide retains all original pages',coverFlow('basic',true,2,true)
 check('Unchecked cover does not add standard cover',coverFlow('basic',false,0,false)==='<section>BODY</section>');
 const calcSales=new Function('base','fee','months',line('salesProjection')+';return salesProjection(base,fee,months)');const aa=calcSales(435000,455000,24),bb=calcSales(435000,485000,12);check('Sales scenarios compare against same confirmed base',aa.delta===20000&&aa.annual===240000&&aa.total===480000&&bb.delta===50000);check('Sales scenario rejects invalid amounts',calcSales(435000,-1,12)===null&&calcSales(435000,1.5,12)===null);
 const parseSales=new Function('v',line('salesParseAmount')+';return salesParseAmount(v)');check('Sales input validates formatted numbers',parseSales('455,000')===455000&&parseSales('')===null&&parseSales('abc')===null);
-const legacy=new Function('me','value',line('salesLayoutOn')+';function lsGet(k,d){return value===undefined?d:value}return salesLayoutOn()');check('Optional layout is per-user and reversible',legacy({user_id:'x'},undefined)&&!legacy({user_id:'x'},false)&&!legacy(null,true));
+ const legacy=new Function('me','value',line('salesLayoutOn')+';function lsGet(k,d){return value===undefined?d:value}return salesLayoutOn()');check('New workspace always active for authenticated users, including old preference',legacy({user_id:'x'},undefined)&&legacy({user_id:'x'},false)&&!legacy(null,true));
 const hm=new Function('list',line('salesHomeData')+';var QR=["quote","prog","done","fail"];function stOf(c){return c.status}function perfD(c){return c.delta||0}function annEff(c){return perfD(c)*12}return salesHomeData(list)');const h=hm([{status:'done',delta:20000},{status:'quote',delta:30000},{status:'fail',delta:10000}]);check('Sales pro aggregates actual completed results only',h.quoted===3&&h.monthly===20000&&h.annual===240000&&h.rate===50);
 const use=new Function('fee','force','base','allow',line('salesUseAmount')+';var qEdit="",editSaving=false,qSaving=false,qType="재계약",writes={};function salesConfirmedBase(){return base}function salesPrepareDraft(){return allow}function setAmt(k,v){writes[k]=v}function qSetType(k){qType=k}function chgCheck(){}function qRender(){}return {ok:salesUseAmount(fee,force),writes:writes,type:qType}');const u=use(455000,true,435000,true),v=use(465000,true,435000,true);check('Quick raise is noncumulative and preserves confirmed base',u.ok&&u.writes['b-svc']===435000&&u.writes.svc===455000&&v.writes['b-svc']===435000&&v.writes.svc===465000&&u.type==='인상');check('Quick raise requires base and cancelled draft never changes inputs',!use(455000,true,null,true).ok&&Object.keys(use(455000,true,435000,false).writes).length===0);
 check('Both work modes keep existing staged editor and save',html.includes("simpleEditApply(true,1,workMode==='expert')")&&html.includes("saveEdit(k==='preview'?'doc':undefined)"));
 check('Product shortcut retains selected product and restores hidden items',html.includes("b.getAttribute('aria-pressed')!=='true'")&&html.includes("delete b.dataset.salesHidden"));
 check('Previous quote amounts require confirmation and actual submission remains separate',line('salesRestoreLast').includes('confirm(')&&!line('salesRestoreLast').includes('put(')&&html.includes("simplePick(true)"));
-return {passed,failed,scripts,buttonIds:ids.length};
+
+ const rf=new Function(line('rnFilterMatch')+';return rnFilterMatch')();
+ const states=['wait','req','quote','docs','done','lost'];
+ check('Renewal all targets include all six stages',states.every(x=>rf(x,'all')));
+ check('Renewal submitted detail includes quote, documents and completed',states.filter(x=>rf(x,'submitted')).join(',')==='quote,docs,done');
+ check('Renewal documents detail includes documents and completed',states.filter(x=>rf(x,'documents')).join(',')==='docs,done');
+ check('Renewal completed detail exact match',states.filter(x=>rf(x,'done')).join(',')==='done');
+ check('Renewal remaining detail excludes completed and lost',states.filter(x=>rf(x,'remaining')).join(',')==='wait,req,quote,docs');
+ check('Renewal stage chips retain exact match',states.filter(x=>rf(x,'quote')).join(',')==='quote'&&states.filter(x=>rf(x,'docs')).join(',')==='docs');
+ check('Renewal card and list use same filter predicate',html.includes("rnSummaryCount(T,y,'submitted')")&&html.includes("rnSummaryCount(T,y,'documents')")&&html.includes("rnSummaryCount(T,y,'remaining')")&&(html.match(/rnFilterMatch\(rnSt\(c,y\),rnF\)/g)||[]).length===2);
+ check('Renewal summary click clears incompatible filters and moves to details',html.includes("rnQ='';rnAg='all';rnSel.clear();render();requestAnimationFrame")&&html.includes("id=\"rn-detail-list\"")&&html.includes("data-rnsummary=\"1\""));
+ check('Mode switch contains only two options',!html.includes('id="sales-layout-toggle"')&&!html.includes('id="modehint"')&&html.includes('data-workmode="simple"')&&html.includes('data-workmode="expert"'));
+
+ return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
 console.log(JSON.stringify(result,null,2));
