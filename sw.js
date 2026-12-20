@@ -1,16 +1,18 @@
-// 계약 견적서 대시보드 — 항상 최신 화면(서버 먼저), 인터넷이 끊겼을 때만 저장본
+// 신규 접속은 서버 우선. 열린 화면을 자동으로 새로고침하지 않는다.
 var C='s1renew-v3';
-self.addEventListener('install',function(e){self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('install',function(e){e.waitUntil(self.skipWaiting())});
+self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',function(e){
-  var r=e.request,u=new URL(r.url);
-  if(r.method!=='GET')return;
-  if(/supabase\.co$/.test(u.hostname))return;               // 자료는 항상 서버에서 직접
-  var lib=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com/.test(u.hostname);
-  if(u.origin!==location.origin&&!lib)return;
-  if(lib){ // 도구 파일: 저장본 먼저(빠름)
-    e.respondWith(caches.match(r).then(function(h){return h||fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res})}));return}
-  // 화면(페이지)은 중간 서버 저장본도 건너뛰게 주소에 시각을 붙여 받음
-  var fr=r.mode==='navigate'?new Request(u.origin+u.pathname+(u.search?u.search+'&':'?')+'_='+Date.now(),{cache:'no-store',credentials:'same-origin'}):r;
-  e.respondWith(fetch(fr,{cache:'no-store'}).then(function(res){if(res.ok&&!u.searchParams.has('t')){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(h){return h||(r.mode==='navigate'?caches.match('./'):Response.error())})}));
+ var r=e.request,u=new URL(r.url);
+ if(r.method!=='GET'||/supabase\.co$/.test(u.hostname))return;
+ var lib=/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com/.test(u.hostname);
+ if(u.origin!==self.location.origin&&!lib)return;
+ if(u.origin===self.location.origin&&u.searchParams.has('__renew_check')){e.respondWith(fetch(r,{cache:'no-store'}).catch(function(){return Response.error()}));return}
+ if(lib){e.respondWith(caches.open(C).then(function(c){return c.match(r).then(function(h){return h||fetch(r).then(function(res){if(res.ok){var cp=res.clone();c.put(r,cp).catch(function(){})}return res})})}));return}
+ if(r.mode==='navigate'){
+   var fresh=new URL(r.url);fresh.searchParams.set('_',String(Date.now()));fresh.hash='';
+   var canonical=u.origin+u.pathname;
+   e.respondWith(fetch(new Request(fresh.href,{cache:'no-store',credentials:'same-origin'})).then(function(res){if(!res.ok)throw Error('navigation');var cp=res.clone();return caches.open(C).then(function(c){return c.put(canonical,cp)}).catch(function(){}).then(function(){return res})}).catch(function(){return caches.open(C).then(function(c){return c.match(canonical).then(function(h){return h||c.match(r,{ignoreSearch:true})}).then(function(h){return h||c.match(new URL('./',r.url).href)}).then(function(h){return h||Response.error()})})}));return
+ }
+ e.respondWith(fetch(r,{cache:'no-store'}).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){return c.put(r,cp)}).catch(function(){})}return res}).catch(function(){return caches.open(C).then(function(c){return c.match(r)}).then(function(h){return h||Response.error()})}));
 });
