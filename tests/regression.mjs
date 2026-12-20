@@ -41,7 +41,22 @@ async function runAudit(html){
  const i13=imported('고객명\t기타 비고\n가나상사\t현장 안내');check('Unmapped data retained',Object.values(i13.rows[0].x).includes('현장 안내'));
  const mail=new Function(section('var SI_FIELDS=','var IMP={k:')+'\n'+line('siMailMatch')+';return siMailMatch;')();const m1=mail([['mail@a.kr','00123']],[old]);check('Bulk mail exact customer code',m1.out.length===1&&m1.out[0].c.id==='old');const m2=mail([['mail@a.kr','가나초등']],[old]);check('Bulk mail unsafe partial match blocked',m2.out.length===0&&m2.miss.length===1);const m3=mail([['a@b.kr','00123'],['c@d.kr','00123']],[old]);check('Bulk mail conflicting emails blocked',m3.out.length===0&&m3.miss.length>0);
  check('Import writes actual contracts table',html.includes("sb.from('contracts').upsert(payload).select('id')"));
- const sharedLead=new Function('me','salesOwner','k',line('salesAllowed')+'\n'+line('salesTabAllowed')+';return salesTabAllowed(k)');check('Authenticated staff see leads but not owner AI',sharedLead({user_id:'staff'},null,'lead')&&!sharedLead({user_id:'staff'},null,'ai'));check('Owner sees both; logged-out sees neither',sharedLead({user_id:'owner'},'owner','lead')&&sharedLead({user_id:'owner'},'owner','ai')&&!sharedLead(null,null,'lead')&&!sharedLead(null,null,'ai'));return {passed,failed,scripts,buttonIds:ids.length};
+ const sharedLead=new Function('me','salesOwner','k',line('salesAllowed')+'\n'+line('salesTabAllowed')+';return salesTabAllowed(k)');check('Authenticated staff see leads but not owner AI',sharedLead({user_id:'staff'},null,'lead')&&!sharedLead({user_id:'staff'},null,'ai'));check('Owner sees both; logged-out sees neither',sharedLead({user_id:'owner'},'owner','lead')&&sharedLead({user_id:'owner'},'owner','ai')&&!sharedLead(null,null,'lead')&&!sharedLead(null,null,'ai'));
+ const winCore=new Function(section('function winStamp(c,old,actor,branch,now,mode){','function winStop(){')+';return {stamp:winStamp,pending:winPending};')();
+ const actor={name:'담당 직원'},branchId='b',now=Date.now(),oldWin={id:'w',name:'테스트 학교',status:'quote',svc:455000,base:{svc:435000},quoteBase:435000,contractNo:'A123',qtype:'인상'};
+ const newWin=winCore.stamp({...oldWin,status:'done'},oldWin,actor,branchId,now,{contract:true});
+ check('Confirmed contract creates one durable celebration',newWin.winEvents.length===1&&newWin.winEvents[0].fee===455000&&newWin.winEvents[0].before===435000);
+ check('Draft or edit of completed contract no new celebration',!winCore.stamp(oldWin,oldWin,actor,branchId,now,{contract:true}).winEvents&&winCore.stamp({...newWin,memo:'수정'},newWin,actor,branchId,now+1,{contract:true}).winEvents.length===1);
+ check('Identical completed terms not duplicated after status changes',winCore.stamp(newWin,{...newWin,status:'quote'},actor,branchId,now+2,{contract:true}).winEvents.length===1);
+ const oldRenew={...newWin,rn:{2027:{st:'wait'}}},renewWin=winCore.stamp({...oldRenew,rn:{2027:{st:'done',s0:455000,s1:475000}}},oldRenew,actor,branchId,now+3,{year:2027});
+ check('Renewal completion creates separate celebration with actual renewal amount',renewWin.winEvents.length===2&&renewWin.winEvents[1].fee===475000&&renewWin.winEvents[1].year===2027);
+ check('Renewal repeated save creates no duplicate',winCore.stamp(renewWin,renewWin,actor,branchId,now+4,{year:2027}).winEvents.length===2);
+ const pending=winCore.pending([renewWin],branchId,{});
+ check('Celebration isolated to branch',pending.length===2&&winCore.pending([renewWin],'other',{}).length===0);
+ check('Dismissal per viewer, individual and all',winCore.pending([renewWin],branchId,{[pending[0].key]:1}).length===1&&winCore.pending([renewWin],branchId,Object.fromEntries(pending.map(x=>[x.key,1]))).length===0&&winCore.pending([renewWin],branchId,{}).length===2);
+ check('Customer response wording updated',html.includes('고객 응답 '+ "'+L.length")&&!html.includes('고객 답 알림'));
+ check('Confetti never blocks input and respects reduced motion',html.includes('pointer-events:none;overflow:hidden;z-index:9999')&&html.includes('prefers-reduced-motion: reduce')&&html.includes('winTimer=setTimeout(winStop,4500)'));
+ return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
 console.log(JSON.stringify(result,null,2));
