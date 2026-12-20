@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700019">
+<meta name="renew-ver" content="20261220700020">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -326,7 +326,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
 .mc{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
 .mc1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.mc1 b{font-size:16px;line-height:1.35}
 .mc2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.mc2 .mv{font-size:15px;font-weight:800;color:var(--ink)}.mc2 .mv.mut{color:var(--mut);font-weight:600;font-size:13px}
-.mca{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}.mca .btn{justify-content:center;padding:10px 6px;font-size:13.5px}
+.mca{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mca .btn{justify-content:center;padding:10px 6px;font-size:13.5px}
 @media (max-width:700px){.mlist{display:flex}.tmain{display:none}#selbar{display:none}}
 .shwait{display:flex;align-items:center;gap:12px;padding:24px 4px;font-weight:600}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--acc2);border-top-color:var(--acc);animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
@@ -1231,13 +1231,13 @@ function renderList(){if(tab!=='c')return;
       '<td class="mono" title="'+esc(c.contractNo||'')+'">'+esc(noShort(c))+'</td><td>'+per+'</td>'+
       '<td class="num">'+(c.svc?won(c.svc)+'원':'<span class="mono">-</span>')+svcChg(c)+'</td><td class="num">'+(c.inst?won(c.inst)+'원':'<span class="mono">-</span>')+'</td>'+
       '<td><span class="pill '+stOf(c)+'">'+ST[stOf(c)]+'</span>'+(!AGRX&&PRL[c.id]?prBtn(c,'agq'):'')+(!AGRX&&agG(c)?agBtn(c,'G','agq'):'')+'</td>'+
-      '<td><div class="acts"><button class="btn sm pri" data-edit="'+esc(c.id)+'">견적</button><button class="btn sm" data-doc="'+esc(c.id)+'">견적서 미리보기</button><button class="btn sm" data-send="'+esc(c.id)+'" title="톡·문자로 바로 보내기">📤 보내기</button></div></td></tr>'}).join('')
+      '<td><div class="acts"><button class="btn sm pri" data-edit="'+esc(c.id)+'">견적</button><button class="btn sm" data-send="'+esc(c.id)+'" title="톡·문자로 바로 보내기">📤 보내기</button></div></td></tr>'}).join('')
     :'<tr><td colspan="8" class="empty">'+(loaded?(all.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다. 오른쪽 위 "+ 계약처 추가"로 시작하세요.'):'불러오는 중…')+'</td></tr>';
   if(vMore>0&&!mob)$('#rows').insertAdjacentHTML('beforeend','<tr><td colspan="8" class="more"><button class="btn" data-more="l">더 보기 ('+won(vMore)+'곳 더) · 찾기 칸으로 바로 찾을 수 있어요</button></td></tr>');
   $('#mrows').innerHTML=!mob?'':v.length?v.map(function(c){var d=dday(c);return '<div class="mc"><div class="mc1"><b>'+esc(c.name)+'</b><span class="pill '+stOf(c)+'">'+ST[stOf(c)]+'</span></div>'+(qtOf(c)||svcChg(c)?'<div class="mc2">'+qtPill(qtOf(c))+svcChg(c,1)+'</div>':'')
      +'<div class="mc2">'+(c.svc?'<span class="mv">월 '+won(c.svc)+'원</span>':'<span class="mv mut">금액 미입력</span>')+(c.end?'<span>'+esc(dot(c.end))+' 만료</span>'+ddayPill(c):'')+'</div>'
      +'<div class="mc3"><span class="mono">'+esc(noShort(c))+(c.rep?' · '+esc(c.rep):'')+'</span></div>'
-     +'<div class="mca"><button class="btn" data-edit="'+esc(c.id)+'">견적</button><button class="btn" data-doc="'+esc(c.id)+'">견적서 미리보기</button><button class="btn pri" data-send="'+esc(c.id)+'">📤 보내기</button>'+(AGRX?'':prBtn(c,'agm2')+(agG(c)?agBtn(c,'G','agm2'):''))+'</div></div>'}).join(''):'<div class="empty">'+(loaded?(contracts.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다.'):'불러오는 중…')+'</div>';
+     +'<div class="mca"><button class="btn" data-edit="'+esc(c.id)+'">견적</button><button class="btn pri" data-send="'+esc(c.id)+'">📤 보내기</button>'+(AGRX?'':prBtn(c,'agm2')+(agG(c)?agBtn(c,'G','agm2'):''))+'</div></div>'}).join(''):'<div class="empty">'+(loaded?(contracts.length?'조건에 맞는 계약처가 없습니다.':'아직 계약처가 없습니다.'):'불러오는 중…')+'</div>';
   if(vMore>0&&mob)$('#mrows').insertAdjacentHTML('beforeend','<div class="more"><button class="btn" data-more="l">더 보기 ('+won(vMore)+'곳 더)</button></div>');
   $('#all').checked=v.length>0&&v.every(function(c){return sel.has(c.id)});
   selBar();
