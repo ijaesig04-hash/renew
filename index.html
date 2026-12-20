@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700006">
+<meta name="renew-ver" content="20261220700007">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -975,7 +975,7 @@ function renderAlog(){var R=AL.rows,P={};R.forEach(function(x){var k=x.login_id|
   var t1='<h3 class="alh">사람별</h3><div class="alt alp"><table>'+th(['이름 (사번)','지사','접속','마지막 접속','기기'])+(L.length?L.map(function(p){return '<tr><td>'+esc(p.n||'')+' <i>'+esc(p.id||'')+'</i></td><td>'+esc(brName(p.br)||p.br||'')+'</td><td class="n">'+p.c+'</td><td>'+alT(p.last)+'</td><td>'+Object.keys(p.dev).map(esc).join('<br>')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="e">기록 없음</td></tr>')+'</table></div>';
   var t2='<h3 class="alh">최근 접속 기록</h3><div class="alt"><table>'+th(['시간','이름','지사','기기'])+(R.length?R.slice(0,200).map(function(x){return '<tr><td>'+alT(x.at)+'</td><td>'+esc(x.name||'')+'</td><td>'+esc(brName(x.branch_id)||x.branch_id||'')+'</td><td>'+esc(x.dev||'')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="e">기록 없음</td></tr>')+'</table></div>';
   $('#alog-body').innerHTML=seg+kp+t1+t2}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-lcat],[data-lem],[data-lmb],[data-lclr]');if(!t)return;listLim=80;if(t.dataset.lclr){fType='all';fSt='all';fRep='all';fTag='all';fQ='';var qi=$('#q');if(qi)qi.value='';render();return}if(t.dataset.lcat)fCat=t.dataset.lcat;else if(t.dataset.lmb)fMob=fMob===t.dataset.lmb&&t.dataset.lmb!=='all'?'all':t.dataset.lmb;else fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem;renderList()});
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-lcat],[data-lem],[data-lmb],[data-lclr]');if(!t)return;listLim=80;if(t.dataset.lclr){fCat='전체';fEm='all';fMob='all';fType='all';fSt='all';fRep='all';fTag='all';fQ='';var qi=$('#q');if(qi)qi.value='';render();return}if(t.dataset.lcat)fCat=t.dataset.lcat;else if(t.dataset.lmb)fMob=fMob===t.dataset.lmb&&t.dataset.lmb!=='all'?'all':t.dataset.lmb;else fEm=fEm===t.dataset.lem&&t.dataset.lem!=='all'?'all':t.dataset.lem;renderList();if(t.dataset.lcat)revealCategory('#lcats')});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-more]');if(!t)return;if(t.dataset.more==='r'){rnLim+=200;render()}else{listLim+=200;renderList()}});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bkf]');if(!t)return;BK.f=t.dataset.bkf;bkRefresh()});
 document.addEventListener('change',function(e){if(e.target.id==='bk-so'){BK.so=e.target.value;bkRefresh()}});
@@ -1055,7 +1055,7 @@ function lBase(c,q){
 function lOn(){var a=[];if(fType!=='all')a.push('유형 '+fType);if(fSt!=='all')a.push('상태 '+(ST[fSt]||fSt));if(fQ.trim())a.push('검색 "'+fQ.trim()+'"');if(fRep!=='all')a.push('영업담당 '+fRep);if(fTag!=='all')a.push('분류 '+fTag);return a}
 function lcatHtml(){var q=fQ.trim().toLowerCase(),all={},m={},n=0;contracts.forEach(function(c){var k=rnCatOf(c);all[k]=1;if(lBase(c,q)){m[k]=(m[k]||0)+1;n++}});if(fCat!=='전체'&&!all[fCat])fCat='전체';
   var ks=Object.keys(all).filter(function(k){return k!=='학교'}).sort(function(a,b){return ((m[b]||0)-(m[a]||0))||a.localeCompare(b,'ko')});if(all['학교'])ks.unshift('학교');
-  $('#lcats').innerHTML=ks.concat(['전체']).map(function(k){return '<button type="button" role="tab" data-lcat="'+esc(k)+'" aria-selected="'+(fCat===k)+'">'+(k==='학교'?'🏫 ':'')+esc(k)+' <b>'+(k==='전체'?n:(m[k]||0))+'</b></button>'}).join('');
+  var lc=$('#lcats'),lx=lc.scrollLeft;lc.innerHTML=['전체'].concat(ks).map(function(k){return '<button type="button" role="tab" data-lcat="'+esc(k)+'" aria-selected="'+(fCat===k)+'">'+(k==='학교'?'🏫 ':'')+esc(k)+' <b>'+(k==='전체'?n:(m[k]||0))+'</b></button>'}).join('');lc.scrollLeft=lx;
   var b=contracts.filter(function(c){return (fCat==='전체'||rnCatOf(c)===fCat)&&lBase(c,q)}),y=b.filter(hasEm).length,on=lOn();
   var fm=function(c){return fMob==='y'?hasMob(c):fMob==='n'?!hasMob(c):true},fe=function(c){return fEm==='y'?hasEm(c):fEm==='n'?!hasEm(c):true},bE=b.filter(fm),bM=b.filter(fe);y=bE.filter(hasEm).length;
   var mb=bM.filter(hasMob).length,ch=function(k,arr,cur){return arr.map(function(x){return '<button type="button" class="chip" data-'+k+'="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+(x[2]!==''?' <b>'+x[2]+'</b>':'')+'</button>'}).join('')};
@@ -1158,6 +1158,7 @@ function render(){
   if(tab==='rn'){renderRn();return}
   if(tab==='pd'){renderPd();return}
   if(tab==='cv'){renderCv();return}
+  if(tab==='vc')return;
   seedBar();deApply();
   var all=contracts,cnt={};Object.keys(ST).forEach(function(k){cnt[k]=0});all.forEach(function(c){cnt[stOf(c)]++});
   var live=all.filter(function(c){return stOf(c)!=='end'});
@@ -1291,7 +1292,7 @@ function rnTitle(c){return c.title||(c.name+' 시스템 경비 용역')}
 function keepIn(box,html,id){var live=box.querySelector('#'+id);if(!live||document.activeElement!==live){box.innerHTML=html;return}
   var t=document.createElement('div');t.innerHTML=html;var nw=t.querySelector('#'+id);if(!nw){box.innerHTML=html;return}
   var a=live,b=nw;while(a!==box){var pa=a.parentNode,pb=b.parentNode;while(a.previousSibling)pa.removeChild(a.previousSibling);while(a.nextSibling)pa.removeChild(a.nextSibling);
-    while(b.previousSibling)pa.insertBefore(b.previousSibling,a);var af=null;while(b.nextSibling){var x=b.nextSibling;pa.insertBefore(x,af?af.nextSibling:a.nextSibling);af=x}
+    var before=[];while(b.previousSibling){before.unshift(b.previousSibling);pb.removeChild(b.previousSibling)}before.forEach(function(x){pa.insertBefore(x,a)});var af=null;while(b.nextSibling){var x=b.nextSibling;pa.insertBefore(x,af?af.nextSibling:a.nextSibling);af=x}
     if(pa!==box){Array.from(pa.attributes).forEach(function(at){if(!pb.hasAttribute(at.name))pa.removeAttribute(at.name)});Array.from(pb.attributes).forEach(function(at){if(pa.getAttribute(at.name)!==at.value)pa.setAttribute(at.name,at.value)})}
     a=pa;b=pb}}
 function renderRn(){
@@ -1319,7 +1320,7 @@ function renderRn(){
    +(AGRX?'':'<div class="chips agch"><span class="lml">💬 인상 동의</span>'+[['all','전체',agc.none+agc.wait+agc.agree+agc.disagree+agc.consult],['agree','✅ 동의',agc.agree],['disagree','✕ 동의 안 함',agc.disagree],['consult','☎ 상담 요청',agc.consult],['wait','⏳ 미응답',agc.wait],['none','안 보냄',agc.none]].map(function(x){return '<button type="button" class="chip" data-rnag="'+x[0]+'" aria-pressed="'+(rnAg===x[0])+'">'+x[1]+' <b>'+x[2]+'</b></button>'}).join('')+'</div>')
    +(rnSel.size?'<div class="rnsel"><span><b>'+rnSel.size+'곳</b> 선택</span><button type="button" class="btn sm pri" data-rnbulk="1">📦 선택한 곳 서류 한꺼번에</button>'+(AGRX?'':'<button type="button" class="btn sm" data-rnagr="1">💬 선택한 곳 동의 링크</button>')+'<select data-rnbst="1" aria-label="선택한 곳 단계"><option value="">단계 한꺼번에 바꾸기</option>'+RNS.filter(function(s){return s[0]!=='done'}).map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm" data-rnclr="1">선택 해제</button></div>':'')
    +'<div class="rnl">'+(list.length?list.slice(0,rnLim).map(function(c){var st=rnSt(c,y),s=rnS(st),r=rnRec(c,y);return '<div class="rnr" style="--qc:'+s[2]+'"><input type="checkbox" data-rnsel="'+esc(c.id)+'"'+(rnSel.has(c.id)?' checked':'')+' aria-label="'+esc(c.name)+' 선택"><div class="rnn"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button><span class="mt">'+esc(c.kind||'')+(c.svc?' · 월 '+won(c.svc)+'원':'')+(r.dAt?' · 서류 ✓'+esc(dshort(r.dAt)):'')+'</span></div><span class="rnrs">'+rnResTxt(r)+'</span><select data-rnst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 단계">'+RNS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm pri" data-rndoc="'+esc(c.id)+'">📑 서류</button><button type="button" class="btn sm" data-doc="'+esc(c.id)+'">견적서</button>'+(AGRX?'':agBtn(c,y))+'</div>'}).join(''):'<div class="empty">'+(n?'조건에 맞는 곳이 없어요.':'재계약 대상이 없어요. 계약처 분류에 \'재계약\'을 넣거나 종료일이 2월 말인 곳이 자동으로 잡혀요.')+'</div>')+(list.length>rnLim?'<div class="more"><button class="btn" data-more="r">더 보기 ('+won(list.length-rnLim)+'곳 더)</button></div>':'')+'</div></div>';
-  keepIn(box,H,'rn-q');setTimeout(fitAll,0)}
+  var oldCats=$('.rncats',box),oldX=oldCats?oldCats.scrollLeft:0;keepIn(box,H,'rn-q');var cats=$('.rncats',box);if(cats)cats.scrollLeft=oldX;setTimeout(fitAll,0)}
 /* ----- 인상 공문 동의 링크 (2026-12-18 재식 님): 곳마다 추측 못 하는 링크 → 고객이 공문 보고 동의/동의하지 않음 → consents 표에 기록 → 재계약 탭에 표시 ----- */
 var PRL={},AGA=[],AGL={},AGR={},AGRX=false,AGRt=0,AGB={ids:[],rows:{}},rnAg='all',AGURL=location.origin+location.pathname.replace(/[^\/]*$/,'')+'agree.html';
 function agTok(){var a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a).map(function(x){return ('0'+x.toString(36)).slice(-2)}).join('').replace(/[^a-z0-9]/g,'x').slice(0,30)}
@@ -1347,8 +1348,8 @@ function agMsg(c,a){var i=a.info||{},br=i.br||'',v0=agVx(i,c,i.s0),v1=agVx(i,c,i
   return '안녕하세요, '+nm+'.\n에스원 '+br+' 담당 '+(i.mgr||'')+'입니다.\n늘 에스원을 믿고 이용해 주셔서 진심으로 감사드립니다.\n\n다름이 아니오라, 최근 물가 상승으로 인해 인건비와 장비 유지비가 올라 부득이하게 월 서비스료 조정 안내를 드리게 되었습니다. 너른 양해 부탁드립니다.\n\n'+(cn?'· 계약번호 끝자리: '+cn+'\n':'')+'· 현재: 월 '+won(v0)+'원\n· 조정 후: 월 '+won(v1)+'원 ('+(d>0?'+':d<0?'−':'')+won(d)+'원)\n· 적용일: '+ek+'부터\n('+agVl(i,c)+')\n\n편하실 때 아래 안내문을 한번 살펴봐 주시고, 동의 여부를 눌러 주시면 감사하겠습니다.\n'+AGURL+'?t='+a.token+'\n(로그인이나 개인정보 입력 없이 바로 보실 수 있어요.)\n\n혹시 링크가 염려되시면 이 메시지에 편하게 답장 주시거나 저에게 전화 주셔도 괜찮습니다. 에스원 대표전화 1588-3112로도 확인하실 수 있습니다.\n\n궁금하신 점은 언제든 말씀해 주세요. 감사합니다.\n'+(i.mgr||'')+' 드림'+(i.tel?' ('+i.tel+')':'')}
 function agNext(){var d=new Date();return isoD(new Date(d.getFullYear(),d.getMonth()+1,1))}
 function openAgr(ids,g){var y=g?'G':rnYear();AGB={ids:ids.slice(),rows:{},y:y,eff:g?agNext():y+'-03-01'};
-  ids.forEach(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return;var a=agOf(c,y),r=g?{}:rnRec(c,y),b=baseOf(c).svc||0;
-    var s0=a?a.info.s0:g?(c.svc||b||0):(r.s0||b||c.svc||0),s1=a?a.info.s1:g?s0:(r.s1||(c.svc&&c.svc!==s0?c.svc:s0));AGB.rows[id]={s0:s0,s1:s1};if(a)AGB.eff=a.info.eff||AGB.eff});
+  ids.forEach(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return;var a=agOf(c,y),r=g?{}:rnRec(c,y),qb=quoteBase(c.id),b=qb!=null?qb:baseOf(c).svc||0;
+    var s0=a?a.info.s0:g?(b||c.svc||0):(r.s0||b||c.svc||0),s1=a?a.info.s1:g?(c.svc||s0):(r.s1||(c.svc&&c.svc!==s0?c.svc:s0));AGB.rows[id]={s0:s0,s1:s1};if(a)AGB.eff=a.info.eff||AGB.eff});
   renderAgr();open('ov-agr')}
 function renderAgr(){var y=AGB.y,L=AGB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean);
   $('#t-agr').textContent=L.length===1?'인상 공문 동의 요청':L.length+'곳 인상 공문 동의 요청';
@@ -1635,17 +1636,18 @@ async function rnZip(){var keys=rnKeys(),o=rnOpt();if(!keys.length){toast('넣�
    if(!await saveEach(fs,null))return;for(var k=0;k<ok.length;k++)await rnMark(ok[k],keys,o);close('ov-rnd');rnSel.clear();render();toast(rnIds.length+'곳 서류를 저장했어요'+(Object.keys(sk).length?' (빠진 파일: '+Object.keys(sk).join(', ')+')':''),4500)}
   catch(e){toast('일부를 만들지 못했어요')}finally{b.disabled=false;b.textContent=bt}}
 /* ----- 계약 완료: 인상·동결·인하 기록 ----- */
-function openRnFin(id){var c=contracts.find(function(x){return x.id===id});if(!c)return;rnFin=id;var y=rnYear(),r=rnRec(c,y),s0=r.s0||(c.base&&c.base.svc)||c.svc||0,s1=r.s1||c.svc||0;
+function openRnFin(id){var c=contracts.find(function(x){return x.id===id});if(!c)return;rnFin=id;var y=rnYear(),r=rnRec(c,y),s0=r.s0||quoteBase(c.id)||(c.base&&c.base.svc)||c.svc||0,s1=r.s1||c.svc||0;
   $('#t-rnf').textContent=c.name+' · '+y+'학년도 계약 완료';
   $('#rnf-body').innerHTML='<div class="grid">'+F('rns0','지난해 월 서비스료 (VAT 포함)',s0,{type:'money'})+F('rns1','올해 월 서비스료 (VAT 포함)',s1,{type:'money'})+'</div><div class="rnfr" id="rnf-r"></div><div class="grid">'+F('rnfs','새 계약 시작일',y+'-03-01',{type:'date'})+F('rnfe','새 계약 종료일',rnEnd(y),{type:'date'})+'</div><label class="rnap"><input type="checkbox" id="f-rnap" checked> 계약처 정보의 월 서비스료 · 계약 기간도 새 값으로 바꾸기</label>';
   rnFinR();open('ov-rnf')}
 function rnFinR(){var a=num($('#f-rns0').value),b=num($('#f-rns1').value),k=b>a?'up':b<a?'down':'same',x=RNR[k];$('#rnf-r').innerHTML='결과 <b style="color:'+x[1]+'">'+x[0]+'</b>'+(k==='same'?'':' · '+(b>a?'+':'')+won(b-a)+'원 ('+(rnPct(a,b)>0?'+':'')+rnPct(a,b)+'%)')}
 async function rnFinSave(){var c=contracts.find(function(x){return x.id===rnFin});if(!c)return;var y=rnYear(),a=num($('#f-rns0').value),b=num($('#f-rns1').value),s=$('#f-rnfs').value,e=$('#f-rnfe').value,ap=$('#f-rnap').checked,k=b>a?'up':b<a?'down':'same';
-  var ex=ap?{svc:b,start:s||c.start,end:e||c.end,months:12,history:(c.history||[]).concat([{start:c.start||'',end:c.end||'',svc:c.svc||0,inst:c.inst||0,no:c.contractNo||''}]).slice(-10)}:{};
-  var bt=$('#b-rnfin');bt.disabled=true;try{await rnPut(c,y,{st:'done',res:k,s0:a,s1:b,pct:rnPct(a,b),d:isoD()},ex);if(ap)await addChange({contract_id:c.id,type:'재계약 갱신',eff_date:s||undefined,before_svc:a,after_svc:b,before_inst:c.inst||0,after_inst:c.inst||0,detail:y+'학년도 재계약 · '+RNR[k][0]+(k==='same'?'':' '+(rnPct(a,b)>0?'+':'')+rnPct(a,b)+'%')});close('ov-rnf');rnFin=null;toast(c.name+' 재계약 완료 · '+RNR[k][0]+'으로 기록했어요');render()}catch(x){toast('저장하지 못했어요')}finally{bt.disabled=false}}
+  if(a<=0||b<=0||!s||!e||s>e){toast('월 서비스료와 계약 기간을 정확히 입력해 주세요');return}if(!confirm('실제로 재계약이 확정되었습니까?'))return;if(!confirm('최종 확인: '+c.name+' · 월 '+won(a)+'원 → '+won(b)+'원으로 계약 완료를 기록할까요?'))return;
+  var ex=ap?{svc:b,quoteBase:b,start:s||c.start,end:e||c.end,months:12,history:(c.history||[]).concat([{start:c.start||'',end:c.end||'',svc:c.svc||0,inst:c.inst||0,no:c.contractNo||''}]).slice(-10)}:{};
+  var bt=$('#b-rnfin');bt.disabled=true;try{await rnPut(c,y,{st:'done',res:k,s0:a,s1:b,pct:rnPct(a,b),d:isoD()},ex);var histOK=!ap||await addChange({contract_id:c.id,type:'재계약 갱신',eff_date:s||undefined,before_svc:a,after_svc:b,before_inst:c.inst||0,after_inst:c.inst||0,detail:y+'학년도 재계약 · '+RNR[k][0]+(k==='same'?'':' '+(rnPct(a,b)>0?'+':'')+rnPct(a,b)+'%')});close('ov-rnf');rnFin=null;toast(histOK?c.name+' 재계약 완료 · '+RNR[k][0]+'으로 기록했어요':'재계약 완료는 저장됐지만 변경 이력 저장 실패 · 이력을 확인해 주세요',6000);render()}catch(x){toast('저장하지 못했어요')}finally{bt.disabled=false}}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-rnf],[data-rncat],[data-rndoc],[data-rnbulk],[data-rnclr],[data-rnco],#b-rnsave,#b-rnopen,#b-rndef,#b-rnall,#b-rnzip,#b-rnfin,#ov-rnf [data-close]');if(!t)return;
   if(t.dataset.rnf){rnF=t.dataset.rnf;render();return}
-  if(t.dataset.rncat){rnLim=80;rnCat=t.dataset.rncat;rnF='all';rnSel.clear();render();return}
+  if(t.dataset.rncat){rnLim=80;rnCat=t.dataset.rncat;rnF='all';rnAg='all';rnSel.clear();render();revealCategory('#v-rn .rncats');return}
   if(t.dataset.rndoc){openRnDocs([t.dataset.rndoc]);return}
   if(t.dataset.rnbulk){openRnDocs(Array.from(rnSel));return}
   if(t.dataset.rnclr){rnSel.clear();render();return}
@@ -1658,7 +1660,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)return;
   if(t.id==='rn-y'){rnY=+t.value;rnSel.clear();render();return}
   if(t.dataset.rnsel){if(t.checked)rnSel.add(t.dataset.rnsel);else rnSel.delete(t.dataset.rnsel);render();return}
-  if(t.dataset.rnst){var c=contracts.find(function(x){return x.id===t.dataset.rnst});if(!c)return;if(t.value==='done'){openRnFin(c.id);return}rnPut(c,rnYear(),{st:t.value}).then(function(){toast(c.name+' · '+rnS(t.value)[1])}).catch(function(){});return}
+  if(t.dataset.rnst){var c=contracts.find(function(x){return x.id===t.dataset.rnst});if(!c)return;if(t.value==='done'){t.value=rnSt(c,rnYear());openRnFin(c.id);return}var v=t.value;t.disabled=true;rnPut(c,rnYear(),{st:v}).then(function(){toast(c.name+' · '+rnS(v)[1])}).catch(function(){if(t.isConnected)t.value=rnSt(c,rnYear())}).finally(function(){t.disabled=false});return}
   if(t.dataset.rnbst&&t.value){var v=t.value,ids=Array.from(rnSel),bt=newBatch();(async function(){for(var i=0;i<ids.length;i++){var c=contracts.find(function(x){return x.id===ids[i]});if(c){var rn=Object.assign({},c.rn||{});rn[rnYear()]=Object.assign({},rn[rnYear()]||{},{st:v,at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,{rn:rn}),bt)}}rnSel.clear();render();toast(ids.length+'곳을 「'+rnS(v)[1]+'」(으)로 바꿨어요')})().catch(function(){toast('일부만 바뀌었어요')});return}
   if(t.id==='f-rnm'){var p=findP(t.value);if(p&&$('#f-rnt'))$('#f-rnt').value=p.tel||'';return}});
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-name'&&!editId){mlFill(t.value);return}if(t.id==='rn-q'){rnQ=t.value.trim();clearTimeout(window._rnT);window._rnT=setTimeout(function(){rnLim=80;renderRn()},180);return}if(t.id==='f-rns0'||t.id==='f-rns1')rnFinR();if(t.id==='f-imptx'){var tx=t.value;if(!tx.trim())return;var rr=erpTsv(tx).filter(function(r){return r.some(function(v){return String(v).trim()})});IMP.raw=rr;impParse(rr)}});
@@ -1802,7 +1804,7 @@ var FAILR=['가격','경쟁사 선택','예산 없음','보류 · 연기','담�
 function openFail(id){var c=contracts.find(function(x){return x.id===id});if(!c)return;FW={id:id,r:c.failWhy||''};$('#t-fail').textContent=c.name+' · 실패 사유';
   $('#fail-body').innerHTML='<div class="fch">'+FAILR.map(function(r){return '<button type="button" data-fw="'+esc(r)+'" aria-pressed="'+(FW.r===r)+'">'+esc(r)+'</button>'}).join('')+'</div><div class="fld" style="margin-top:10px"><label for="f-fnote">한 줄 메모 (안 써도 돼요)</label><input id="f-fnote" value="'+esc(c.failNote||'')+'" placeholder="예) 타사가 월 2만원 낮게 제시"></div>';open('ov-fail')}
 async function saveFail(){var c=contracts.find(function(x){return x.id===FW.id});if(!c)return;if(!FW.r){toast('사유를 하나 골라 주세요');return}
-  close('ov-fail');try{await put(Object.assign({},c,{status:'fail',failWhy:FW.r,failNote:($('#f-fnote').value||'').trim()}));toast(c.name+' → 실패 ('+FW.r+')')}catch(e){render()}}
+  var bt=$('#b-failgo');if(bt.disabled)return;bt.disabled=true;try{await put(Object.assign({},c,{status:'fail',failWhy:FW.r,failNote:($('#f-fnote').value||'').trim()}));close('ov-fail');toast(c.name+' → 실패 ('+FW.r+')')}catch(e){toast('저장하지 못했습니다. 입력을 유지합니다')}finally{bt.disabled=false}}
 function renderFwhy(nf){var e=$('#fwhy');if(!e)return;var m={};contracts.forEach(function(c){if(stOf(c)==='fail'&&c.failWhy)m[c.failWhy]=(m[c.failWhy]||0)+1});var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]});
   e.hidden=!k.length;e.innerHTML=k.length?'<span>실패 사유</span>'+k.map(function(x){return '<span>'+esc(x)+' <b>'+m[x]+'</b></span>'}).join('')+(nf>k.reduce(function(s,x){return s+m[x]},0)?'<span>미입력 '+(nf-k.reduce(function(s,x){return s+m[x]},0))+'</span>':''):''}
 /* ---------- ③ 통화 메모 · 다음 연락일 ---------- */
@@ -2299,7 +2301,7 @@ async function saveEdit(then){if(editSaving||qSaving)return;if(qEdit){toast('수
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();if(!c.contractNo&&c.lines.length)c.contractNo=c.lines.map(function(l){return l.no}).filter(Boolean).join(', ');
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');
   var chg=null,cb=$('#chgbox');if(old&&cb&&!cb.hidden&&$('#f-ch-t').value){chg={contract_id:c.id,type:$('#f-ch-t').value,eff_date:$('#f-ch-d').value||undefined,before_svc:old.svc||0,after_svc:c.svc||0,before_inst:old.inst||0,after_inst:c.inst||0,detail:$('#f-ch-x').value.trim()||g('reason')||null}}
-  if(old&&c.status==='done'&&(old.status!=='done'||chg)){if(!confirm('실제 계약이 확정되었습니까? 견적 제안이나 고객 관심 표시는 확정이 아닙니다.'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 실제 계약을 확정합니까?'))return;if(!chg){chg={contract_id:c.id,type:c.svc>quoteBase(c.id)?'인상':c.svc<quoteBase(c.id)?'인하':'계약 변경',eff_date:c.effDate||new Date().toISOString().slice(0,10),before_svc:quoteBase(c.id),after_svc:c.svc,detail:'실제 계약 확정'}}}else if(chg){if(!confirm('실제 계약 변경이 완료되었습니까?'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 계약 변경을 기록합니까?'))return}if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}else if(chg){c.quoteBase=c.svc;chg.before_svc=quoteBase(old.id)}
+  if(old&&c.status==='done'&&(old.status!=='done'||chg||c.svc!==(old.svc||0)||c.inst!==(old.inst||0)||c.equip!==(old.equip||0))){if(!confirm('실제 계약이 확정되었습니까? 견적 제안이나 고객 관심 표시는 확정이 아닙니다.'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 실제 계약을 확정합니까?'))return;if(!chg){chg={contract_id:c.id,type:c.svc>quoteBase(c.id)?'인상':c.svc<quoteBase(c.id)?'인하':'계약 변경',eff_date:c.effDate||new Date().toISOString().slice(0,10),before_svc:quoteBase(c.id),after_svc:c.svc,detail:'실제 계약 확정'}}}else if(chg){if(!confirm('실제 계약 변경이 완료되었습니까?'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 계약 변경을 기록합니까?'))return}if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}else if(chg){c.quoteBase=c.svc;chg.before_svc=quoteBase(old.id)}
   var b=$('#b-save'),actions=['#b-save','#b-savesend','#b-qdoc','#b-editdoc','#b-del'].map(function(k){return $(k)}).filter(Boolean);editSaving=true;actions.forEach(function(x){x.disabled=true});
   try{await put(c);if(chg&&!(await addChange(chg))){toast('견적은 저장됐지만 변경 이력 저장은 실패했습니다. 다시 저장하기 전에 변경 이력을 확인하세요',6500);return}if(NQS){NQS=0;var nq=c;setTimeout(async function(){if(await subAsk([nq.id],'이 새 견적을')){if(await addQuotes([nq.id],'manual',function(x){return (nq.qtype?nq.qtype+' · ':'')+docLabel(x)},nq.qdate||''))toast('견적 제출 이력에 남겼어요')}else toast('제출 전 견적으로 저장했어요 (이력에는 안 남김)')},400)}close('ov-edit');if(then==='send'){quickSend([c.id])}else if(then==='doc'){toast('저장했습니다');openDocs([c.id])}else toast('저장했습니다')}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
   finally{editSaving=false;actions.forEach(function(x){x.disabled=false})}}
@@ -3326,6 +3328,7 @@ window.addEventListener('popstate',function(){
   BKX=Date.now();toast('뒤로 가기를 한 번 더 누르면 앱이 닫혀요',2500);bkGuard()});
 /* 창 바깥(어두운 곳)을 '눌렀다 뗀' 경우만 닫기 — 칸 안에서 글자를 끌어 선택하다 바깥에서 놓으면 닫히지 않게 */
 function tabArrows(){var el=$('#tabs'),p=$('#tabs-prev'),n=$('#tabs-next');if(!el||!p||!n)return;var bar=el.parentElement,need=el.scrollWidth>bar.clientWidth+2;p.hidden=n.hidden=!need;p.disabled=el.scrollLeft<=2;n.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-2}
+function revealCategory(sel){var el=$(sel),b=el&&el.querySelector('[aria-selected="true"]');if(!b)return;var a=el.getBoundingClientRect(),r=b.getBoundingClientRect(),ratio=el.clientWidth/(a.width||1)||1;if(r.left<a.left)el.scrollLeft+=(r.left-a.left)*ratio;else if(r.right>a.right)el.scrollLeft+=(r.right-a.right)*ratio}
 function tabReveal(b){var el=$('#tabs');if(!el||!b)return;var a=el.getBoundingClientRect(),r=b.getBoundingClientRect(),ratio=el.clientWidth/a.width||1;if(r.left<a.left)el.scrollBy({left:(r.left-a.left)*ratio,behavior:'smooth'});else if(r.right>a.right)el.scrollBy({left:(r.right-a.right)*ratio,behavior:'smooth'});tabArrows()}
 (function(){var el=$('#tabs');if(!el)return;function move(dir){el.scrollBy({left:dir*Math.max(100,el.clientWidth*.7),behavior:'smooth'})}$('#tabs-prev').addEventListener('click',function(){move(-1)});$('#tabs-next').addEventListener('click',function(){move(1)});el.addEventListener('scroll',tabArrows,{passive:true});window.addEventListener('resize',tabArrows);if(window.ResizeObserver)new ResizeObserver(tabArrows).observe(el.parentElement);requestAnimationFrame(tabArrows)})();
 var ovDown=null,ovBack=0,OVKEEP=/^ov-(prev|edit|bulk|rnd|imp|rep|cof|sub)$/;window.addEventListener('focus',function(){ovBack=Date.now()});document.addEventListener('visibilitychange',function(){ovBack=Date.now()});document.addEventListener('mousedown',function(e){ovDown=e.target});document.addEventListener('touchstart',function(e){ovDown=e.target},{passive:true});
@@ -3363,12 +3366,12 @@ document.addEventListener('click',function(e){
   if(t.dataset.lg){lgMode(t.dataset.lg);return}
   if(t.dataset.docup!==undefined){openDoc(t.dataset.docup);var dd=$('.dadm');if(dd)dd.open=true;var fi=$('#f-dfile');if(fi)fi.click();return}
   if(t.dataset.docx!==undefined){openDoc(t.dataset.docx);return}
-  if(t.dataset.rt){if(qSaving)return;qEdit='';qEditFooter();recTab=t.dataset.rt;document.querySelectorAll('.rseg button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.rt===recTab))});renderRec(editId);return}
+  if(t.dataset.rt){if(qSaving)return;if(qEdit&&!confirm('수정 중인 견적 이력을 저장하지 않고 이동할까요?'))return;qEdit='';qEditFooter();recTab=t.dataset.rt;document.querySelectorAll('.rseg button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.rt===recTab))});renderRec(editId);return}
   if(t.dataset.pdel!==undefined){var pr=t.closest('.prow');if(pr)pr.remove();return}
   if(t.dataset.demv&&deDraft){var o=deDraft.order,i=o.indexOf(t.dataset.demv),j=i+(+t.dataset.d);if(j>=0&&j<o.length){o.splice(i,1);o.splice(j,0,t.dataset.demv)}deApply();return}
   if(t.dataset.dehd&&deDraft){var hh=deDraft.hide,k2=t.dataset.dehd,ii=hh.indexOf(k2);if(ii>=0)hh.splice(ii,1);else hh.push(k2);deApply();return}
-  if(t.dataset.qed){if(qSaving)return;qEdit=qEdit===t.dataset.qed?'':t.dataset.qed;renderRec(t.dataset.cid);qEditFooter();var fe=$('#f-qe-s');if(fe)fe.focus();return}
-  if(t.dataset.qec){if(qSaving)return;qEdit='';renderRec(t.dataset.cid);qEditFooter();return}
+  if(t.dataset.qed){if(qSaving)return;if(qEdit&&!confirm('수정 중인 이력을 저장하지 않고 이동할까요?'))return;qEdit=qEdit===t.dataset.qed?'':t.dataset.qed;renderRec(t.dataset.cid);qEditFooter();var fe=$('#f-qe-s');if(fe)fe.focus();return}
+  if(t.dataset.qec){if(qSaving)return;if(qEdit&&!confirm('입력한 이력 수정을 취소할까요?'))return;qEdit='';renderRec(t.dataset.cid);qEditFooter();return}
   if(t.dataset.qes){saveQEdit(t.dataset.qes,t.dataset.cid);return}
   if(t.dataset.qcdel){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='삭제?';t.classList.add('on');setTimeout(function(){if(t.isConnected){delete t.dataset.ok;t.textContent='🗑';t.classList.remove('on')}},3000);return}delCust(t.dataset.qcdel);return}
   if(t.dataset.qdel){if(!t.dataset.ok){t.dataset.ok='1';t.textContent='정말?';return}delRec('quotes',t.dataset.qdel,t.dataset.cid);return}
@@ -3442,7 +3445,7 @@ document.addEventListener('click',function(e){
     case 'b-mailbulk':close('ov-more');openMailBulk();break;
     case 'b-mbgo':if(!t.dataset.ok){t.dataset.ok='1';t.textContent=mbRows.length+'곳에 넣을까요? 한 번 더 누르세요';break}doMailBulk(t);break;
     case 'b-shcopy':doCopy();break;
-$('#lines').insertAdjacentHTML('beforeend',lineRow());break;
+    case 'b-lnadd':$('#lines').insertAdjacentHTML('beforeend',lineRow());chgCheck();qRender();break;
     case 'b-lnsum':var tt=readLines().reduce(function(a,l){return a+l.fee},0);setAmt('svc',tt);chgCheck();qRender();toast('월 서비스료를 '+won(tt)+'원으로 넣었습니다');break;
     case 'b-itadd':$('#items').insertAdjacentHTML('beforeend',itemRow('',0));break;
     case 'b-editdoc':if(qEdit||qSaving||editSaving){toast('수정 중인 내용을 먼저 저장하거나 취소하세요');break}saveEdit('doc');break;
@@ -3520,8 +3523,8 @@ document.addEventListener('change',function(e){
   if(t.id==='f-name'&&!editId){var rg=findReg(t.value);if(rg){close('ov-edit');openEdit(rg.id);if(!NQ)toast('이미 있는 계약처라 저장된 정보를 모두 불러왔어요');return}var mm=findMaster(t.value);if(mm){pickMaster(mm);return}return}
   if(t.id==='pd-var'){pdVar=t.value;openPd(pdCat);return}
   if(t.id==='pv-cat'&&prevIds.length===1){var pc=contracts.find(function(x){return x.id===prevIds[0]});if(pc){var vv=t.value.split('|'),v=vv[0],c2=Object.assign({},pc,{pcat:v,pvar:vv[1]||''});if(v&&PCAT[v]&&PCAT[v].mode&&!pc.bellMode)c2.bellMode=PCAT[v].mode;put(c2).catch(function(){toast('저장하지 못했습니다')});tpl='auto';renderPrev();toast(v?'제안 상품: '+v+(vv[1]?' · '+pvOf(v,vv[1]).n:''):'제안 상품을 뺐어요')}return}
-  if(t.dataset&&t.dataset.qst&&t.value==='fail'){openFail(t.dataset.qst);return}
-  if(t.dataset&&t.dataset.qst){var qc=contracts.find(function(x){return x.id===t.dataset.qst});if(qc&&qc.status!==t.value){put(Object.assign({},qc,{status:t.value})).then(function(){toast(qc.name+' → '+ST[t.value])}).catch(function(){toast('저장하지 못했습니다')})}return}
+  if(t.dataset&&t.dataset.qst&&t.value==='fail'){var qc0=contracts.find(function(x){return x.id===t.dataset.qst});if(qc0)t.value=stOf(qc0);openFail(t.dataset.qst);return}
+  if(t.dataset&&t.dataset.qst){var qc=contracts.find(function(x){return x.id===t.dataset.qst}),v=t.value;if(!qc||stOf(qc)===v)return;if(v==='done'){t.value=stOf(qc);close('ov-ql');openEdit(qc.id);$('#f-status').value='done';toast('실제 계약 금액을 확인한 후 저장해 주세요');return}t.disabled=true;put(Object.assign({},qc,{status:v})).then(function(){toast(qc.name+' → '+ST[v])}).catch(function(){if(t.isConnected)t.value=stOf(qc);toast('저장하지 못했습니다')}).finally(function(){t.disabled=false});return}
   if(t.id==='sort'){fSort=t.value;render()}
   if(t.id==='brSel'&&t.value!==curBr){loadBranch(t.value);return}
   if(t.dataset&&t.dataset.strole){sb.from('staff').update({role:t.value}).eq('id',t.dataset.strole).then(function(r){if(r.error)toast('바꾸지 못했습니다');renderStaff()});return}
