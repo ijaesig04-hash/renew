@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700028">
+<meta name="renew-ver" content="20261220700029">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -549,7 +549,7 @@ details .grid{padding-bottom:14px}
 /* 폰: 글자를 꾹 눌러도 선택·검색(구글/삼성 터치 검색)이 뜨지 않게. 입력칸만 선택 가능 */
 @media (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}}
 @media (max-width:700px){.ov{padding:8px 6px}.md{max-height:calc(100dvh - 16px)}#ov-prev .md{height:calc(100dvh - 16px)}.preview{padding:8px}.fld input,.fld select,.fld textarea,.covbar input,.covbar select,.search{font-size:16px}}
-.verbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:70;display:flex;gap:10px;align-items:center;background:var(--ink);color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-weight:700;font-size:13.5px;white-space:nowrap;max-width:calc(100vw - 24px)}
+.verbar{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:70;display:flex;gap:6px;align-items:center;background:var(--ink);color:#fff;padding:6px 8px 6px 12px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.2);font-weight:700;font-size:12px;width:max-content;max-width:calc(100vw - 16px)}.verbar>span{min-width:0;line-height:1.3}.verbar>.btn{padding:5px 8px;min-height:30px;font-size:12px;flex:none}.verbar>[data-update-later]{background:transparent;color:#fff;border-color:#ffffff55}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw}
 </style>
 
@@ -585,7 +585,7 @@ details .grid{padding-bottom:14px}
  <section class="menu-account" aria-label="접속 및 환경 설정">
  <button class="mi" id="b-pw" type="button"><b>내 계정</b><span id="who">내 계정</span><span>비밀번호 변경 · 로그아웃</span></button>
  <div class="mi menu-branch" id="menu-branch" hidden><label for="brSel">지사 선택</label><select class="sel" id="brSel" aria-label="지사 선택" hidden></select></div>
- <button class="mi" id="b-reload" type="button" onclick="hardReload()"><b>새로고침</b><span>최신 화면으로 갱신</span></button>
+ <button class="mi" id="b-reload" type="button" onclick="hardReload()"><b>새로고침 · 업데이트</b><span>작업 저장 후 최신 화면으로 갱신</span></button>
  <button class="mi" id="b-install" type="button" hidden><b>앱 설치</b><span>홈 화면에 추가</span></button>
  </section>
  <button class="mi" type="button" data-simplego="quote"><b>빠른 견적 작성</b><span>계약처 선택 후 단계별 작성</span></button>
@@ -3630,11 +3630,17 @@ document.addEventListener('focusout',function(e){var t=e.target;if(t.classList&&
 document.addEventListener('keydown',function(e){if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&$('.pdsc')&&$('#ov-pd').classList.contains('on')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){pdShow(e.key==='ArrowRight'?1:-1);return}if(e.key==='Enter'&&!$('#login').hidden&&e.target.closest&&e.target.closest('#lgform')){e.preventDefault();doLogin();return}if(e.key==='Escape'){var os=BKO.filter(function(o){return o.isConnected&&o.classList.contains('on')}),o=os[os.length-1];if(o){var cb=o.querySelector('.mh [data-close]')||o.querySelector('[data-close]');if(cb)cb.click();else if(o.id==='ov-sub')subEnd(false);else close(o.id)}}});
 document.querySelectorAll('[data-logo]').forEach(function(i){i.src=LOGO});
 artReady.then(function(){var L=$('#login');if(L){L.style.backgroundImage='url('+IMG.art2+')';L.style.backgroundRepeat='no-repeat';L.style.backgroundPosition='left bottom';L.style.backgroundSize='min(620px,100%) auto'}});
+/* Protect active work during user-requested updates. */
+var updateWrites=0,updateWriteAt=0;
+async function updateSafeFetch(input,init){var method=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(),write=!['GET','HEAD','OPTIONS'].includes(method);if(write)updateWrites++;try{return await window.fetch(input,init)}finally{if(write){updateWrites--;updateWriteAt=Date.now()}}}
+function updateBlockReason(){if(editSaving||qSaving||replyBusy||IMP.busy||mbBusy||docSaving||importing||BK.run||SUBR||updateWrites||Date.now()-updateWriteAt<1200)return '저장 또는 발송 작업이 진행 중입니다. 완료 후 다시 눌러 주세요.';if(deDraft||document.querySelector('.ov.on:not(#ov-more)'))return '작업 중인 화면을 먼저 저장하고 닫아 주세요. 입력 내용은 그대로 유지됩니다.';if(tab==='vc'||(tab==='cv'&&cvF.open))return '현재 작성 화면을 저장한 뒤 견적서 탭으로 돌아와 업데이트해 주세요.';var login=$('#login');if(login&&!login.hidden&&Array.from(login.querySelectorAll('input[type=password]')).some(function(x){return !!x.value}))return '로그인 입력을 완료한 뒤 업데이트해 주세요.';return ''}
+window.dashboardUpdateBlockReason=updateBlockReason;
+window.dashboardUpdateNotice=function(msg){toast(msg,5000)};
 render();
 (async function(){
   try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}
   if(!window.supabase||!window.supabase.createClient){showLogin('필요한 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요');return}
-  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'s1renew-auth'}});
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{fetch:updateSafeFetch},auth:{persistSession:true,autoRefreshToken:true,storageKey:'s1renew-auth'}});
   var s=(await sb.auth.getSession()).data.session;
   if(s)await afterLogin();else showLogin();
   sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&me){clearAccountUI();showLogin('로그인이 끝났습니다. 다시 로그인하세요')}});
@@ -3644,22 +3650,21 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
 })();
 </script>
 <script>
-/* 항상 최신: 열 때·앱으로 돌아올 때·5분마다 서버 버전을 확인해, 다르면 새로 받아 엶 */
+/* UPDATE POLICY: navigation is network-first; an open session never auto-reloads. */
 (function(){
-var cur=(document.querySelector('meta[name="renew-ver"]')||{}).content||'';
-function busy(){return !!document.querySelector('.ov.on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))}
-window.hardReload=async function(){var b=document.getElementById('b-reload');if(b){b.disabled=true;b.textContent='새로 받는 중…'}
- try{if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}}catch(e){}
- try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}}catch(e){}
- location.replace(location.pathname+'?t='+Date.now()+location.hash)};
-function bar(v){if(document.getElementById('verbar'))return;var d=document.createElement('div');d.id='verbar';d.className='verbar';d.innerHTML='<span>새 버전이 나왔어요</span><button class="btn pri sm" type="button" onclick="hardReload()">지금 새로고침</button>';document.body.appendChild(d)}
-function check(){try{fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/name="renew-ver" content="([^"]+)"/.exec(t||'');
- if(!m||m[1]===cur)return;
- if(!busy()&&!sessionStorage.getItem('rv_'+m[1])){sessionStorage.setItem('rv_'+m[1],'1');hardReload()}else bar(m[1])}).catch(function(){})}catch(e){}}
+var cur=(document.querySelector('meta[name="renew-ver"]')||{}).content||'',latest='',dismissed='',checking=null,applying=false;
+function reason(){if(typeof window.dashboardUpdateBlockReason!=='function')return '화면을 불러오는 중입니다. 다시 시도해 주세요.';return window.dashboardUpdateBlockReason()}
+function notice(msg){if(window.dashboardUpdateNotice)window.dashboardUpdateNotice(msg);else alert(msg)}
+function updateUrl(){var u=new URL(location.href);u.searchParams.set('t',String(Date.now()));return u.href}
+function readVersion(){var u=new URL(location.href);u.searchParams.set('__renew_check','1');u.searchParams.set('t',String(Date.now()));u.hash='';var ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},8000):null;return fetch(u.href,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw Error('network');return r.text()}).then(function(t){var m=/name="renew-ver" content="([^"]+)"/.exec(t);if(!m)throw Error('version');return m[1]}).finally(function(){if(tm)clearTimeout(tm)})}
+function bar(v){if(!v||v===cur||dismissed===v)return;var d=document.getElementById('verbar');if(!d){d=document.createElement('div');d.id='verbar';d.className='verbar';d.setAttribute('role','status');d.innerHTML='<span>최신 버전이 있습니다</span><button class="btn pri sm" type="button" data-update-apply>업데이트</button><button class="btn sm" type="button" data-update-later aria-label="업데이트 나중에">나중에</button>';document.body.appendChild(d);d.querySelector('[data-update-apply]').addEventListener('click',function(){window.hardReload()});d.querySelector('[data-update-later]').addEventListener('click',function(){dismissed=latest;d.remove()})}d.dataset.version=v}
+function check(){if(checking||applying)return checking;checking=readVersion().then(function(v){if(v!==cur){latest=v;bar(v)}else{latest='';var d=document.getElementById('verbar');if(d)d.remove()}}).catch(function(){}).finally(function(){checking=null});return checking}
+window.hardReload=async function(){if(applying)return false;var why=reason();if(why){notice(why);return false}applying=true;var b=document.getElementById('b-reload'),p=document.querySelector('#verbar [data-update-apply]');if(b)b.disabled=true;if(p)p.disabled=true;try{var v=await readVersion();if(v!==cur){latest=v;bar(v)}why=reason();if(why){notice(why);return false}location.replace(updateUrl());return true}catch(e){notice('최신 버전에 연결할 수 없습니다. 현재 화면과 작업은 유지됩니다.');return false}finally{applying=false;if(b)b.disabled=false;if(p)p.disabled=false}};
+window.addEventListener('beforeunload',function(e){if(!reason())return;e.preventDefault();e.returnValue=''});
 check();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
-window.addEventListener('focus',check);setInterval(check,5*60*1000);
-var vb=document.getElementById('b-reload');if(vb)vb.title='새 버전 받아서 다시 열기 · 지금 버전 '+cur;
+window.addEventListener('pageshow',check);window.addEventListener('focus',check);window.addEventListener('online',check);setInterval(check,60*1000);
+var vb=document.getElementById('b-reload');if(vb)vb.title='사용자 확인 후 최신 버전으로 갱신 · 현재 '+cur;
 })();
 </script>
 <style id="app-scale-css">
