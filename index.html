@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700038">
+<meta name="renew-ver" content="20261221222501">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -730,7 +730,7 @@ async function fetchAll(t,cols,b){/* 첫 쪽에서 전체 수를 받고 나머�
   for(var f2=out.length;;f2+=P){var x=await pg(f2);if(x.error)throw x.error;out=out.concat(x.data||[]);if(!x.data||x.data.length<P)break}return out}
 var branchLoadSeq=0;
 async function loadBranch(b){
-  if(curBr&&curBr!==b){resetBranchUI();try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null}var seq=++branchLoadSeq;curBr=b;loaded=false;winReady=false;winStop();salesResponsesReady=false;branchDocs=null;brSet={};settings=Object.assign({},DEF,{docs:[]});RNFILE={};docIdx=-1;docBlob=null;close('ov-doc');close('ov-rnd');contracts=[];QH={};CH={};master=[];mmap={};MTI=null;MTIk='';MOBk=-1;cv=null;AGRX=false;AGA=[];AGL={};AGR={};PRL={};AGRt=0;alRefresh();ALK=null;sel.clear();lsSet('cr_branch',b);userBar();render();
+  if(curBr&&curBr!==b){resetBranchUI();try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null}var seq=++branchLoadSeq;curBr=b;loaded=false;winReady=false;winStop();salesResponsesReady=false;COSTTPL={};++COSTTPLReq;branchDocs=null;brSet={};settings=Object.assign({},DEF,{docs:[]});RNFILE={};docIdx=-1;docBlob=null;close('ov-doc');close('ov-rnd');contracts=[];QH={};CH={};master=[];mmap={};MTI=null;MTIk='';MOBk=-1;cv=null;AGRX=false;AGA=[];AGL={};AGR={};PRL={};AGRt=0;alRefresh();ALK=null;sel.clear();lsSet('cr_branch',b);userBar();render();
   try{
     var q=await Promise.all([fetchAll('contracts','id,data',b),fetchAll('customers','data',b),fetchAll('quotes','*',b),fetchAll('contract_changes','*',b),sb.from('branch_data').select('key,data').eq('branch_id',b),sb.from('app_settings').select('data').eq('key','company').maybeSingle()]);
     if(curBr!==b||seq!==branchLoadSeq)return;
@@ -739,7 +739,7 @@ async function loadBranch(b){
     QH={};q[2].forEach(function(x){(QH[x.contract_id]=QH[x.contract_id]||[]).push(x)});CH={};q[3].forEach(function(x){(CH[x.contract_id]=CH[x.contract_id]||[]).push(x)});sortHist();
     q.splice(2,2);
     master=q[1].map(function(r){return r.data});master.forEach(function(m){mmap[mlabel(m)]=m});
-    brSet={};branchDocs=null;cv={schools:[],crm:[]};(q[2].data||[]).forEach(function(r){if(r.key==='settings')brSet=r.data||{};if(r.key==='cctv')cv=r.data||cv;if(r.key==='company_docs'&&Array.isArray((r.data||{}).docs))branchDocs=r.data.docs});
+    brSet={};branchDocs=null;COSTTPL={};cv={schools:[],crm:[]};(q[2].data||[]).forEach(function(r){if(r.key==='settings')brSet=r.data||{};if(String(r.key).indexOf('cost_template:')===0)COSTTPL[r.key.slice(14)]=r.data;if(r.key==='cctv')cv=r.data||cv;if(r.key==='company_docs'&&Array.isArray((r.data||{}).docs))branchDocs=r.data.docs});
     company=(q[3].data&&q[3].data.data)||{};applySettings();note('');
   }catch(e){if(curBr!==b||seq!==branchLoadSeq)return;note('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');loaded=false;render();return}
   if(curBr!==b||seq!==branchLoadSeq)return;loaded=true;subscribe(b);render();loadFeed();alLoad().finally(function(){if(curBr===b&&seq===branchLoadSeq&&me){winReady=true;winRender()}});loadAgr(1).then(function(){if(curBr===b&&(tab==='rn'||tab==='c'||tab==='ai'||tab==='lead'))render()})}
@@ -2091,6 +2091,24 @@ function erpParse(txt){txt=String(txt||'').replace(/\r/g,'');if(!txt.trim())retu
   if(!rows.length)return null;var o={rows:rows,tot:tot,vatEx:1,page:1,at:isoD()};if(SV)o.mode='v';else if(G.length&&GT)o.mode='m';return o}
 function erpSum(d){var S={자재:0,노무:0,경비:0,관리:0,서비스:0,렌탈:0};(d.rows||[]).forEach(function(r){if(r.on)S[r.k]=(S[r.k]||0)+r.a});S.raw=S.자재+S.노무+S.경비+S.관리+S.서비스+S.렌탈;S.cut=0;
   if(d.tot&&d.tot%1000===0&&S.raw-d.tot>0&&S.raw-d.tot<1000)S.cut=S.raw-d.tot;S.all=S.raw-S.cut;S.inc=d.vatEx?Math.round(S.all*1.1):S.all;return S}
+
+/* 상품별 표준 산출내역: 로그인한 지사의 저장된 ERP 원본을 복제. 단가·고객 자료를 정적 소스에 저장하지 않는다. */
+var COSTTPL={},COSTTPLBusy=false,COSTTPLReq=0;
+function costTplKey(cat){return 'cost_template:'+cat}
+function costTplCat(){var p=document.querySelector('#pcat [data-pcat][aria-pressed="true"]');return p?p.dataset.pcat:''}
+function costTplQty(){var f=$('#f-bellQty'),v=f?Number(f.value):0;return Number.isSafeInteger(v)&&v>0?v:0}
+function costTplERP(d){if(!d||!Array.isArray(d.rows)||!d.rows.length||d.rows.length>1000)return null;var rows=d.rows.map(function(r){var a=Number(r.a);if(!Number.isSafeInteger(a)||a<0||!['자재','노무','경비','관리'].includes(r.k))return null;return {n:String(r.n||''),s:String(r.s||''),q:r.q==null?null:r.q,u:String(r.u||''),p:r.p==null?null:r.p,a:a,k:r.k,on:r.on?1:0,per:r.per||undefined}});if(rows.some(function(r){return !r})||!rows.some(function(r){return r.on&&r.a>0}))return null;var tot=d.tot==null?null:Number(d.tot);return {rows:rows,tot:Number.isSafeInteger(tot)&&tot>=0?tot:null,vatEx:d.vatEx?1:0,page:1,mode:d.mode==='m'?'m':undefined}}
+function costTplSummary(cost){var K=[['mat','자재','자재비'],['labor','노무','노무비'],['exp','경비','경비'],['admin','관리','일반관리비']],rows=K.map(function(k){var a=Number((cost||{})[k[0]]||0);return Number.isSafeInteger(a)&&a>=0?{n:k[2],s:'',q:null,u:'',p:null,a:a,k:k[1],on:1}:null});if(rows.some(function(r){return !r})||!rows.some(function(r){return r.a>0}))return null;return {rows:rows.filter(function(r){return r.a>0}),tot:null,vatEx:1,page:1}}
+function costTplSnapshot(cat,qty,erp,erpm,cost){var d=costTplERP(erp),m=costTplERP(erpm),summary=!d&&costTplSummary(cost);d=d||summary||null;if(!d&&!m)return null;var S=erpSum(d||m);if(!Number.isSafeInteger(S.inc)||S.inc<=0)return null;return {cat:cat,qty:qty||0,erp:d,erpm:m,summary:!!summary,partial:!d,at:new Date().toISOString()}}
+function costTplTotal(t){return t&&erpSum(t.erp||t.erpm).inc||0}
+function costTplSeed(list){var L=(list||[]).filter(function(c){return String(c.name||'').replace(/\s/g,'')==='중평중학교'}).map(function(c){var q=Number((c.bellPricing||{}).qty||0);if(q&&q!==5)return null;var t=costTplSnapshot('비상벨',5,c.erp,c.erpm,c.cost);if(!t)return null;var S=erpSum(t.erp||t.erpm),near=function(v){return v>=1500000&&v<1600000};if(!near(S.all)&&!near(S.inc))return null;t.source='중평중학교 · 비상벨 5개';t.verify=!!(pcatOf(c)&&pcatOf(c)!=='비상벨');return t}).filter(Boolean);if(L.length!==1)return null;return L[0]}
+function costTplGet(cat){var saved=COSTTPL[cat];if(saved&&saved.cat===cat){var t=costTplSnapshot(cat,saved.qty,saved.erp,saved.erpm,null);if(t){t.source=saved.source||'지사 표준';t.summary=!!saved.summary;t.at=saved.at;return t}}return cat==='비상벨'?costTplSeed(contracts):null}
+function costTplPanel(){return '<div id="cost-template" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;background:var(--sf2)"><b>표준 산출내역서</b><div class="h" id="cost-template-note" aria-live="polite"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn pri" id="b-cost-template">표준 내역 불러오기</button><button type="button" class="btn sm" id="b-cost-template-save" hidden>현재 내역을 표준으로 등록</button></div></div>'}
+function costTplRender(){var box=$('#cost-template');if(!box)return;var cat=costTplCat(),t=cat?costTplGet(cat):null,b=$('#b-cost-template'),s=$('#b-cost-template-save'),n=$('#cost-template-note');box.hidden=!cat;b.disabled=!t||COSTTPLBusy||!!qEdit||editSaving||qSaving;s.hidden=!isMgr();s.disabled=COSTTPLBusy||!!qEdit||editSaving||qSaving||!cat;b.textContent=t?cat+(t.qty?' '+t.qty+'개':'')+' 표준 내역 불러오기':'표준 내역 불러오기';n.textContent=t?(t.source||'지사 표준')+' · '+won(costTplTotal(t))+'원 (VAT 포함)'+(t.partial?' · 자재·노무비 합계만':t.summary?' · 항목 합계 기준':'')+(t.verify?' · 원본 상품 확인 필요':''):cat==='비상벨'?'중평중학교 5개 산출내역을 확인하지 못했어요. 원본을 저장한 뒤 다시 열거나 표준 내역을 등록하세요.':'등록된 표준 내역이 없어요. 관리자가 산출내역을 등록하면 모두 사용할 수 있습니다.'}
+async function costTplRefresh(){if(!me||!loaded)return;var branch=curBr,seq=branchLoadSeq,req=++COSTTPLReq;try{var r=await sb.from('branch_data').select('key,data').eq('branch_id',branch);if(r.error||!me||curBr!==branch||seq!==branchLoadSeq||req!==COSTTPLReq)return;var next={};(r.data||[]).forEach(function(x){if(String(x.key).indexOf('cost_template:')===0)next[x.key.slice(14)]=x.data});COSTTPL=next;costTplRender()}catch(e){}}
+function costTplApply(){if(!loaded||!me||qEdit||editSaving||qSaving||COSTTPLBusy)return;var cat=costTplCat(),t=costTplGet(cat);if(!t){toast('저장된 표준 산출내역이 없습니다');return}var q=costTplQty(),diff=cat==='비상벨'&&q&&t.qty&&q!==t.qty,has=!!(ERPD||ERPM||amt('inst')||amt('p-inst')||['mat','labor','exp','admin'].some(function(k){return num(($('#f-'+k)||{}).value)})),msg=(diff?'현재 수량 '+q+'개와 표준 수량 '+t.qty+'개가 다릅니다. 수량 비례 계산 없이 원본 그대로 넣습니다.\n':'')+(t.verify?'중평중학교의 현재 상품 분류가 비상벨과 다릅니다. 실제 비상벨 산출내역인지 확인하세요.\n':'')+(t.partial?'자재·노무비 합계만 있습니다. 경비·관리비 등은 별도로 확인하세요.\n':'')+(has?'현재 설치비 산출내역과 설치비 견적·제안 금액을 바꿉니다.\n':'');if(msg&&!confirm(msg+'표준 내역 '+won(costTplTotal(t))+'원 (VAT 포함)을 적용할까요?'))return;if(!salesPrepareDraft())return;ERPD=t.erp?clean(t.erp):false;ERPM=t.erpm?clean(t.erpm):false;var S=erpSum(ERPD||ERPM),f=(ERPD||ERPM).vatEx?1:1/1.1;[['mat','자재'],['labor','노무'],['exp','경비'],['admin','관리']].forEach(function(k){var el=$('#f-'+k[0]);if(el)el.value=S[k[1]]?won(Math.round(S[k[1]]*f)):''});setAmt('p-inst',S.inc);setAmt('inst',S.inc);var eb=$('#erpbox');if(eb)eb.open=true;erpShow();chgCheck();qRender();toast('표준 산출내역 '+won(S.inc)+'원 적용 · 저장하면 반영됩니다',5000)}
+async function costTplRegister(){if(!loaded||!isMgr()||qEdit||editSaving||qSaving||COSTTPLBusy)return;var cat=costTplCat(),q=cat==='비상벨'?costTplQty():0;if(!cat)return;if(cat==='비상벨'&&!q){toast('비상벨 설치 수량을 먼저 입력하세요');return}var costs={};['mat','labor','exp','admin'].forEach(function(k){costs[k]=num(($('#f-'+k)||{}).value)});var t=costTplSnapshot(cat,q,ERPD,ERPM,costs);if(!t){toast('먼저 ERP 산출내역을 붙여 넣거나 자재비·노무비 등을 입력하세요');return}var branch=curBr,seq=branchLoadSeq,user=me.user_id;if(!confirm(cat+(q?' '+q+'개':'')+' 산출내역 '+won(costTplTotal(t))+'원 (VAT 포함)을 지사 표준으로 등록할까요? 기존 표준이 있으면 교체됩니다. 현재 계약처는 변경하지 않습니다.'))return;t.source='지사 표준';COSTTPLBusy=true;++COSTTPLReq;costTplRender();try{var r=await sb.from('branch_data').upsert({branch_id:branch,key:costTplKey(cat),data:t}).select('key');if(r.error||!r.data||r.data.length!==1)throw Error('저장 실패');if(curBr!==branch||seq!==branchLoadSeq||!me||me.user_id!==user)return;COSTTPL[cat]=t;toast('지사 표준 산출내역으로 저장했습니다')}catch(e){toast('표준 내역을 저장하지 못했습니다. 서버 연결 또는 관리자 권한을 확인하세요')}finally{COSTTPLBusy=false;costTplRender()}}
+
 function erpBox(c){var d=c&&c.erp;return '<details class="erp" id="erpbox"'+(d?'':'')+'><summary>📋 ERP 내역 붙여 넣기 <span>자재비 · 노무비 · 기기 리스트 · 설치비 · 서비스료</span>'+(d||(c&&(c.erpv||c.erpm))?'<em>저장됨</em>':'')+'</summary>'
   +'<ol class="erps"><li>ERP 엑셀에서 표를 끌어서 고르고 <b>Ctrl+C</b></li><li>아래 칸을 누르고 <b>Ctrl+V</b></li><li>확인 후 <b>칸에 넣기</b> → <b>저장</b></li></ol>'
   +'<textarea id="erp-in" rows="3" placeholder="여기에 붙여 넣기 (Ctrl+V)"></textarea><div id="erp-res">'+erpAll(c&&c.erpv,d,c&&c.erpm)+'</div></details>'}
@@ -2103,7 +2121,7 @@ function erpRes(d,w){var S=erpSum(d),dif=d.tot!==null&&d.tot!==undefined?d.tot-S
    +'<div class="erpop"><label class="ck"><input type="checkbox" data-erpvat="1"'+(d.vatEx?' checked':'')+'> ERP 금액은 VAT 별도</label><label class="ck"><input type="checkbox" data-erppage="1"'+(d.page?' checked':'')+'> 견적서 뒤에 이 산출 내역 쪽 붙이기</label></div>'
    +'<div class="erpb"><button type="button" class="btn" data-erpclr="1">비우기</button>'+(M&&D0?'':'<button type="button" class="btn pri" data-erpput="1">')+(M&&D0?'</div></div>':(V?'월 서비스료':'설치비')+' 칸에 넣기 · '+won(S.all)+'원'+(d.vatEx?' (VAT 포함 '+won(S.inc)+'원)':'')+'</button></div></div>')}
 function erpQin(r,i){return '<input class="erqi" type="text" inputmode="numeric" data-erpq="'+i+'" value="'+esc(String(r.q==null?'':r.q))+'" aria-label="수량">'}
-function erpShow(){var e=$('#erp-res');if(e)e.innerHTML=erpAll(ERPV,ERPD,ERPM)}
+function erpShow(){var e=$('#erp-res');if(e)e.innerHTML=erpAll(ERPV,ERPD,ERPM);costTplRender()}
 function erpPut(w){if(w==='m'){if(!ERPM)return;var MS=erpSum(ERPM);setAmt('inst',MS.inc);chgCheck();qRender();toast('설치비 '+won(MS.inc)+'원 (VAT 포함, 자재 · 노무비만)을 넣었어요',5000);return}
   if(w==='v'){if(!ERPV)return;var V=erpSum(ERPV);setAmt('svc',V.inc);chgCheck();qRender();toast('월 서비스료 '+won(V.inc)+'원 (VAT 포함)을 넣었어요. 저장을 눌러야 남아요',5000);return}
   if(!ERPD)return;var S=erpSum(ERPD),f=ERPD.vatEx?1:1/1.1,set=function(id,v){var e=$('#f-'+id);if(e)e.value=v?won(Math.round(v*f)):''};
@@ -2287,7 +2305,7 @@ function openEdit(id){
    '<div class="crow ct"><div class="cl"><b>월 합계</b></div><div class="ctv" id="ct-b"></div><div class="ctv" id="ct-l"></div><div class="ctv" id="ct-n"></div><div class="cd" id="ct-d"></div><div class="cp" id="ct-p"></div></div>'+
    '<div class="crow ct"><div class="cl"><b>1회성 합계</b></div><div class="ctv" id="co-b"></div><div class="ctv" id="co-l"></div><div class="ctv" id="co-n"></div><div class="cd" id="co-d"></div><div class="cp"></div></div></div>'+
    '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 · <b>견적</b> = 처음 낸 금액, <b>제안</b> = 최종 금액 (같으면 견적 칸은 비움)</div>'+
-   erpBox(c)+
+   costTplPanel()+erpBox(c)+
    '<div id="chgslot"></div></div>'+
    sec(5,'사유 · 특이사항')+'<div class="chips" id="qrs"></div><div class="grid">'+
    F('reason','변경 사유',c.reason||'',{type:'area',full:1,ph:'위 버튼을 누르거나 직접 입력'})+
@@ -2311,7 +2329,7 @@ function openEdit(id){
   ['svc','inst','equip'].forEach(function(k){setAmt('b-'+k,b0[k]);setAmt(k,c[k]||0);setAmt('p-'+k,c[k+'List']||0)});
   if(id){$('#chgslot').innerHTML='<details class="chg" id="chgbox" hidden><summary>계약 변경 이력 입력 (선택)</summary><div class="ct">실제로 계약이 변경된 경우에만 이력을 남겨 주세요.</div><div id="chg-amt" class="ca"></div><div class="grid">'+F('ch-t','구분','',{type:'select',opts:[['','이력에 안 남김 (견적 · 연습 · 단순 정정)']].concat(CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]}))})+F('ch-d','적용일',c.effDate||new Date(Date.now()+324e5).toISOString().slice(0,10),{type:'date'})+F('ch-x','내용','',{full:1,ph:'예) 급식실 카메라 2대 추가'})+'</div></details>'}
   open('ov-edit');if(id)renderRec(id);
-  qChips();qRender();$('#edit-body').scrollTop=0;
+  qChips();qRender();costTplRefresh();$('#edit-body').scrollTop=0;
   setTimeout(function(){var e=$('#f-name');if(e&&!id)e.focus()},30);
 }
 
@@ -2380,7 +2398,7 @@ function bellPricingApply(){var r=bellPricingRead();if(!r||qEdit||editSaving||qS
 function bellPricingSaved(){var q=$('#f-bellQty');if(!q||!bellPricingVisible()||!q.dataset.applied)return null;try{return JSON.parse(q.dataset.applied)}catch(e){return null}}
 function bellPricingReset(){var q=$('#f-bellQty'),m=$('#f-bellApplyMode');if(q){q.value='';delete q.dataset.applied}if(m)m.value='add';bellPricingRender()}
 
-function bellVis(){var k=$('#f-bellKind');if(!k)return;var pe=document.querySelector('#pcat [aria-pressed="true"]'),on=!!pe,vs=on&&PCAT[pe.dataset.pcat]&&!!PCAT[pe.dataset.pcat].vars,both=on&&$('#f-bellMode').value==='both';[['pvar',vs],['bellKind',on&&!vs],['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]});bellPricingRender()}
+function bellVis(){var k=$('#f-bellKind');if(!k)return;var pe=document.querySelector('#pcat [aria-pressed="true"]'),on=!!pe,vs=on&&PCAT[pe.dataset.pcat]&&!!PCAT[pe.dataset.pcat].vars,both=on&&$('#f-bellMode').value==='both';[['pvar',vs],['bellKind',on&&!vs],['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]});bellPricingRender();costTplRender()}
 function qRender(){contractNoSync();bellVis();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
   K.forEach(function(k){var dk=v.l[k]&&v.l[k]>v[k]?v.l[k]-v[k]:0,de=$('#dc-'+k);if(de)de.textContent=dk?'견적 대비 −'+won(dk)+(v.l[k]?' ('+Math.round(dk/v.l[k]*1000)/10+'%)':''):'';var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
   var ex=vatEx?' (별도)':'',shw=function(n){return won(vatEx?Math.round(n/1.1):n)};
@@ -3559,6 +3577,8 @@ document.addEventListener('click',function(e){
       document.querySelectorAll('#edit-body input,#edit-body textarea,#edit-body select').forEach(function(e){if(e.id==='q-pct'||e.type==='file')return;if(e.type==='checkbox'||e.type==='radio'){e.checked=false;return}if(e.tagName==='SELECT'){e.value=e.id==='f-months'?'12':(e.options[0]?e.options[0].value:'');return}e.value='';delete e.dataset.v});
       document.querySelectorAll('#edit-body .chip[aria-pressed="true"]').forEach(function(b){if(!b.closest('#qt'))b.setAttribute('aria-pressed','false')});
       bellPricingReset();var cbx=$('#chgbox');if(cbx){cbx.hidden=true;cbx.open=false;delete cbx.dataset.on}chgCheck();qRender();toast('입력한 칸을 모두 비웠습니다 (저장 전까지는 닫으면 그대로예요)');break}
+    case 'b-cost-template':costTplApply();break;
+    case 'b-cost-template-save':costTplRegister();break;
     case 'b-bellprice':bellPricingApply();break;
     case 'b-qsame':['svc','inst','equip'].forEach(function(k){setAmt(k,amt('b-'+k))});chgCheck();qRender();toast('기존 금액을 그대로 넣었습니다');break;
     case 'b-qcopy':(async function(){try{await navigator.clipboard.writeText(qSumText());toast('요약 글을 복사했습니다')}catch(x){toast('복사하지 못했습니다')}})();break;
