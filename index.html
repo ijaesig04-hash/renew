@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700035">
+<meta name="renew-ver" content="20261220700036">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2392,6 +2392,7 @@ function newQ(){if(!editId)return;NQS=0;var c=contracts.find(function(x){return 
   var q=document.querySelector('.qs[data-n="4"]');if(q)q.scrollIntoView({block:'start',behavior:'smooth'});
   toast('고객 정보는 그대로 두고 새 견적을 시작합니다. 금액을 넣고 저장하세요 (저장 전엔 닫으면 그대로)',5000)}
 var editSaving=false;
+function savedEditRoute(c,then){if(then==='send'){close('ov-edit');quickSend([c.id]);return}if(then==='doc'){close('ov-edit');toast('저장했습니다');openDocs([c.id]);return}var body=$('#edit-body'),top=body.scrollTop;$('#t-edit').textContent=c.name;chgCheck();qRender();body.scrollTop=top;toast('저장했습니다 · 계속 수정할 수 있습니다')}
 async function saveEdit(then){if(editSaving||qSaving)return;if(qEdit){toast('수정 중인 견적 제출 이력을 먼저 저장하거나 취소하세요');return}NQ=0;pdQ=null;
   var g=function(i){return $('#f-'+i).value.trim()};
   var name=g('name');if(!name){toast('계약처명을 입력하세요');$('#f-name').focus();return}
@@ -2408,8 +2409,8 @@ async function saveEdit(then){if(editSaving||qSaving)return;if(qEdit){toast('수
   if(simpleEditOn&&then==='doc'&&old&&old.status==='done'&&c.status==='done'&&(c.svc!==(old.svc||0)||c.inst!==(old.inst||0)||c.equip!==(old.equip||0))){toast('완료된 계약의 새 제안은 진행 상태를 견적 전으로 선택한 뒤 작성하세요. 실제 확정 변경은 계약 상태를 확인한 후 저장하세요.');simpleEditApply(true,1);var sf=$('#f-status');if(sf){var info=sf.closest('details');if(info)info.open=true;sf.focus()}return}
   if(!old&&c.status==='done'){if(!confirm('신규 계약이 실제 확정되었습니까?')||!confirm('최종 확인: 월 '+won(c.svc)+'원으로 신규 계약을 완료 처리할까요?'))return;c.quoteBase=c.svc}
   if(old&&c.status==='done'&&(old.status!=='done'||chg||c.svc!==(old.svc||0)||c.inst!==(old.inst||0)||c.equip!==(old.equip||0))){if(!confirm('실제 계약이 확정되었습니까? 견적 제안이나 고객 관심 표시는 확정이 아닙니다.'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 실제 계약을 확정합니까?'))return;if(!chg){chg={contract_id:c.id,type:c.svc>quoteBase(c.id)?'인상':c.svc<quoteBase(c.id)?'인하':'계약 변경',eff_date:c.effDate||new Date().toISOString().slice(0,10),before_svc:quoteBase(c.id),after_svc:c.svc,detail:'실제 계약 확정'}}}else if(chg){if(!confirm('실제 계약 변경이 완료되었습니까?'))return;if(!confirm('최종 확인: 월 '+won(c.svc)+'원으로 계약 변경을 기록합니까?'))return}if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}else if(chg){c.quoteBase=c.svc;chg.before_svc=quoteBase(old.id)}
-  var b=$('#b-save'),actions=['#b-save','#b-savesend','#b-qdoc','#b-editdoc','#b-del'].map(function(k){return $(k)}).filter(Boolean);editSaving=true;actions.forEach(function(x){x.disabled=true});
-  try{await put(c,null,c.status==='done'?{contract:true}:null);if(chg&&!(await addChange(chg))){toast('견적은 저장됐지만 변경 이력 저장은 실패했습니다. 다시 저장하기 전에 변경 이력을 확인하세요',6500);return}close('ov-edit');if(then==='send'){quickSend([c.id])}else if(then==='doc'){toast('저장했습니다');openDocs([c.id])}else toast('저장했습니다')}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
+  var b=$('#b-save'),actions=['#b-save','#b-savesend','#b-qdoc','#b-editdoc','#b-del'].map(function(k){return $(k)}).filter(Boolean).concat(Array.from(document.querySelectorAll('#simplefoot button'))),saveBranch=curBr,saveSeq=branchLoadSeq,saveUser=me&&me.user_id;editSaving=true;actions.forEach(function(x){x.disabled=true});
+  try{await put(c,null,c.status==='done'?{contract:true}:null);if(!me||me.user_id!==saveUser||curBr!==saveBranch||branchLoadSeq!==saveSeq)return;editId=c.id;if(chg&&!(await addChange(chg))){toast('견적은 저장됐지만 변경 이력 저장은 실패했습니다. 다시 저장하기 전에 변경 이력을 확인하세요',6500);return}if(!me||me.user_id!==saveUser||curBr!==saveBranch||branchLoadSeq!==saveSeq)return;if(chg){var ct=$('#f-ch-t');if(ct)ct.value='';if($('#rec'))refreshRec(c.id)}savedEditRoute(c,then)}catch(e){toast('저장하지 못했습니다. 다시 시도해 주세요')}
   finally{editSaving=false;actions.forEach(function(x){x.disabled=false})}}
 
 /* ---------- 견적서 생성 ---------- */
