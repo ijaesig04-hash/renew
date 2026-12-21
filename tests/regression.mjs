@@ -126,7 +126,7 @@ check('Previous quote amounts require confirmation and actual submission remains
  
  check('Expert home metrics and detailed statistics no longer hidden by mode',!html.includes('work-simple')&&html.includes('data-sec="res"')&&html.includes('id="staffsec"')&&html.includes('data-sec="kt"'));
  check('Retain local display toggle without changing workspace or inputs',html.includes("editAdvanced?'필수 항목만 보기':'세부 항목 보기'")&&html.includes("simpleEditApply(true,simpleStep,k==='full')")&&html.includes("e.dataset.simpleHide='1'"));
- check('Quick increase remains available in detailed editor when baseline exists',html.includes("hasBase=salesConfirmedBase()>0")&&html.includes("$('#sales-quick').hidden=!hasBase")&&html.includes("$('#sales-last').hidden=!hasLast"));
+ check('Quick amount adjustment available for all quotes and prior quote only when exists',html.includes("$('#sales-quick').hidden=false")&&html.includes("$('#sales-last').hidden=!hasLast")&&html.includes('data-amt-step="-10000"')&&html.includes('data-amt-step="10000"'));
  check('Former simple home functions accessible through menu and tabs',menu.includes('data-simplego="quote"')&&menu.includes('data-sales-action="history"')&&html.includes('data-tab="rn"')&&html.includes('data-tab="pd"')&&html.includes('data-tab="lead"'));
 
  
@@ -187,6 +187,14 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Mobile staff list fits width and action buttons wrap',html.includes('#staff-body .stb thead{display:none}')&&html.includes('data-label="권한"')&&html.includes('data-label="상태"')&&html.includes('#staff-body .stb .acts{display:flex;flex-wrap:wrap'));
  check('Staff table retains all management actions and list scroll position',html.includes('data-stname=')&&html.includes('data-strole=')&&html.includes('data-streset=')&&html.includes('data-stact=')&&html.includes('data-stdel=')&&html.includes('list.scrollTop=listTop;box.scrollTop=outerTop'));
  check('Staff results ignored on changed branch or closed dialog',html.includes("me.user_id!==actor||curBr!==branch||!isMgr()||!$('#ov-staff').classList.contains('on')"));
+
+ 
+ const step=new Function(line('proposalStepValue')+';return proposalStepValue')();
+ check('Proposal steps are cumulative and support both directions',step(step(621000,1000,false),1000,false)===623000&&step(step(621000,-10000,false),-10000,false)===601000);
+ check('Proposal amount steps follow VAT input mode and never go negative',step(110000,1000,true)===111100&&step(110000,-10000,true)===99000&&step(500,-1000,false)===0&&step(0,1000,false)===1000);
+ check('Proposal step rejects unsupported or unsafe amounts',step(1000,500,false)===null&&step(Number.MAX_SAFE_INTEGER,1000,false)===null);
+ check('Only final proposal amounts have thousand-won steppers',section('function cmpRow(','function monthsOpts(').includes('data-amt-step="1000"')&&section('function cmpRow(','function monthsOpts(').includes('data-amt-step="-1000"')&&line('proposalStep').includes('setAmt(k,next)')&&!line('proposalStep').includes("setAmt('b-")&&line('proposalStep').includes('chgCheck();qRender()'));
+ check('Step buttons preserve chosen quote type and do not save directly',!line('proposalStep').includes('qSetType')&&!line('proposalStep').includes('saveEdit')&&line('proposalStep').includes('salesPrepareDraft()'));
 
  return {passed,failed,scripts,buttonIds:ids.length};
 }
