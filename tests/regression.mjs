@@ -211,6 +211,16 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Change history fold never automatically expands during quote editing',section('function chgCheck(){','/* --- 이력 --- */').includes("box.open=false;box.dataset.on='1'")&&!section('function chgCheck(){','/* --- 이력 --- */').includes('box.open=true'));
  check('Folded history retains selected inputs and existing confirmation workflow',html.includes("if(old&&cb&&!cb.hidden&&$('#f-ch-t').value)")&&html.includes("if(!confirm('실제 계약 변경이 완료되었습니까?'))")&&html.includes('await addChange(chg)'));
 
+ 
+ const fit=new Function(line('pvFitScale')+';return pvFitScale')(),nextZoom=new Function(line('pvZoomMax')+'\n'+line('pvNextZoom')+';return pvNextZoom')();
+ check('Desktop fit uses document width and is independent of settings panel height',fit(900,250,true)===fit(900,700,true)&&Math.round(794*fit(900,250,true)*1.7)===1530);
+ check('Mobile fit keeps original full-page fit',fit(350,600,false)===Math.min(350/794,600/1123)&&fit(350,250,false)===250/1123);
+ check('Desktop supports zoom up to 500% while mobile maximum stays 250%',nextZoom(250,1,true)===260&&nextZoom(490,1,true)===500&&nextZoom(500,1,true)===500&&nextZoom(250,1,false)===250&&nextZoom(500,0,true)===100&&nextZoom(100,170,true)===170);
+ const paint=new Function(line('pvPaint')+`var s={style:{},offsetHeight:2246},w={style:{}};pvPaint(s,w,1.7,true);var native={s:{...s.style},w:{...w.style}};pvPaint(s,w,.5,false);return {native,fallback:{s:s.style,w:w.style}}`)();
+ check('Native desktop zoom rerenders HTML text and reserves full scrollable page dimensions',paint.native.s.zoom==='1.7'&&paint.native.s.transform==='none'&&Math.abs(parseFloat(paint.native.w.width)-1349.8)<.01&&Math.abs(parseFloat(paint.native.w.height)-3818.2)<.01);
+ check('Mobile and unsupported native zoom keep transform fallback',paint.fallback.s.zoom==='1'&&paint.fallback.s.transform==='scale(0.5)'&&paint.fallback.w.height==='1123px');
+ check('Desktop preview expands workspace and limits settings height without changing document output',html.includes('#ov-prev>.md{max-width:1440px}')&&html.includes('max-height:28dvh')&&html.includes('pvPaint(sh,wr,k,desktop&&')&&html.includes("html2canvas(pgs[i],{scale:3"));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
