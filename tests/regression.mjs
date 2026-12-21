@@ -196,6 +196,16 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Only final proposal amounts have thousand-won steppers',section('function cmpRow(','function monthsOpts(').includes('data-amt-step="1000"')&&section('function cmpRow(','function monthsOpts(').includes('data-amt-step="-1000"')&&line('proposalStep').includes('setAmt(k,next)')&&!line('proposalStep').includes("setAmt('b-")&&line('proposalStep').includes('chgCheck();qRender()'));
  check('Step buttons preserve chosen quote type and do not save directly',!line('proposalStep').includes('qSetType')&&!line('proposalStep').includes('saveEdit')&&line('proposalStep').includes('salesPrepareDraft()'));
 
+ 
+ const route=new Function('then',line('savedEditRoute')+`var calls=[],body={scrollTop:350},head={};function $(k){return k==='#edit-body'?body:head}function close(k){calls.push('close')}function quickSend(ids){calls.push('send:'+ids[0])}function openDocs(ids){calls.push('doc:'+ids[0])}function toast(){}function chgCheck(){calls.push('check')}function qRender(){calls.push('render');body.scrollTop=0}savedEditRoute({id:'x',name:'고객'},then);return {calls,top:body.scrollTop,title:head.textContent}`);
+ const kept=route(undefined),previewed=route('doc'),sent=route('send');
+ check('Plain save keeps editor open, refreshes values and restores scroll',kept.calls.join(',')==='check,render'&&kept.top===350&&kept.title==='고객');
+ check('Preview and send keep intentional navigation',previewed.calls.join(',')==='close,doc:x'&&sent.calls.join(',')==='close,send:x');
+ const saved=section('async function saveEdit(then)','/* ---------- 견적서 생성 ---------- */');
+ check('First save retains new contract id before any history writes to avoid duplicate records',saved.indexOf('editId=c.id')>saved.indexOf('await put(c,')&&saved.indexOf('editId=c.id')<saved.indexOf('await addChange(chg)')&&saved.includes('savedEditRoute(c,then)'));
+ check('Save does not rebuild form or reset stage and disables visible footer during write',!saved.includes('openEdit(')&&saved.includes("document.querySelectorAll('#simplefoot button')")&&saved.includes('actions.forEach(function(x){x.disabled=false})'));
+ check('Completed save rejects stale account or branch changes',saved.includes('me.user_id!==saveUser||curBr!==saveBranch||branchLoadSeq!==saveSeq'));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
