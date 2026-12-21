@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222053501">
+<meta name="renew-ver" content="20261222053502">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -4000,22 +4000,22 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='사용자 확인 후 
 }
 </style>
 <style id="al-detail-css">#ov-al-detail .md{width:min(620px,96vw)}#ov-al-detail .mb{display:grid;gap:12px;padding:14px}.alhero{text-align:center;border-radius:13px;padding:18px 10px;background:#edf7f0;color:#145b39}.alhero.proposal{background:#edf3ff;color:#2146b8}.alhero h2{font-size:28px;margin:6px 0;color:inherit}.alhero p{font-size:13px;margin:7px 0 0}.almedal{font-size:42px;line-height:1.2}.alhero small{font-weight:800;letter-spacing:.08em}.alinfo,.alnext{display:grid;gap:8px}.alinfo h3,.alnext h3{margin:0;font-size:17px}.alamount{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:6px}.alamount b{display:block;font-size:clamp(17px,4vw,24px);overflow-wrap:anywhere}.almetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.almetrics div{background:var(--sf2);padding:8px 4px;border-radius:8px;text-align:center}.almetrics b{display:block;font-size:clamp(12px,3vw,17px);overflow-wrap:anywhere}.alinfo small,.alnext small{font-size:12px;color:var(--mut)}.alnote{padding:10px;background:var(--sf2);border-radius:8px}.alnote p{margin:4px 0;overflow-wrap:anywhere}.alnext .btn{justify-content:center;min-height:40px;white-space:normal}.alpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}@media(max-width:700px){#ov-al-detail .mb{padding:10px;gap:9px}.alhero{padding:12px 8px}.alhero h2{font-size:24px}}</style><style id="premium-work-tabs">
-/* Main navigation only; all existing permissions and actions remain intact. */
-.tabbar{width:100%;align-self:stretch;gap:6px;align-items:center}
-#tabs.seg.tabs{display:flex;flex:1 1 0;align-self:stretch;gap:7px;padding:3px 2px 5px;border:0;border-radius:0;background:transparent;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-#tabs>button{position:relative;display:flex;flex:1 0 auto;min-width:106px;min-height:76px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 11px 13px;border:1px solid #dce4f1;border-radius:12px;background:linear-gradient(160deg,#fff,#f0f4fb);color:#25354d;font-size:13px;font-weight:750;line-height:1.25;white-space:nowrap;box-shadow:0 2px 4px #1420360a;transition:background .15s,border-color .15s}
+/* Modern line navigation: no individual card borders, gradients or shadows. */
+.tabbar{width:100%;align-self:stretch;gap:5px;align-items:center}
+#tabs.seg.tabs{display:flex;flex:1 1 0;align-self:stretch;gap:0;padding:0;border:0;border-radius:0;background:transparent;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#tabs>button{position:relative;display:flex;flex:1 0 auto;min-width:106px;min-height:65px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:7px 13px 12px;border:0;border-radius:0;background:transparent;color:#475569;font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:none;transition:color .15s,background .15s}
 #tabs>button[hidden]{display:none!important}
-#tabs>button .worktab-icon{width:25px;height:25px;flex:none;color:#2549ae;pointer-events:none}
+#tabs>button .worktab-icon{width:25px;height:25px;flex:none;color:#64748b;pointer-events:none}
 #tabs>button .worktab-label{pointer-events:none}
-#tabs>button::after{content:"";position:absolute;bottom:5px;width:22px;height:3px;border-radius:3px;background:#dce4f0;pointer-events:none}
-#tabs>button[aria-pressed="true"]{background:linear-gradient(145deg,#2852ca,#17388f);border-color:#2145ad;color:#fff;box-shadow:0 3px 6px #17388f30}
-#tabs>button[aria-pressed="true"] .worktab-icon{color:#fff}
-#tabs>button[aria-pressed="true"]::after{background:#fff}
+#tabs>button::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#dce3ed;pointer-events:none}
+#tabs>button[aria-pressed="true"]{background:transparent;color:#2447b5;font-weight:750;box-shadow:none}
+#tabs>button[aria-pressed="true"] .worktab-icon{color:#2447b5}
+#tabs>button[aria-pressed="true"]::after{background:#2447b5}
 #tabs>button:focus-visible,.tabbar .tabarr:focus-visible{outline:2px solid #2447c8;outline-offset:-3px}
-.tabbar .tabarr{min-height:42px;border-radius:10px;box-shadow:0 1px 3px #1420360a}
+.tabbar .tabarr{min-height:38px;border:0;background:transparent;box-shadow:none;color:#475569}
 .tabbar .tabarr[hidden]{display:none!important}
-@media(hover:hover){#tabs>button:not([aria-pressed="true"]):hover{background:#e8eefc;border-color:#9eafe0}}
-@media(max-width:700px){.tabbar{gap:4px}#tabs.seg.tabs{gap:6px}#tabs>button{flex:0 0 auto;min-width:84px;min-height:67px;padding:7px 9px 12px;font-size:12.5px;gap:4px;border-radius:10px}#tabs>button .worktab-icon{width:23px;height:23px}.tabbar .tabarr{flex-basis:25px;min-height:38px}}
+@media(hover:hover){#tabs>button:not([aria-pressed="true"]):hover{background:#e8eef8;color:#2447b5}}
+@media(max-width:700px){.tabbar{gap:3px}#tabs>button{flex:0 0 auto;min-width:83px;min-height:60px;padding:6px 10px 11px;font-size:12.5px;gap:5px}#tabs>button .worktab-icon{width:23px;height:23px}.tabbar .tabarr{flex-basis:24px;min-height:36px}}
 @media(prefers-reduced-motion:reduce){#tabs>button{transition:none}#tabs.seg.tabs{scroll-behavior:auto}}
 </style><style id="business-center-frame">
 .business-center{box-sizing:border-box;width:100%;min-width:0;padding:12px 14px 10px;border:1.5px solid #3153ad;border-radius:16px;background:linear-gradient(155deg,#fff 0%,#f3f7ff 100%);box-shadow:0 3px 12px rgba(31,63,145,.09);display:flex;flex-direction:column;gap:8px}
