@@ -206,6 +206,11 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Save does not rebuild form or reset stage and disables visible footer during write',!saved.includes('openEdit(')&&saved.includes("document.querySelectorAll('#simplefoot button')")&&saved.includes('actions.forEach(function(x){x.disabled=false})'));
  check('Completed save rejects stale account or branch changes',saved.includes('me.user_id!==saveUser||curBr!==saveBranch||branchLoadSeq!==saveSeq'));
 
+ 
+ check('Contract change form is collapsed by default with a compact optional summary',html.includes('<details class="chg" id="chgbox" hidden><summary>계약 변경 이력 입력 (선택)</summary>')&&html.includes(".chg[open]{border-color:var(--warn)")&&!html.includes('<details class="chg" id="chgbox" open'));
+ check('Change history fold never automatically expands during quote editing',section('function chgCheck(){','/* --- 이력 --- */').includes("box.open=false;box.dataset.on='1'")&&!section('function chgCheck(){','/* --- 이력 --- */').includes('box.open=true'));
+ check('Folded history retains selected inputs and existing confirmation workflow',html.includes("if(old&&cb&&!cb.hidden&&$('#f-ch-t').value)")&&html.includes("if(!confirm('실제 계약 변경이 완료되었습니까?'))")&&html.includes('await addChange(chg)'));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
