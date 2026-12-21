@@ -152,6 +152,14 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Existing baseline still auto-populates amount tab and cannot be overwritten by a draft',html.includes('if(id&&quoteBase(id)!=null)b0=Object.assign({},b0,{svc:quoteBase(id)})')&&html.includes('if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}'));
  check('Automatic draft setup preserves confirmed base and no separate submission prompt',html.includes("var confirmed=k==='svc'?quoteBase(editId):null")&&html.includes('function newQ(){if(!editId)return;NQS=0;')&&!html.includes("if(NQS){NQS=0;var nq=c;"));
 
+ 
+ const agShare=section('async function agKk(c,a){','function agVn('),prShare=section('async function prKk(c,a){',"document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-prg]");
+ const capture=new Function('source','token',"var company={kakaoKey:'test'},AGURL='https://example.com/agree.html',calls=[],Kakao={isInitialized(){return true},Share:{sendDefault(p){calls.push(p)}}};function kkLoad(){return Promise.resolve()}function agCn4(){return ''}function recipientName(n){return n}function toast(m){throw Error(m)};return (async function(){"+'eval(source); await (typeof agKk===\'function\'?agKk:prKk)({name:\'학교\'},{token:token,info:{prod:\'비상벨\'}});return calls[0]})()');
+ const ac=await capture(agShare,'a123'),pc=await capture(prShare,'p123');
+ check('Formal consent share message and short button',ac.content.title==='[에스원] 서비스료 조정 안내'&&ac.content.description==='서비스료 조정 안내 공문을 송부드립니다. 내용을 확인하여 주시기 바랍니다.'&&ac.buttons[0].title==='공문 확인');
+ check('Formal product share message remains distinct',pc.content.title==='[에스원] 비상벨 제안 안내'&&pc.content.description==='상품 제안서를 송부드립니다. 내용을 확인하여 주시기 바랍니다.'&&pc.buttons[0].title==='제안서 확인');
+ check('Consent and product links retain exact customer token',ac.buttons[0].link.mobileWebUrl.endsWith('?t=a123')&&pc.buttons[0].link.mobileWebUrl.endsWith('?t=p123')&&ac.content.link.webUrl===ac.buttons[0].link.webUrl);
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
