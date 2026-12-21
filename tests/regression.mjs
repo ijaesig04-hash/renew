@@ -64,7 +64,7 @@ async function runAudit(html){
  check('Guided validation allows one-time equipment proposal',validate({...base,svc:0,equip:100000},'신규 계약',[]));
  check('Guided editor preserves underlying inputs in both modes',html.includes("e.dataset.simpleHide='1'")&&html.includes("delete e.dataset.simpleHide")&&html.includes("simpleEditApply(true,simpleStep,k==='full')"));
  check('Quote type statistics collapsed by default',html.includes('<details class="card fold" data-sec="kt"><summary>'));
- check('Preview selection retained on single-document send',html.includes('quickSend(prevIds.slice(),true)')&&html.includes("if(!keepPreview){pvZ=0;tpl='auto'"));
+ check('Preview selection retained on single-document send',html.includes('quickSend(prevIds.slice(),true)')&&html.includes("if(!keepPreview){pvZ=pvDefaultZoom(pvDesktop());tpl='auto'"));
  check('Guided draft uses confirmed price and no premature submission prompt',html.includes("newQ();NQS=0;var base=quoteBase(id)")&&html.includes("setAmt('b-svc',base);setAmt('svc',base)"));
  check('Simple preview toggles original document settings',html.includes('data-simplecheck="cv-on"')&&html.includes('data-simplecheck="cv-intro"')&&html.includes("real.dispatchEvent(new Event('change',{bubbles:true}))"));
  check('Guided mode reuses original editor save and authenticated entry',html.includes("saveEdit(k==='preview'?'doc':undefined)")&&html.includes("function simplePick(){if(!loaded||!me)"));
@@ -214,6 +214,10 @@ check('Previous quote amounts require confirmation and actual submission remains
  
  const fit=new Function(line('pvFitScale')+';return pvFitScale')(),nextZoom=new Function(line('pvZoomMax')+'\n'+line('pvNextZoom')+';return pvNextZoom')();
  check('Desktop fit uses document width and is independent of settings panel height',fit(900,250,true)===fit(900,700,true)&&Math.round(794*fit(900,250,true)*1.7)===1530);
+ const previewScale=new Function([line('pvDefaultZoom'),line('pvFitZoom'),line('pvDisplayScale')].join('\n')+';return {defaultZoom:pvDefaultZoom,fitZoom:pvFitZoom,scale:pvDisplayScale}')();
+ check('Desktop new 100% equals previous 50% and screen fit equals 200%',previewScale.defaultZoom(true)===100&&previewScale.fitZoom(true)===200&&Math.abs(previewScale.scale(fit(1200,650,true),100,true)-fit(1200,650,true)*.5)<1e-9&&Math.abs(previewScale.scale(fit(1200,650,true),200,true)-fit(1200,650,true))<1e-9&&html.includes('d===0?pvFitZoom(desktop):d'));
+ check('Mobile preview scaling is unchanged',previewScale.defaultZoom(false)===100&&previewScale.fitZoom(false)===100&&Math.abs(previewScale.scale(fit(350,600,false),170,false)-fit(350,600,false)*1.7)<1e-9);
+ check('Desktop menu stays unscaled and workflow steps use bold 16px text',html.includes('.wrap,.ov>.md{zoom:1!important}')&&html.includes('.simpletrail>span,.simpletrail>b,#ov-prev .simpletrail>*{font-size:16px;font-weight:800'));
  check('Mobile fit keeps original full-page fit',fit(350,600,false)===Math.min(350/794,600/1123)&&fit(350,250,false)===250/1123);
  check('Desktop supports zoom up to 500% while mobile maximum stays 250%',nextZoom(250,1,true)===260&&nextZoom(490,1,true)===500&&nextZoom(500,1,true)===500&&nextZoom(250,1,false)===250&&nextZoom(500,0,true)===100&&nextZoom(100,170,true)===170);
  const paint=new Function(line('pvPaint')+`var s={style:{},offsetHeight:2246},w={style:{}};pvPaint(s,w,1.7,true);var native={s:{...s.style},w:{...w.style}};pvPaint(s,w,.5,false);return {native,fallback:{s:s.style,w:w.style}}`)();
