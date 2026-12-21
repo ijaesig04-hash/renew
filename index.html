@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700037">
+<meta name="renew-ver" content="20261220700038">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -559,6 +559,14 @@ details .grid{padding-bottom:14px}
 .seg button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
 .preview{background:#8b93a5;padding:16px;overflow:auto;flex:1 1 auto;min-height:0}
 #ov-prev .md{height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+@media(min-width:701px) and (pointer:fine){
+#ov-prev>.md{max-width:1440px}
+#ov-prev .pvset{max-height:28vh;max-height:28dvh;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#prev-body{overflow:auto;scrollbar-gutter:stable;background:#737d8e}
+#prev-body .sheetwrap{overflow:visible}
+#prev-body .sheet .pg{color:#111}
+#ov-prev .pvz #pv-zval{min-width:54px}
+}
 .cvd>summary{list-style:none;cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;color:var(--acc)}.cvd>summary::-webkit-details-marker{display:none}.cvd[open]>summary{margin-bottom:8px}
 .cvb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .cvd{border:0;padding:0;flex:1 1 100%;border-radius:0}.cvd[open]>summary{border-bottom:0}
@@ -3153,11 +3161,16 @@ function pvRestore(){try{var v=JSON.parse(sessionStorage.getItem('cr_pv')||'null
 setInterval(function(){var o=document.getElementById('ov-prev');if(o&&o.classList.contains('on'))pvSave()},3000);
 function openDocs(ids){
   if(!me||!loaded)return;ids=ids.filter(function(id){return contracts.some(function(c){return c.id===id})});if(!ids.length){toast('현재 지사의 계약처를 선택해 주세요');return;}PVGO=null;pvFoldState={cover:false,recipient:false};prevIds=ids;pvZ=0;tpl='auto';cov.on=true;cov.style='basic';cov.to='';cov.date='';covBar();simplePVOpen=false;open('ov-prev');simplePreviewApply();var ps=$('#ov-prev .pvset');if(ps)ps.scrollTop=0;renderPrev();$('#prev-body').scrollTop=0;$('#prev-body').scrollLeft=0;pvSave();var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
-/* Preview zoom uses screen-fit as 100%, never raw A4 pixel scale. */
+/* Mobile retains full-page fit; desktop uses width fit and native text zoom. */
+function pvDesktop(){return !pvFoldMobile()}
+function pvZoomMax(desktop){return desktop?500:250}
+function pvFitScale(width,height,desktop){return Math.max(.01,desktop?width/794:Math.min(width/794,height/1123))}
+function pvNextZoom(cur,d,desktop){return d===0?100:Math.max(50,Math.min(pvZoomMax(desktop),d>=50?d:cur+d*10))}
+function pvPaint(sh,wr,k,nativeZoom){sh.style.zoom='1';sh.style.transform='none';var h=sh.offsetHeight;wr.style.width=(794*k)+'px';wr.style.height=(h*k)+'px';if(nativeZoom)sh.style.zoom=String(k);else sh.style.transform='scale('+k+')'}
 var pvZ=0,pvFit=1,pvScale=1,pvRO=null;
 function pvZoom(d){
   var pb=$('#prev-body'),old=pvScale||1,top=pb.scrollTop,left=pb.scrollLeft;
-  var cur=pvZ||100,n=d===0?100:d>=50?d:Math.max(50,Math.min(250,cur+d*10));
+  var cur=pvZ||100,n=pvNextZoom(cur,d,pvDesktop());
   PVGO=null;pvZ=n===100?0:n;
   if(window.__lay)window.__lay();
   var ratio=(pvScale||1)/old;
@@ -3198,11 +3211,12 @@ function renderPrev(){
   var sh=$('.sheet',pb),wr=$('.sheetwrap',pb);
   var lay=function(){
     if(!sh.isConnected||!pb.clientWidth||!pb.clientHeight)return;
-    fitPages(sh);var cs=getComputedStyle(pb),px=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),py=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
-    pvFit=Math.max(.01,Math.min((pb.clientWidth-px-2)/794,(pb.clientHeight-py-2)/1123));
-    var pct=pvZ||100,k=pvFit*pct/100;pvScale=k;
-    $('#pv-zval').textContent=pct+'%';$('#b-zf').setAttribute('aria-pressed',String(pct===100));[100,150,170].forEach(function(z){$('#b-z'+z).setAttribute('aria-pressed',String(pct===z))});$('#b-zo').disabled=pct<=50;$('#b-zi').disabled=pct>=250;
-    sh.style.transform='scale('+k+')';wr.style.width=(794*k)+'px';wr.style.height=(sh.offsetHeight*k)+'px';
+    var desktop=pvDesktop(),max=pvZoomMax(desktop),cs=getComputedStyle(pb),px=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),py=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+    var st=pb.scrollTop,sl=pb.scrollLeft;sh.style.zoom='1';sh.style.transform='none';fitPages(sh);
+    pvFit=pvFitScale(pb.clientWidth-px-2,pb.clientHeight-py-2,desktop);
+    var pct=Math.min(pvZ||100,max),k=pvFit*pct/100;pvZ=pct===100?0:pct;pvScale=k;
+    $('#pv-zval').textContent=pct+'%';$('#b-zf').setAttribute('aria-pressed',String(pct===100));$('#b-zf').title=desktop?'문서 가로 폭을 현재 화면에 맞추기':'A4 한 페이지를 현재 화면에 맞추기';[100,150,170].forEach(function(z){$('#b-z'+z).setAttribute('aria-pressed',String(pct===z))});$('#b-zo').disabled=pct<=50;$('#b-zi').disabled=pct>=max;
+    pvPaint(sh,wr,k,desktop&&!!(window.CSS&&CSS.supports('zoom','1.5')));pb.scrollTop=st;pb.scrollLeft=sl;
   };
   window.__lay=lay;if(pvRO)pvRO.disconnect();if(window.ResizeObserver){pvRO=new ResizeObserver(function(){lay();pvGo()});pvRO.observe(pb)}lay();pvGo();requestAnimationFrame(function(){lay();pvGo()});setTimeout(pvGo,400);artReady.then(function(){sh.querySelectorAll('img.art').forEach(function(i){i.src=ARTURL})});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);setTimeout(lay,350);
   $('#prev-info').textContent=prevIds.length+'건 · 쪽마다 A4 한 장에 맞춤';
