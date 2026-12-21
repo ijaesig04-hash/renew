@@ -172,6 +172,15 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Single new contract option and no empty quote type',!html.includes('data-simple-new')&&html.includes("['신규 계약','신규 고객 또는 새 계약")&&!html.includes("qSetType('')"));
  check('Summary and actual save both accept empty contract number for new quote',line('qIssues').includes("if(contractNoRequired(qType)&&!v.no)")&&html.includes("c.contractNo=contractNoValue(c.contractNo,c.lines);if(contractNoRequired(qType)&&!c.contractNo)")&&line('qRender').includes('contractNoSync()'));
 
+ 
+ const pm=new Function(line('profileFromMeta')+';return profileFromMeta')();
+ check('Personal profile reads only dedicated metadata fields',pm(null)===null&&JSON.stringify(pm({renew_quote_profile:{mgr:' A ',mgrTel:'123',mgrEmail:'a@b.co',dept:'지사',role:'admin'}}))===JSON.stringify({mgr:'A',mgrTel:'123',mgrEmail:'a@b.co',dept:'지사'}));
+ check('Personal and company menus appear first in more menu',menu.indexOf('id="b-myprofile"')<menu.indexOf('id="b-set"')&&menu.indexOf('id="b-set"')<menu.indexOf('id="b-pw"'));
+ check('Personal save writes only authenticated user metadata',line('saveMyProfile').includes('sb.auth.updateUser({data:{renew_quote_profile:p}})')&&!line('saveMyProfile').includes('putSettings(')&&line('saveMyProfile').includes('r.data.user.id!==uid'));
+ check('Account metadata takes priority over legacy branch defaults and local cover cache',line('myMgr').includes('myProfile||(brSet.mgrs||{})[me.id]')&&line('meDefault').includes('if(myProfile){')&&html.includes('myProfile=profileFromMeta(u.user_metadata)')&&html.includes('me=null;myProfile=null'));
+ check('Company settings never write personal contact defaults',!section('var SETF=','function profileFromMeta').includes("['mgr'")&&!section('var SETF=','function profileFromMeta').includes("['mgrTel'")&&!section('var SETF=','function profileFromMeta').includes("['mgrEmail'")&&!section('async function saveSet(){','async function exportXlsx').includes('s.mgrs[me.id]'));
+ check('Company settings readonly for non-managers and update protected during saves',html.includes("$('#b-setsave').hidden=!can")&&line('saveSet').includes('!isMgr()')&&line('updateBlockReason').includes('myProfileSaving||companySetSaving'));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
