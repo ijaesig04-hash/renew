@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700032">
+<meta name="renew-ver" content="20261220700033">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -557,7 +557,8 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-simplepick"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-simplepick"><div class="mh"><h2 id="t-simplepick">견적 만들기 · 계약처 선택</h2><button type="button" class="btn sm" data-close>닫기</button></div><div class="mb"><div class="fld"><label for="simplequery">기존 계약처 찾기</label><input type="search" id="simplequery" placeholder="계약처명 · 계약번호 · 고객코드"></div><div id="simpleres"></div></div><div class="mf"><button type="button" class="btn pri" data-simplego="new">＋ 신규 계약처 입력</button></div></div></div>
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
 <div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="simplepreview" id="simplepreview" hidden><div class="simpletrail"><span>1 고객·업무 ✓</span><span>2 상품·금액 ✓</span><b>3 미리보기</b><span>4 보내기</span></div><div class="simplepvrow"><label class="ck"><input type="checkbox" data-simplecheck="cv-on">표지</label><label class="ck"><input type="checkbox" data-simplecheck="cv-intro">회사 소개</label><button type="button" class="btn sm" data-simplepv aria-expanded="false">세부 설정 ▾</button></div><div class="simplepvrow"><button type="button" class="btn sm" data-simplego="editprev">← 견적 수정</button><span>상품에 맞춘 자동 양식</span></div></div><div id="pv-levelbar" class="pv-levelbar" aria-label="상품 안내서 분량 선택"><span>안내서</span><div class="seg" id="lvseg"></div></div><div class="pvset"><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="covbar cvb2w" id="covbar2"></div></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="미리보기 화면 크기"><button class="btn" id="b-zo" aria-label="10% 축소">−</button><button class="btn" id="b-z100">100%</button><button class="btn" id="b-z150">150%</button><button class="btn" id="b-z170">170%</button><button class="btn" id="b-zi" aria-label="10% 확대">+</button><button class="btn" id="b-zf" title="A4 한 페이지를 현재 화면에 맞추기">화면 맞춤</button><output id="pv-zval" aria-live="polite">100%</output></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
-<div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
+<div class="ov" id="ov-myprofile"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-myprofile"><div class="mh"><h2 id="t-myprofile">내 정보 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="myprofile-body"></div><div class="mf"><button class="btn pri" id="b-myprofilesave" type="button">저장</button></div></div></div>
+<div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">회사 정보 · 기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
 <div class="login" id="login" hidden><div class="lbox">
  <div class="lhd"><img class="brandlogo" data-logo alt="에스원"><div><h1>계약 견적서 대시보드</h1><div class="sub">에스원 지사 계약 · 견적 · 이력 관리</div></div></div>
  <div class="seg" id="lgseg"><button type="button" data-lg="in" aria-pressed="true">로그인</button><button type="button" data-lg="new" aria-pressed="false">처음 등록</button></div>
@@ -583,6 +584,8 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-staff"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-staff"><div class="mh"><h2 id="t-staff">직원 · 지사 관리</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="staff-body"></div></div></div>
 <div class="ov" id="ov-more"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-more"><div class="mh"><h2 id="t-more">더보기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb mnu">
  <section class="menu-account" aria-label="접속 및 환경 설정">
+ <button class="mi" id="b-myprofile" type="button"><b>내 정보 설정</b><span>담당자 이름 · 연락처 · 이메일 · 소속</span></button>
+ <button class="mi" id="b-set" type="button"><b>회사 정보 · 기본값 설정</b><span>회사 정보 · 견적 기본 문구 · 계약 조건</span></button>
  <button class="mi" id="b-pw" type="button"><b>내 계정</b><span id="who">내 계정</span><span>비밀번호 변경 · 로그아웃</span></button>
  <div class="mi menu-branch" id="menu-branch" hidden><label for="brSel">지사 선택</label><select class="sel" id="brSel" aria-label="지사 선택" hidden></select></div>
  <button class="mi" id="b-reload" type="button" onclick="hardReload()"><b>새로고침 · 업데이트</b><span>작업 저장 후 최신 화면으로 갱신</span></button>
@@ -594,7 +597,6 @@ details .grid{padding-bottom:14px}
  <button class="mi" id="b-xlsx"><b>📊 엑셀 내보내기</b><span>지금 목록(거른 결과)을 엑셀로 받기</span></button>
  <button class="mi" id="b-rep"><b>📄 주간 · 월간 보고서 PDF</b><span>견적 · 계약 · 실패 · 매출 효과를 A4 한 장으로 (보고 · 취합용)</span></button>
  <button class="mi" id="b-bulk"><b>📦 견적서 일괄 저장 · 발송</b><span>학교 수십 곳 견적서를 곳마다 PDF로 한 번에 · 메일 쓰기까지</span></button>
- <button class="mi" id="b-set"><b>⚙️ 기본값 설정</b><span>회사 정보·견적서 기본 문구·손해배상 금액</span></button>
  <button class="mi" id="b-dedit" hidden><b>✏️ 메인 화면 편집</b><span>칸 순서 · 숨기기 · 제목 바꾸기 (전체 관리자만)</span></button>
  <button class="mi" id="b-staff" hidden><b>👥 직원·지사 관리</b><span>직원 등록·권한·처음 등록 코드</span></button>
  <button class="mi" id="b-imp" data-mgr hidden><b>📥 고객 · 직원 엑셀 올리기</b><span>엑셀 열 자동 인식 · 실제 계약처 일괄 등록 · 직원 연락처</span></button>
@@ -645,6 +647,7 @@ var OLD_BASE='https://ijaesig04-hash.github.io/report/';
 var COMPANY_KEYS=['bizNo','corpNo','reps','est','hq','bizTypes','capital','shares','icNo','icDate','icPlace','docs','refs','awards','facts'];
 var ROLE={admin:'전체 관리자',branch_admin:'지사 관리자',member:'직원'};
 var QH={},CH={};
+var myProfile=null,myProfileSaving=false,companySetSaving=false;
 var sb=null,me=null,branches=[],curBr='',company={},brSet={},branchDocs=null,chan=null,feedT=null;
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -660,10 +663,10 @@ function pName(p){return p.n+(p.t?' '+p.t:'')}
 function findP(v){v=String(v||'').trim();if(!v)return null;var k=v.replace(/\s+/g,'');return people().find(function(p){return p.n===v||pName(p)===v||pName(p).replace(/\s+/g,'')===k||(k.indexOf(p.n)===0&&p.n.length>=2)})||null}
 function pList(){var dl=$('#plist');if(dl)dl.innerHTML=people().map(function(p){return '<option value="'+esc(pName(p))+'" label="'+esc([p.tel,p.em].filter(Boolean).join(' · '))+'"></option>'}).join('');return ''}
 function pRow(p){p=p||{};return '<div class="prow"><input class="p-n" placeholder="이름" value="'+esc(p.n||'')+'" aria-label="이름"><input class="p-t" placeholder="직급" value="'+esc(p.t||'')+'" aria-label="직급"><input class="p-tel" data-tel inputmode="tel" placeholder="연락처" value="'+esc(p.tel||'')+'" aria-label="연락처"><input class="p-em" type="email" inputmode="email" placeholder="이메일" value="'+esc(p.em||'')+'" aria-label="이메일"><input class="p-dept" placeholder="소속" value="'+esc(p.dept||'')+'" aria-label="소속"><button type="button" class="btn sm" data-pdel aria-label="지우기">×</button></div>'}
-function meDefault(){if(!me)return;var p=findP(me.name),sv=lsGet('cr_cover',null),same=sv&&sv.uid===me.id&&(!sv.branch?curBr===me.branch_id:sv.branch===curBr);if(same&&sv.name){['name','tel','email','dept'].forEach(function(k){if(sv[k]!==undefined)cov[k]=sv[k]});if(/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name))cov.name=me.name;return}cov.name=settings.mgr||me.name;cov.tel=settings.mgrTel||'';cov.email=settings.mgrEmail||'';cov.dept=(p&&p.dept)||''}
+function meDefault(){if(!me)return;if(myProfile){cov.name=settings.mgr||me.name;cov.tel=settings.mgrTel||'';cov.email=settings.mgrEmail||'';cov.dept=myProfile.dept||'';return}var p=findP(me.name),sv=lsGet('cr_cover',null),same=sv&&sv.uid===me.id&&(!sv.branch?curBr===me.branch_id:sv.branch===curBr);if(same&&sv.name){['name','tel','email','dept'].forEach(function(k){if(sv[k]!==undefined)cov[k]=sv[k]});if(/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name))cov.name=me.name;return}cov.name=settings.mgr||me.name;cov.tel=settings.mgrTel||'';cov.email=settings.mgrEmail||'';cov.dept=(p&&p.dept)||''}
 function applySettings(){settings=Object.assign({},DEF,brSet);COMPANY_KEYS.forEach(function(k){if(k!=='docs'&&company[k]!==undefined)settings[k]=company[k]});settings.docs=Array.isArray(branchDocs)?branchDocs:(curBr==='bukseoul'&&Array.isArray(company.docs)?company.docs:[]);myMgr();meDefault();pList()}
 /* 담당자·연락처·이메일은 로그인한 사람마다 따로 (2026-12-18 사용자 지시): 지사 settings.mgrs[직원 id] */
-function myMgr(){if(!me)return;var u=(brSet.mgrs||{})[me.id],p=findP(me.name),hasTitle=/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name);if(u){settings.mgr=hasTitle?me.name:(u.mgr||me.name);settings.mgrTel=u.mgrTel||'';settings.mgrEmail=u.mgrEmail||'';return}settings.mgr=hasTitle?me.name:(p?pName(p):me.name);settings.mgrTel=p&&p.tel||'';settings.mgrEmail=p&&p.em||''}
+function myMgr(){if(!me)return;var u=myProfile||(brSet.mgrs||{})[me.id],p=findP(me.name),hasTitle=/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name);if(u){settings.mgr=hasTitle?me.name:(u.mgr||me.name);settings.mgrTel=u.mgrTel||'';settings.mgrEmail=u.mgrEmail||'';return}settings.mgr=hasTitle?me.name:(p?pName(p):me.name);settings.mgrTel=p&&p.tel||'';settings.mgrEmail=p&&p.em||''}
 function newBatch(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 async function put(c,batch,celebrate){
   if(celebrate&&me){var prior=contracts.find(function(x){return x.id===c.id});c=winStamp(c,prior,me,curBr,Date.now(),celebrate)}
@@ -918,7 +921,7 @@ function lgMode(m){var L=$('#login');L.dataset.mode=m;document.querySelectorAll(
   document.querySelectorAll('.lg-new').forEach(function(x){x.hidden=m!=='new'});$('#lg-pwl').textContent=m==='new'?'새 비밀번호 (6자 이상)':'비밀번호';
   $('#lg-pw').setAttribute('autocomplete',m==='new'?'new-password':'current-password');$('#b-login').textContent=m==='new'?'등록하고 시작하기':'로그인';$('#lg-msg').textContent=''}
 function resetBranchUI(){rnF='all';rnQ='';rnAg='all';rnLim=80;winStop();winAnimated=new Set();winSig='';if(typeof SUBR!=='undefined'&&SUBR)subEnd(false);document.querySelectorAll('.ov.on').forEach(function(o){close(o.id)});clearTimeout(window._rtT);clearTimeout(window._qT);clearTimeout(window._rnT);clearTimeout(window._cvT);prevIds=[];editId=null;qEdit='';NQ=0;NQS=0;pdQ=null;rnIds=[];rnFin=null;rnSel.clear();sel.clear();BK.ids.clear();PRB={ids:[]};AGB={ids:[],rows:{}};BKT=[];docBlob=null;docIdx=-1;PVGO=null;window.__lay=null;try{sessionStorage.removeItem('cr_pv')}catch(e){}}
-function clearAccountUI(){++branchLoadSeq;loaded=false;winReady=false;resetBranchUI();salesOwner=null;me=null;curBr='';contracts=[];master=[];mmap={};MTI=null;MTIk='';MOBk=-1;QH={};CH={};AGA=[];AGL={};AGR={};PRL={};RNFILE={};branchDocs=null;brSet={};company={};settings=Object.assign({},DEF,{docs:[]});cov=Object.assign({},COVDEFAULT);pList();VC=null;cv=null;salesResponsesReady=false;ALS={};ALK=null;ALX=false;AGRX=false;salesGate();var ab=$('#b-alog');if(ab)ab.remove();document.querySelectorAll('#v-rn,#v-co,#v-pd,#v-vc,#v-cv,#v-ai,#v-lead').forEach(function(x){x.innerHTML=''});var bc=document.querySelector('#tabs [data-tab="c"]');if(bc){window.__bkTab=1;bc.click();window.__bkTab=0}alRefresh();try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null}
+function clearAccountUI(){++branchLoadSeq;loaded=false;winReady=false;resetBranchUI();salesOwner=null;me=null;myProfile=null;curBr='';contracts=[];master=[];mmap={};MTI=null;MTIk='';MOBk=-1;QH={};CH={};AGA=[];AGL={};AGR={};PRL={};RNFILE={};branchDocs=null;brSet={};company={};settings=Object.assign({},DEF,{docs:[]});cov=Object.assign({},COVDEFAULT);pList();VC=null;cv=null;salesResponsesReady=false;ALS={};ALK=null;ALX=false;AGRX=false;salesGate();var ab=$('#b-alog');if(ab)ab.remove();document.querySelectorAll('#v-rn,#v-co,#v-pd,#v-vc,#v-cv,#v-ai,#v-lead').forEach(function(x){x.innerHTML=''});var bc=document.querySelector('#tabs [data-tab="c"]');if(bc){window.__bkTab=1;bc.click();window.__bkTab=0}alRefresh();try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null}
 function showLogin(msg){var L=$('#login');L.hidden=false;lgMode('in');var last=lsGet('cr_login','');if(last&&!$('#lg-id').value)$('#lg-id').value=last;if(msg)$('#lg-msg').textContent=msg;setTimeout(function(){($('#lg-id').value?$('#lg-pw'):$('#lg-id')).focus()},50)}
 function lgMsg(t){$('#lg-msg').textContent=t}
 async function doLogin(){
@@ -947,7 +950,7 @@ async function afterLogin(){
   var u=(await sb.auth.getUser()).data.user;if(!u){showLogin();return}
   var r=await sb.from('staff').select('*').eq('user_id',u.id).maybeSingle();
   if(!r.data||!r.data.active){await sb.auth.signOut();showLogin('사용이 중지되었거나 등록 정보가 없는 계정입니다. 지사 관리자에게 문의하세요');return}
-  salesOwner=null;me=r.data;restoreCovForAccount();salesGate();$('#login').hidden=true;logAccess();ownerMenu();
+  salesOwner=null;me=r.data;myProfile=profileFromMeta(u.user_metadata);restoreCovForAccount();salesGate();$('#login').hidden=true;logAccess();ownerMenu();
   var b=await sb.from('branches').select('*').order('sort');branches=b.data||[];
   var pref=lsGet('cr_branch','');
   await loadBranch(me.role==='admin'&&branches.some(function(x){return x.id===pref})?pref:me.branch_id);pvRestore()}
@@ -3353,24 +3356,27 @@ async function doRenew(){
   b.disabled=false}
 
 /* ---------- 설정 / 내보내기 / 백업 ---------- */
-var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['mgr','담당자 (나 · 접속한 사람마다 따로)'],['mgrTel','내 연락처'],['mgrEmail','내 이메일'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['special','기본 스페셜 보상'],['damage','기본 손해배상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['validBid','견적유효기간 (간단형)'],['dueFee','납기 (사용료형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
+var SETF=[['co','회사명'],['ceo','대표이사'],['coAddr','회사 주소'],['main','대표번호'],['scope','기본 제공업무'],['terms','운영방법'],['pay','기본 납입방법'],['deposit','기본 보증금'],['special','기본 스페셜 보상'],['damage','기본 손해배상'],['validProp','제안 유효기간 (제안형)'],['dmgObj','대물배상 보상액 (기본형)'],['dmgPer','대인배상 보상액 (기본형)'],['dmgSum','손해배상 합계 (기본형)'],['due','납기 (공사형)'],['valid','유효기간 (공사형)'],['validBid','견적유효기간 (간단형)'],['dueFee','납기 (사용료형)'],['payTerm','대금지불조건 (공사형)'],['as','무상 A/S 기간']];
+function profileFromMeta(meta){var p=meta&&meta.renew_quote_profile;if(!p||typeof p!=='object')return null;return {mgr:String(p.mgr||'').trim().slice(0,80),mgrTel:String(p.mgrTel||'').trim().slice(0,50),mgrEmail:String(p.mgrEmail||'').trim().slice(0,160),dept:String(p.dept||'').trim().slice(0,80)}}
+function openMyProfile(){if(!me||!loaded){toast('자료를 불러온 뒤 다시 시도해 주세요');return}var hasTitle=/\s+(지사장|서비스팀장|파트장|프로)$/.test(me.name);$('#myprofile-body').innerHTML='<div class="note">최초 한 번 저장하면 견적서와 재계약 서류에 담당자 정보가 자동으로 반영됩니다. 본인 계정에만 저장됩니다.</div><div class="grid">'+F('my-name','담당자 이름',settings.mgr||me.name,{req:1,full:1})+F('my-tel','내 연락처',myProfile?myProfile.mgrTel:(settings.mgrTel||cov.tel||''),{tel:1,ph:'010-0000-0000'})+F('my-email','내 이메일',myProfile?myProfile.mgrEmail:(settings.mgrEmail||cov.email||''),{type:'email'})+F('my-dept','소속',myProfile?myProfile.dept:(cov.dept||brName(curBr)),{full:1})+'</div>';if(hasTitle)$('#f-my-name').readOnly=true;$('#b-myprofilesave').disabled=myProfileSaving;open('ov-myprofile')}
+async function saveMyProfile(){if(!me||!loaded||myProfileSaving)return;var g=function(k){return $('#f-my-'+k).value.trim()},p=profileFromMeta({renew_quote_profile:{mgr:g('name'),mgrTel:g('tel'),mgrEmail:g('email'),dept:g('dept')}});if(!p.mgr){toast('담당자 이름을 입력하세요');return}if(p.mgrEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.mgrEmail)){toast('이메일 주소를 확인해 주세요');return}var uid=me.user_id,btn=$('#b-myprofilesave');myProfileSaving=true;btn.disabled=true;try{var r=await sb.auth.updateUser({data:{renew_quote_profile:p}});if(r.error||!r.data||!r.data.user||r.data.user.id!==uid||!profileFromMeta(r.data.user.user_metadata))throw r.error||Error('저장 확인 실패');if(!me||me.user_id!==uid)return;myProfile=profileFromMeta(r.data.user.user_metadata);applySettings();saveCov();render();close('ov-myprofile');toast('내 정보를 저장했습니다. 다음 견적서부터 자동 반영됩니다.')}catch(e){toast('내 정보를 저장하지 못했습니다. 입력 내용은 유지됩니다.')}finally{myProfileSaving=false;btn.disabled=false}}
 function openSet(){
-  var adm=me&&me.role==='admin',A=awards(),FX=facts();
-  $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{list:f[0]==='mgr'?'plist':undefined,full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0,type:f[0]==='mgrEmail'?'email':undefined,ph:f[0]==='mgrEmail'?'예) name@samsung.com':undefined})}).join('')+'</div>'+pList()+'<div class="psec"><h3>직원 연락처 <span class="cnt">견적서 담당자 칸에 이름만 치면 연락처 · 이메일이 자동으로 들어가요</span></h3><div class="phd"><span>이름</span><span>직급</span><span>연락처</span><span>이메일</span><span>소속</span><span></span></div><div id="prows">'+people().concat([{}]).map(pRow).join('')+'</div><button type="button" class="btn sm" id="b-padd">+ 직원 추가</button></div><div class="empty">모든 견적서에 공통으로 들어가는 문구입니다. 계약처마다 다르게 쓰려면 계약처 편집에서 따로 입력하세요.</div>'
+  if(!me||!loaded){toast('자료를 불러온 뒤 다시 시도해 주세요');return}var adm=me&&me.role==='admin',can=isMgr(),A=awards(),FX=facts();
+  $('#set-body').innerHTML='<div class="grid">'+SETF.map(function(f){return F('s_'+f[0],f[1],settings[f[0]]||'',{list:f[0]==='mgr'?'plist':undefined,full:['coAddr','scope','damage'].indexOf(f[0])>=0,tel:['mgrTel','main'].indexOf(f[0])>=0,type:f[0]==='mgrEmail'?'email':undefined,ph:f[0]==='mgrEmail'?'예) name@samsung.com':undefined})}).join('')+'</div>'+pList()+'<div class="psec"><h3>지사 공용 직원 연락처 <span class="cnt">관리자용 · 개인 정보는 내 정보 설정에서 등록</span></h3><div class="phd"><span>이름</span><span>직급</span><span>연락처</span><span>이메일</span><span>소속</span><span></span></div><div id="prows">'+people().concat([{}]).map(pRow).join('')+'</div><button type="button" class="btn sm" id="b-padd">+ 직원 추가</button></div><div class="empty">회사 공통 문구입니다. 본인 이름과 연락처는 내 정보 설정에서 관리하세요.</div>'
    +(adm?'<details><summary>제안서 표지 실적 · 회사 소개 수치 (전체 관리자, 전 지사 공통)</summary><div class="grid">'
      +'<div class="sec">표지 실적 4개 — 해마다 수상 연도·순위를 바꿔 주세요</div>'
      +A.map(function(a,i){return F('aw'+i+'y','실적 '+(i+1)+' 제목',a.y)+F('aw'+i+'h','강조 (예: 5년 연속 1위)',a.h)+F('aw'+i+'t','설명 (줄바꿈은 \\n)',String(a.t||'').replace(/\n/g,'\\n'))+F('aw'+i+'l','띠 표지용 긴 이름',a.l)}).join('')
      +'<div class="sec">회사 소개 쪽 수치 5개</div>'
      +FX.map(function(f,i){return F('fx'+i+'k','항목 '+(i+1),f.k)+F('fx'+i+'n','수치 · 단위',f.n+' '+f.u)}).join('')
      +'</div></details>':'');
+  $('#b-setsave').hidden=!can;$('#set-body').querySelectorAll('input,select,textarea,button').forEach(function(e){e.disabled=!can});if(!can)$('#set-body').insertAdjacentHTML('afterbegin','<div class="note">공통 정보는 관리자만 변경할 수 있습니다.</div>');
   open('ov-set')}
-async function saveSet(){var s=Object.assign({},brSet);SETF.forEach(function(f){s[f[0]]=$('#f-s_'+f[0]).value.trim()||DEF[f[0]]});
-  if(me){s.mgrs=Object.assign({},brSet.mgrs);s.mgrs[me.id]={mgr:s.mgr,mgrTel:s.mgrTel,mgrEmail:s.mgrEmail};['mgr','mgrTel','mgrEmail'].forEach(function(k){if(brSet[k]!==undefined)s[k]=brSet[k];else delete s[k]})}
+async function saveSet(){if(!loaded||!isMgr()||companySetSaving)return;var s=Object.assign({},brSet);SETF.forEach(function(f){s[f[0]]=$('#f-s_'+f[0]).value.trim()||DEF[f[0]]});
   if(brSet.presets)s.presets=brSet.presets;
   s.people=[].map.call(document.querySelectorAll('#prows .prow'),function(r){var g=function(c){return r.querySelector(c).value.trim()};return {n:g('.p-n'),t:g('.p-t'),tel:g('.p-tel'),em:g('.p-em'),dept:g('.p-dept')}}).filter(function(p){return p.n});
   if(me&&me.role==='admin'&&$('#f-aw0y')){var v=function(i){return ($('#f-'+i).value||'').trim()};
     s.awards=[0,1,2,3].map(function(i){return {y:v('aw'+i+'y'),h:v('aw'+i+'h'),t:v('aw'+i+'t').replace(/\\n/g,'\n'),l:v('aw'+i+'l')}});
-    s.facts=FACTS0.map(function(f0,i){var m=/^(.*?)\s+(\S+)$/.exec(v('fx'+i+'n'))||[0,v('fx'+i+'n'),''];return {k:v('fx'+i+'k'),n:m[1],u:m[2],i:f0.i}})}try{await putSettings(s);close('ov-set');toast('기본값을 저장했습니다')}catch(e){toast('저장하지 못했습니다')}}
+    s.facts=FACTS0.map(function(f0,i){var m=/^(.*?)\s+(\S+)$/.exec(v('fx'+i+'n'))||[0,v('fx'+i+'n'),''];return {k:v('fx'+i+'k'),n:m[1],u:m[2],i:f0.i}})}companySetSaving=true;var btn=$('#b-setsave');btn.disabled=true;try{await putSettings(s);close('ov-set');toast('회사 기본값을 저장했습니다')}catch(e){toast('저장하지 못했습니다')}finally{companySetSaving=false;btn.disabled=false}}
 async function exportXlsx(){
   var head=['계약처','구분','분류','영업담당','고객코드','주소','계약번호','견적번호','계약시작','계약종료','월 서비스료','설치비','기기비','상태','메모','견적 유형','기존 월 서비스료','월 증감','증감률','변경 사유','적용일','고객 담당자','고객 연락처','메일 주소'];
   var rows=visible().map(function(c){return [c.name,c.kind||'',tagsOf(c).join(', '),c.rep||'',c.custCode||'',c.addr||'',c.contractNo||'',c.quoteNo||'',dot(c.start),dot(c.end),c.svc||0,c.inst||0,c.equip||0,ST[stOf(c)],c.memo||'',qtOf(c),baseOf(c).svc||'',baseOf(c).svc?(c.svc||0)-baseOf(c).svc:'',baseOf(c).svc?pctTxt(baseOf(c).svc,c.svc||0):'',c.reason||'',dot(c.effDate),c.cperson||'',c.ctel||'',c.email||'']});
@@ -3537,6 +3543,8 @@ document.addEventListener('click',function(e){
     case 'b-qw':quoteWord();break;
     case 'b-qx':quoteXlsx();break;
     case 'b-fx':fullXlsx();break;
+    case 'b-myprofile':close('ov-more');openMyProfile();break;
+    case 'b-myprofilesave':saveMyProfile();break;
     case 'b-set':close('ov-more');openSet();break;
     case 'b-setsave':saveSet();break;
     case 'b-padd':$('#prows').insertAdjacentHTML('beforeend',pRow());var pl=$('#prows').lastElementChild.querySelector('.p-n');pl&&pl.focus();break;
@@ -3629,7 +3637,7 @@ artReady.then(function(){var L=$('#login');if(L){L.style.backgroundImage='url('+
 /* Protect active work during user-requested updates. */
 var updateWrites=0,updateWriteAt=0;
 async function updateSafeFetch(input,init){var method=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(),write=!['GET','HEAD','OPTIONS'].includes(method);if(write)updateWrites++;try{return await window.fetch(input,init)}finally{if(write){updateWrites--;updateWriteAt=Date.now()}}}
-function updateBlockReason(){if(editSaving||qSaving||replyBusy||IMP.busy||mbBusy||docSaving||importing||BK.run||SUBR||updateWrites||Date.now()-updateWriteAt<1200)return '저장 또는 발송 작업이 진행 중입니다. 완료 후 다시 눌러 주세요.';if(deDraft||document.querySelector('.ov.on:not(#ov-more)'))return '작업 중인 화면을 먼저 저장하고 닫아 주세요. 입력 내용은 그대로 유지됩니다.';if(tab==='vc'||(tab==='cv'&&cvF.open))return '현재 작성 화면을 저장한 뒤 견적서 탭으로 돌아와 업데이트해 주세요.';var login=$('#login');if(login&&!login.hidden&&Array.from(login.querySelectorAll('input[type=password]')).some(function(x){return !!x.value}))return '로그인 입력을 완료한 뒤 업데이트해 주세요.';return ''}
+function updateBlockReason(){if(myProfileSaving||companySetSaving||editSaving||qSaving||replyBusy||IMP.busy||mbBusy||docSaving||importing||BK.run||SUBR||updateWrites||Date.now()-updateWriteAt<1200)return '저장 또는 발송 작업이 진행 중입니다. 완료 후 다시 눌러 주세요.';if(deDraft||document.querySelector('.ov.on:not(#ov-more)'))return '작업 중인 화면을 먼저 저장하고 닫아 주세요. 입력 내용은 그대로 유지됩니다.';if(tab==='vc'||(tab==='cv'&&cvF.open))return '현재 작성 화면을 저장한 뒤 견적서 탭으로 돌아와 업데이트해 주세요.';var login=$('#login');if(login&&!login.hidden&&Array.from(login.querySelectorAll('input[type=password]')).some(function(x){return !!x.value}))return '로그인 입력을 완료한 뒤 업데이트해 주세요.';return ''}
 window.dashboardUpdateBlockReason=updateBlockReason;
 window.dashboardUpdateNotice=function(msg){toast(msg,5000)};
 render();
