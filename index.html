@@ -780,7 +780,7 @@ async function delCust(cid){var c=contracts.find(function(x){return x.id===cid})
 function canQ(r){if(!me)return false;if(me.role==='admin'||(me.role==='branch_admin'&&me.branch_id===r.branch_id))return true;return r.by_user===me.user_id}
 var qEdit='';
 function canDelRec(r){if(!me)return false;if(me.role==='admin'||(me.role==='branch_admin'&&me.branch_id===r.branch_id))return true;return r.by_user===me.user_id&&Date.now()-new Date(r.at).getTime()<864e5}
-function snapOf(c){return {svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,svcList:c.svcList||0,instList:c.instList||0,equipList:c.equipList||0,contractNo:c.contractNo||'',start:c.start||'',end:c.end||'',lines:c.lines||[],items:c.items||[],svcs:c.svcs||[],title:cov.on?cov.title:'',cover:cov.on?cov.style:''}}
+function snapOf(c){return {svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,svcList:c.svcList||0,instList:c.instList||0,equipList:c.equipList||0,contractNo:c.contractNo||'',start:c.start||'',end:c.end||'',lines:c.lines||[],items:c.items||[],svcs:c.svcs||[],title:cov.on?cov.title:'',cover:cov.on?cov.style:'',bellPricing:c.bellPricing||null}}
 async function addQuotes(ids,kind,note,qd){
   var rows=ids.map(function(id){var c=contracts.find(function(x){return x.id===id});if(!c)return null;var o={contract_id:id,branch_id:curBr,kind:kind,svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,snap:snapOf(c),note:(typeof note==='function'?note(c):note)||null};if(qd&&c)o.qdate=qd;return o}).filter(Boolean);
   if(!rows.length)return false;var r;try{r=await sb.from('quotes').insert(rows).select()}catch(e){toast('견적 이력 저장 실패');return false}
@@ -2258,6 +2258,7 @@ function openEdit(id){
    F('pvar','업종',c.pvar||'',{type:'select',opts:BSV.map(function(v){return [v.k,v.n]})})+
    F('bellKind','설치 방식',c.bellKind||'',{type:'select',opts:[['','표시 안 함'],['유선','유선'],['무선','무선']]})+
    F('bellMode','견적 방식',c.bellMode||'rent',{type:'select',opts:[['rent','렌탈 (월 서비스료 + 설치비)'],['sale','매각 (기기비 + 설치비)'],['both','렌탈 · 매각 비교']]})+
+   '<div class="fld full" id="bell-pricing" hidden style="padding:12px;border:1px solid var(--line,#ccd5e3);border-radius:10px;background:var(--sf2,#f4f7fb)"><label for="f-bellQty">비상벨 수량별 견적 자동 산정</label><div class="grid"><div class="fld"><label for="f-bellQty">설치 수량 (개)</label><input id="f-bellQty" type="number" inputmode="numeric" min="1" step="1" placeholder="수량 입력" value="'+esc((c.bellPricing||{}).qty||'')+'" data-applied="'+esc(c.bellPricing?JSON.stringify(c.bellPricing):'')+'"></div><div class="fld"><label for="f-bellApplyMode">금액 적용 방식</label><select id="f-bellApplyMode"><option value="auto"'+(!(c.bellPricing||{}).mode||(c.bellPricing||{}).mode==='auto'?' selected':'')+'>견적 유형 기준 (변경추가 시 합산)</option><option value="add"'+((c.bellPricing||{}).mode==='add'?' selected':'')+'>기존 월 서비스료에 추가</option><option value="only"'+((c.bellPricing||{}).mode==='only'?' selected':'')+'>비상벨 금액만 제안</option></select></div><div class="fld"><label for="f-bellVat">단가표 부가세 기준</label><select id="f-bellVat"><option value="in">VAT 포함</option><option value="ex"'+((c.bellPricing||{}).ex?' selected':'')+'>VAT 별도</option></select></div></div><div class="h">1~5개 50,000원 · 6~10개 20,000원 + 전체 수량 × 7,000원 · 11개 이상 40,000원 + 전체 수량 × 5,000원</div><div id="bell-price-result" aria-live="polite" style="font-size:1.05em;font-weight:700;margin:8px 0"></div><button type="button" class="btn pri" id="b-bellprice">견적 · 제안 금액에 적용</button><div class="h">기존 확정 계약 금액은 변경하지 않으며 적용 후 최종 금액을 직접 조정할 수 있습니다.</div></div>'+
    F('bellNote','구성 (견적표 비고)',c.bellNote||'',{full:1,ph:'예) 비상버튼 20개 + 리더기 7개 (비우면 기본 구성)'})+
    F('bsiL','매각 설치비 · 견적 (비교일 때)',c.bsiL||0,{type:'money'})+F('bsi','매각 설치비 · 제안 (비교일 때)',c.bsi||0,{type:'money'})+
    '</div></div>'+
@@ -2370,7 +2371,16 @@ function qSumText(){var v=qVal(),d=v.svc-v.b.svc,one=v.inst+v.equip;
   L.push('계약기간 총액: '+won(v.svc*v.months+one)+'원');
   if(v.reason)L.push('사유: '+v.reason);if(v.memo)L.push('특이사항: '+v.memo.replace(/\n/g,' / '));
   return L.join('\n')}
-function bellVis(){var k=$('#f-bellKind');if(!k)return;var pe=document.querySelector('#pcat [aria-pressed="true"]'),on=!!pe,vs=on&&PCAT[pe.dataset.pcat]&&!!PCAT[pe.dataset.pcat].vars,both=on&&$('#f-bellMode').value==='both';[['pvar',vs],['bellKind',on&&!vs],['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]})}
+function bellStandardFee(q){if(!Number.isSafeInteger(q)||q<1)return null;var v=q<=5?50000:q<=10?20000+q*7000:40000+q*5000;return Number.isSafeInteger(v)?v:null}
+function bellQuoteTotal(fee,ex,base,add){if(!Number.isSafeInteger(fee)||fee<0||!Number.isSafeInteger(base)||base<0)return null;var v=(ex?Math.round(fee*1.1):fee)+(add?base:0);return Number.isSafeInteger(v)?v:null}
+function bellPricingVisible(){var pe=document.querySelector('#pcat [aria-pressed="true"]'),m=$('#f-bellMode');return !!(pe&&pe.dataset.pcat==='비상벨'&&m&&m.value!=='sale')}
+function bellPricingRead(){var q=$('#f-bellQty'),m=$('#f-bellApplyMode'),v=$('#f-bellVat');if(!q||!m||!v||!bellPricingVisible())return null;var n=Number(q.value),fee=bellStandardFee(n),add=m.value==='add'||(m.value==='auto'&&qType==='변경추가'),base=amt('b-svc'),ex=v.value==='ex';if(fee===null)return null;var total=bellQuoteTotal(fee,ex,base,add);return total===null?null:{qty:n,fee:fee,ex:ex,add:add,mode:m.value,total:total}}
+function bellPricingRender(){var panel=$('#bell-pricing');if(!panel)return;panel.hidden=!bellPricingVisible();var r=bellPricingRead(),b=$('#b-bellprice'),out=$('#bell-price-result');b.disabled=!r||!!qEdit||editSaving||qSaving;out.textContent=r?'비상벨 '+r.qty+'개 · '+won(r.fee)+'원 (VAT '+(r.ex?'별도':'포함')+')'+(r.add?' · 기존 월 '+won(amt('b-svc'))+'원 + 비상벨':'')+' → 월 제안 '+won(r.total)+'원 (VAT 포함)':'수량을 입력하면 기준 견적이 자동 계산됩니다.'}
+function bellPricingApply(){var r=bellPricingRead();if(!r||qEdit||editSaving||qSaving)return;if(!salesPrepareDraft())return;setAmt('p-svc',r.total);setAmt('svc',r.total);$('#f-bellQty').dataset.applied=JSON.stringify({qty:r.qty,ex:r.ex,mode:r.mode});chgCheck();qRender();toast('비상벨 '+r.qty+'개 · 월 제안 '+won(r.total)+'원 적용 (기존 기준가 유지)')}
+function bellPricingSaved(){var q=$('#f-bellQty');if(!q||!bellPricingVisible()||!q.dataset.applied)return null;try{return JSON.parse(q.dataset.applied)}catch(e){return null}}
+function bellPricingReset(){var q=$('#f-bellQty');if(q){q.value='';delete q.dataset.applied}bellPricingRender()}
+
+function bellVis(){var k=$('#f-bellKind');if(!k)return;var pe=document.querySelector('#pcat [aria-pressed="true"]'),on=!!pe,vs=on&&PCAT[pe.dataset.pcat]&&!!PCAT[pe.dataset.pcat].vars,both=on&&$('#f-bellMode').value==='both';[['pvar',vs],['bellKind',on&&!vs],['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]});bellPricingRender()}
 function qRender(){contractNoSync();bellVis();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
   K.forEach(function(k){var dk=v.l[k]&&v.l[k]>v[k]?v.l[k]-v[k]:0,de=$('#dc-'+k);if(de)de.textContent=dk?'견적 대비 −'+won(dk)+(v.l[k]?' ('+Math.round(dk/v.l[k]*1000)/10+'%)':''):'';var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
   var ex=vatEx?' (별도)':'',shw=function(n){return won(vatEx?Math.round(n/1.1):n)};
@@ -2393,7 +2403,7 @@ function qPct(){var p=parseFloat(String($('#q-pct').value).replace(/,/g,''))||0,
 function readItems(){var a=[];document.querySelectorAll('#items .irow').forEach(function(r){var n=$('.it-n',r).value.trim(),m=num($('.it-a',r).value);if(n||m)a.push({n:n,a:m})});return a}
 /* 새 견적 (2026-12-18 재식 님): 고객 정보는 저장된 것 그대로, 견적·제안 금액·사유만 새로. 계약 완료된 곳은 지금 금액을 기존 금액으로 */
 var NQS=0;
-function newQ(){if(!editId)return;NQS=0;var c=contracts.find(function(x){return x.id===editId})||{};var done=stOf(c)==='done';
+function newQ(){if(!editId)return;NQS=0;bellPricingReset();var c=contracts.find(function(x){return x.id===editId})||{};var done=stOf(c)==='done';
   ['svc','inst','equip'].forEach(function(k){var confirmed=k==='svc'?quoteBase(editId):null,b=confirmed!=null?confirmed:done?(c[k]||0):amt('b-'+k);setAmt('b-'+k,b);setAmt(k,b);setAmt('p-'+k,0)});
   [['f-reason',''],['f-effDate',''],['f-qdate',new Date().toISOString().slice(0,10)],['f-status','plan']].forEach(function(x){var e=$('#'+x[0]);if(e){e.value=x[1];e.dispatchEvent(new Event('input',{bubbles:true}))}});
   $('#t-edit').textContent='📝 새 견적 · '+(c.name||'');if(typeof chgCheck==='function')chgCheck();qRender();
@@ -2409,7 +2419,7 @@ async function saveEdit(then){if(editSaving||qSaving)return;if(qEdit){toast('수
   c.name=name;c.recipientType=g('recipientType');c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
   c.addr=g('addr');c.quoteNo=g('quoteNo');c.qdate=g('qdate');c.title=g('title');c.months=parseInt(g('months'),10)||12;c.structure=g('structure');
   c.svcList=amt('p-svc');c.instList=amt('p-inst');c.equip=amt('equip');c.equipList=amt('p-equip');
-  var pc=document.querySelector('#pcat [data-pcat][aria-pressed="true"]');c.pcat=pc?pc.dataset.pcat:'';c.pvar=c.pcat&&PCAT[c.pcat].vars?g('pvar'):'';c.bellKind=c.pcat&&!c.pvar?g('bellKind'):'';c.bellMode=c.pcat?g('bellMode'):'';c.bellNote=g('bellNote');c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
+  var pc=document.querySelector('#pcat [data-pcat][aria-pressed="true"]');c.pcat=pc?pc.dataset.pcat:'';c.pvar=c.pcat&&PCAT[c.pcat].vars?g('pvar'):'';c.bellKind=c.pcat&&!c.pvar?g('bellKind'):'';c.bellMode=c.pcat?g('bellMode'):'';c.bellNote=g('bellNote');var bp=bellPricingSaved();if(bp)c.bellPricing=bp;else delete c.bellPricing;c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
   c.cost={mat:num(g('mat')),labor:num(g('labor')),exp:num(g('exp')),admin:num(g('admin'))};if(ERPD)c.erp=ERPD;else if(ERPD===false)delete c.erp;if(ERPV)c.erpv=ERPV;else if(ERPV===false)delete c.erpv;if(ERPM)c.erpm=ERPM;else if(ERPM===false)delete c.erpm;
   c.rep=g('rep');c.custCode=g('custCode');c.tags=g('tags').split(',').map(function(x){return x.trim()}).filter(Boolean);c.lines=readLines();c.contractNo=contractNoValue(c.contractNo,c.lines);if(contractNoRequired(qType)&&!c.contractNo){toast('기존 계약의 계약번호를 입력하세요');simpleEditApply(true,1);$('#f-contractNo').focus();return}
   c.items=readItems();c.scope=g('scope');c.pay=g('pay');c.deposit=g('deposit');c.damage=g('damage');c.special=g('special');c.memo=g('memo');
@@ -2818,7 +2828,7 @@ function docBell(c,gm,lite){
   var cell=function(v){return v?won(v):'-'};
   var head=mode==='both'?'<thead><tr><th rowspan="2">구 분</th><th colspan="2">'+ML[0]+'</th><th colspan="2">'+ML[1]+'</th><th rowspan="2">비 고</th></tr><tr><th>서비스료(월)</th><th>설치비</th><th>'+EL+'</th><th>설치비</th></tr></thead>'
     :'<thead><tr><th>구 분</th>'+cols.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'<th>비 고</th></tr></thead>';
-  var note='<td class="nt" rowspan="'+(diff?2:1)+'">'+nl(c.bellNote||P.nt||'')+'</td>';
+  var bp=cat==='비상벨'&&mode!=='sale'&&c.bellPricing,qtyNote=bp&&bellStandardFee(Number(bp.qty))!==null?'비상벨 '+bp.qty+'개 설치':'';var note='<td class="nt" rowspan="'+(diff?2:1)+'">'+nl([qtyNote,c.bellNote||(!qtyNote?P.nt:'')||''].filter(Boolean).join('\n'))+'</td>';
   var body='<tbody>'+(diff?'<tr><th>견적가</th>'+cols.map(function(x){return '<td>'+cell(val(x[1],0))+'</td>'}).join('')+note+'</tr>':'')
     +'<tr class="pp"><th>제안가</th>'+cols.map(function(x){return '<td class="hl">'+cell(val(x[1],1))+'</td>'}).join('')+(diff?'':note)+'</tr></tbody>';
   var sv=[],grp={};if(diff)cols.forEach(function(x){var g=val(x[1],0)-val(x[1],1);if(g>0&&x[1]!=='sum'){var k=mode==='both'?(x[1]==='svc'||x[1]==='inst'?'렌탈':'매각'):'';(grp[k]=grp[k]||[]).push(x[0].replace('(월)',' 월')+' '+won(g)+'원')}});Object.keys(grp).forEach(function(k){sv.push((k?k+' : ':'견적가 대비 ')+grp[k].join(' · ')+' 할인')});
@@ -3545,7 +3555,8 @@ document.addEventListener('click',function(e){
       clearTimeout(rb._t);rb.classList.remove('arm');rb.textContent='↺ 입력 초기화';
       document.querySelectorAll('#edit-body input,#edit-body textarea,#edit-body select').forEach(function(e){if(e.id==='q-pct'||e.type==='file')return;if(e.type==='checkbox'||e.type==='radio'){e.checked=false;return}if(e.tagName==='SELECT'){e.value=e.id==='f-months'?'12':(e.options[0]?e.options[0].value:'');return}e.value='';delete e.dataset.v});
       document.querySelectorAll('#edit-body .chip[aria-pressed="true"]').forEach(function(b){if(!b.closest('#qt'))b.setAttribute('aria-pressed','false')});
-      var cbx=$('#chgbox');if(cbx){cbx.hidden=true;cbx.open=false;delete cbx.dataset.on}chgCheck();qRender();toast('입력한 칸을 모두 비웠습니다 (저장 전까지는 닫으면 그대로예요)');break}
+      bellPricingReset();var cbx=$('#chgbox');if(cbx){cbx.hidden=true;cbx.open=false;delete cbx.dataset.on}chgCheck();qRender();toast('입력한 칸을 모두 비웠습니다 (저장 전까지는 닫으면 그대로예요)');break}
+    case 'b-bellprice':bellPricingApply();break;
     case 'b-qsame':['svc','inst','equip'].forEach(function(k){setAmt(k,amt('b-'+k))});chgCheck();qRender();toast('기존 금액을 그대로 넣었습니다');break;
     case 'b-qcopy':(async function(){try{await navigator.clipboard.writeText(qSumText());toast('요약 글을 복사했습니다')}catch(x){toast('복사하지 못했습니다')}})();break;
     case 'b-savesend':saveEdit('send');break;
@@ -3666,7 +3677,7 @@ document.addEventListener('change',function(e){
   if(t.id==='f-res'){restore(t.files[0]);t.value=''}
   if(t.id==='f-vcup'){vcUpload(t.files[0]);t.value=''}
   if(t.id==='f-dfile'){docUpload(t.files[0]);t.value=''}
-  if(t.id==='f-bellKind'||t.id==='f-bellMode')bellVis();if(t.id==='f-start'||t.id==='f-months'){var s=$('#f-start').value,m=parseInt($('#f-months').value,10)||12;if(s)$('#f-end').value=calcEnd(s,m)}
+  if(t.id==='f-bellKind'||t.id==='f-bellMode'||t.id==='f-bellQty'||t.id==='f-bellVat'||t.id==='f-bellApplyMode')bellVis();if(t.id==='f-start'||t.id==='f-months'){var s=$('#f-start').value,m=parseInt($('#f-months').value,10)||12;if(s)$('#f-end').value=calcEnd(s,m)}
   if(t.closest&&t.closest('#edit-body'))qRender();
 });
 document.addEventListener('focusout',function(e){var t=e.target;if(t.classList&&t.classList.contains('m')&&t.tagName==='INPUT'){var n=num(t.value);t.value=n?won(n):''}});
