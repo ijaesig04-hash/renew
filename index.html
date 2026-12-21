@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700036">
+<meta name="renew-ver" content="20261220700037">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -401,7 +401,7 @@ button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-alig
  .rtbl td.rd{font-weight:800;color:var(--ink);font-size:13.5px}.rtbl td.rd::before{display:none}
  .rtbl td.rx{position:absolute;right:10px;top:8px;padding:0}
  .rtbl td br{display:none}}
-.chg{grid-column:1/-1;border:2px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px}
+.chg{grid-column:1/-1;border:1px solid var(--line);background:var(--sf);border-radius:10px;padding:0 12px}.chg>summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:13px;padding:10px 0;color:var(--mut);margin:0}.chg>summary::-webkit-details-marker{display:none}.chg>summary::after{content:'▾';margin-left:auto}.chg[open]>summary::after{content:'▴'}.chg[open]{border-color:var(--warn);background:var(--warn-bg)}.chg[open]>summary{margin-bottom:10px;color:var(--warn)}.chg[open]>.grid{padding-bottom:12px}
 .chg[hidden]{display:none}
 .chg .ct{font-weight:700;color:var(--warn);font-size:13px}.chg .ca{font-size:13px;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .lq{display:block;font-style:normal;font-size:12px;color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums}
@@ -856,8 +856,8 @@ function linesDiff(o,n){var on=(o.lines||[]).map(function(l){return l.no}),nn=(n
 function chgCheck(){var box=$('#chgbox');if(!box||!editId)return;var o=contracts.find(function(x){return x.id===editId});if(!o)return;
   var n={svc:amt('svc'),inst:amt('inst'),lines:readLines()};
   var ch=(n.svc!==(o.svc||0))||(n.inst!==(o.inst||0))||JSON.stringify((n.lines||[]).map(function(l){return l.no}))!==JSON.stringify((o.lines||[]).map(function(l){return l.no}));
-  if(!ch){box.hidden=true;box.dataset.on='';return}
-  if(!box.dataset.on){box.dataset.on='1';$('#f-ch-t').value='';$('#f-ch-x').value=linesDiff(o,n)||(($('#f-reason')||{}).value||'');var ed=$('#f-effDate');if(ed&&ed.value)$('#f-ch-d').value=ed.value}
+  if(!ch){box.hidden=true;box.open=false;box.dataset.on='';return}
+  if(!box.dataset.on){box.open=false;box.dataset.on='1';$('#f-ch-t').value='';$('#f-ch-x').value=linesDiff(o,n)||(($('#f-reason')||{}).value||'');var ed=$('#f-effDate');if(ed&&ed.value)$('#f-ch-d').value=ed.value}
   box.hidden=false;$('#chg-amt').innerHTML='월 서비스료 '+won(o.svc||0)+'원 → <b>'+won(n.svc)+'원</b> '+dlt(o.svc||0,n.svc)+(n.inst!==(o.inst||0)?' · 설치비 '+won(o.inst||0)+' → '+won(n.inst)+'원':'')}
 
 /* --- 이력 --- */
@@ -2300,7 +2300,7 @@ function openEdit(id){
   $('#edit-foot').innerHTML=(id?'<button class="btn danger" id="b-del">삭제</button>':'')+'<span class="sp"></span>'+(id?'<button class="btn" id="b-editdoc">견적서 보기</button>':'')+'<button class="btn" id="b-save">저장</button>'+'<button class="btn pri" id="b-savesend">저장하고 보내기</button>';
   var b0=c.base?baseOf(c):(id?{svc:c.svc||0,inst:c.inst||0,equip:c.equip||0}:{svc:0,inst:0,equip:0});if(id&&quoteBase(id)!=null)b0=Object.assign({},b0,{svc:quoteBase(id)});
   ['svc','inst','equip'].forEach(function(k){setAmt('b-'+k,b0[k]);setAmt(k,c[k]||0);setAmt('p-'+k,c[k+'List']||0)});
-  if(id){$('#chgslot').innerHTML='<div class="chg" id="chgbox" hidden><div class="ct">금액·물건이 바뀌었어요 — <b>실제로 계약이 바뀐 경우에만</b> 구분을 골라 <b>계약 변경 이력</b>에 남기세요 (견적·연습이면 그대로)</div><div id="chg-amt" class="ca"></div><div class="grid">'+F('ch-t','구분','',{type:'select',opts:[['','이력에 안 남김 (견적 · 연습 · 단순 정정)']].concat(CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]}))})+F('ch-d','적용일',c.effDate||new Date(Date.now()+324e5).toISOString().slice(0,10),{type:'date'})+F('ch-x','내용','',{full:1,ph:'예) 급식실 카메라 2대 추가'})+'</div></div>'}
+  if(id){$('#chgslot').innerHTML='<details class="chg" id="chgbox" hidden><summary>계약 변경 이력 입력 (선택)</summary><div class="ct">실제로 계약이 변경된 경우에만 이력을 남겨 주세요.</div><div id="chg-amt" class="ca"></div><div class="grid">'+F('ch-t','구분','',{type:'select',opts:[['','이력에 안 남김 (견적 · 연습 · 단순 정정)']].concat(CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]}))})+F('ch-d','적용일',c.effDate||new Date(Date.now()+324e5).toISOString().slice(0,10),{type:'date'})+F('ch-x','내용','',{full:1,ph:'예) 급식실 카메라 2대 추가'})+'</div></details>'}
   open('ov-edit');if(id)renderRec(id);
   qChips();qRender();$('#edit-body').scrollTop=0;
   setTimeout(function(){var e=$('#f-name');if(e&&!id)e.focus()},30);
@@ -3531,7 +3531,7 @@ document.addEventListener('click',function(e){
       clearTimeout(rb._t);rb.classList.remove('arm');rb.textContent='↺ 입력 초기화';
       document.querySelectorAll('#edit-body input,#edit-body textarea,#edit-body select').forEach(function(e){if(e.id==='q-pct'||e.type==='file')return;if(e.type==='checkbox'||e.type==='radio'){e.checked=false;return}if(e.tagName==='SELECT'){e.value=e.id==='f-months'?'12':(e.options[0]?e.options[0].value:'');return}e.value='';delete e.dataset.v});
       document.querySelectorAll('#edit-body .chip[aria-pressed="true"]').forEach(function(b){if(!b.closest('#qt'))b.setAttribute('aria-pressed','false')});
-      var cbx=$('#chgbox');if(cbx){cbx.hidden=true;delete cbx.dataset.on}chgCheck();qRender();toast('입력한 칸을 모두 비웠습니다 (저장 전까지는 닫으면 그대로예요)');break}
+      var cbx=$('#chgbox');if(cbx){cbx.hidden=true;cbx.open=false;delete cbx.dataset.on}chgCheck();qRender();toast('입력한 칸을 모두 비웠습니다 (저장 전까지는 닫으면 그대로예요)');break}
     case 'b-qsame':['svc','inst','equip'].forEach(function(k){setAmt(k,amt('b-'+k))});chgCheck();qRender();toast('기존 금액을 그대로 넣었습니다');break;
     case 'b-qcopy':(async function(){try{await navigator.clipboard.writeText(qSumText());toast('요약 글을 복사했습니다')}catch(x){toast('복사하지 못했습니다')}})();break;
     case 'b-savesend':saveEdit('send');break;
