@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261220700033">
+<meta name="renew-ver" content="20261220700034">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -316,6 +316,28 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
 button.ev{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;width:100%;color:inherit}button.ev:hover{background:var(--sf2)}
 .hist{border:1px solid var(--line);border-radius:12px;padding:4px 10px;max-height:320px;overflow:auto}
 .stb td,.stb th{padding:8px 10px;font-size:13px;word-break:keep-all}.stb td b,.stb td.mono{white-space:nowrap}.stb table{min-width:620px}
+#staff-body>*{flex-shrink:0}#staff-body .staff-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;color:var(--acc);font-size:14px;margin-bottom:-6px}#staff-body .staff-list-head small{font-weight:400;font-size:11px;color:var(--mut)}#staff-body .stb{flex:0 0 auto;max-height:520px;overflow:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}#staff-body .stb th{position:sticky;top:0;z-index:1}#staff-body .stb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:700px),(pointer:coarse){
+#ov-staff>.md{zoom:1!important;width:100%;max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important}
+#staff-body{padding:12px;gap:12px;overflow-y:auto;overflow-x:hidden}
+#staff-body .stb{height:clamp(240px,53vh,540px);height:clamp(240px,53dvh,540px);max-height:none;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:auto}
+#staff-body .stb table,#staff-body .stb tbody{display:block;width:100%;min-width:0}
+#staff-body .stb thead{display:none}
+#staff-body .stb tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;padding:10px;border-bottom:1px solid var(--line)}
+#staff-body .stb tr:last-child{border-bottom:0}
+#staff-body .stb td{display:block;min-width:0;border:0;padding:0;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#staff-body .stb td:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#staff-body .stb td:first-child b{white-space:normal;font-size:15px}
+#staff-body .stb td:nth-child(2),#staff-body .stb td:nth-child(3){display:flex;flex-direction:column;gap:4px;align-items:stretch}
+#staff-body .stb td:nth-child(2)::before,#staff-body .stb td:nth-child(3)::before,#staff-body .stb td:nth-child(4)::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--mut)}
+#staff-body .stb td:nth-child(4),#staff-body .stb td:nth-child(5),#staff-body .stb td[colspan]{grid-column:1/-1}
+#staff-body .stb td:nth-child(4){line-height:1.7}
+#staff-body .stb .sel{width:100%;min-width:0;max-width:100%;font-size:16px}
+#staff-body .stb .acts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}
+#staff-body .stb .btn{min-height:36px;white-space:normal;justify-content:center}
+#staff-body #st-rename-bulk{min-height:88px;resize:vertical}
+}
+
 .code{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:1px;color:var(--acc)}
 .mlist{display:none;flex-direction:column;gap:10px}
 .mc{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
@@ -997,19 +1019,19 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 function code6(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
 var STAFFROWS=[];
 async function renderStaff(){
-  var box=$('#staff-body');box.innerHTML='<div class="empty">불러오는 중…</div>';
+  var box=$('#staff-body'),oldList=box.querySelector('.stb'),outerTop=box.scrollTop,listTop=oldList?oldList.scrollTop:0,branch=curBr,actor=me&&me.user_id;if(!me||!isMgr())return;box.innerHTML='<div class="empty">불러오는 중…</div>';
   var r=await sb.from('staff').select('id,login_id,name,branch_id,role,user_id,init_code,active,code_tries').eq('branch_id',curBr).order('name');
-  var L=r.data||[],adm=me.role==='admin';STAFFROWS=L;
+  if(!me||me.user_id!==actor||curBr!==branch||!isMgr()||!$('#ov-staff').classList.contains('on'))return;if(r.error){box.innerHTML='<div class="empty">직원 명단을 불러오지 못했습니다. 다시 열어 주세요.</div>';return}var L=r.data||[],adm=me.role==='admin';STAFFROWS=L;
   var roles=adm?['member','branch_admin','admin']:['member','branch_admin'];
   var rows=L.map(function(x){
     var st=!x.active?'<span class="pill end">사용 중지</span>':x.user_id?'<span class="pill done">사용 중</span>':'<span class="pill plan">등록 대기</span> 코드 <span class="code">'+esc(x.init_code||'-')+'</span>';
     var can=adm||x.role!=='admin';
-    return '<tr><td><b>'+esc(x.name)+'</b>'+(can?'<button type="button" class="btn sm" data-stname="'+esc(x.id)+'" style="margin-left:5px">이름 수정</button>':'')+'</td><td class="mono">'+esc(x.login_id)+'</td><td>'+(can&&x.id!==me.id?'<select class="sel" data-strole="'+x.id+'">'+roles.map(function(k){return '<option value="'+k+'"'+(k===x.role?' selected':'')+'>'+ROLE[k]+'</option>'}).join('')+'</select>':esc(ROLE[x.role]))+'</td><td>'+st+'</td><td><div class="acts">'+(can&&x.id!==me.id?'<button class="btn sm" data-streset="'+x.id+'">'+(x.user_id?'비밀번호 초기화':'코드 재발급')+'</button><button class="btn sm" data-stact="'+x.id+'" data-on="'+(x.active?0:1)+'">'+(x.active?'사용 중지':'다시 사용')+'</button>'+(x.user_id?'':'<button class="btn sm danger" data-stdel="'+x.id+'">삭제</button>'):'')+'</div></td></tr>'}).join('');
+    return '<tr><td><b>'+esc(x.name)+'</b>'+(can?'<button type="button" class="btn sm" data-stname="'+esc(x.id)+'" style="margin-left:5px">이름 수정</button>':'')+'</td><td class="mono" data-label="아이디">'+esc(x.login_id)+'</td><td data-label="권한">'+(can&&x.id!==me.id?'<select class="sel" data-strole="'+x.id+'">'+roles.map(function(k){return '<option value="'+k+'"'+(k===x.role?' selected':'')+'>'+ROLE[k]+'</option>'}).join('')+'</select>':esc(ROLE[x.role]))+'</td><td data-label="상태">'+st+'</td><td><div class="acts">'+(can&&x.id!==me.id?'<button class="btn sm" data-streset="'+x.id+'">'+(x.user_id?'비밀번호 초기화':'코드 재발급')+'</button><button class="btn sm" data-stact="'+x.id+'" data-on="'+(x.active?0:1)+'">'+(x.active?'사용 중지':'다시 사용')+'</button>'+(x.user_id?'':'<button class="btn sm danger" data-stdel="'+x.id+'">삭제</button>'):'')+'</div></td></tr>'}).join('');
   box.innerHTML='<div class="sec" style="margin:0">'+esc(brName(curBr))+' 직원 등록</div><div class="grid">'+F('ns-name','이름','',{})+F('ns-id','아이디 (사번 8자리)','',{ph:'사번 8자리 숫자'})+F('ns-role','권한','member',{type:'select',opts:roles.map(function(k){return [k,ROLE[k]]})})+'<div class="fld" style="justify-content:flex-end"><button class="btn pri" id="b-nsadd">등록하고 코드 받기</button></div></div>'
    +'<div class="empty">등록하면 사번과 별도로 <b>처음 등록 코드</b>(6자리 숫자)가 나옵니다. 직원에게 아이디와 코드를 알려 주면, 직원이 「처음 등록」에서 직접 비밀번호를 정합니다. 비밀번호를 잊으면 「비밀번호 초기화」로 새 코드를 주세요.</div>'
    +(adm?'<div class="fld"><label for="st-rename-bulk">직원 이름·직책 일괄 수정</label><textarea id="st-rename-bulk" rows="4" placeholder="기존 이름, 변경할 이름 (한 줄에 한 명)"></textarea><button type="button" class="btn pri" id="b-strename">이름 일괄 저장</button></div>':'')
-   +'<div class="tbl stb" style="box-shadow:none"><table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>상태</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">등록된 직원이 없습니다</td></tr>')+'</tbody></table></div>'
-   +(adm?'<div class="sec">지사 추가 (전체 관리자)</div><div class="grid">'+F('nb-name','지사명','',{ph:'예) 부산지사'})+F('nb-team','소속 사업팀','',{ph:'예) 부산사업팀'})+'<div class="fld full"><button class="btn" id="b-nbadd">지사 추가</button><span class="h">지금 지사 '+branches.length+'곳: '+esc(branches.map(function(b){return b.name}).join(', '))+'</span></div></div>':'')}
+   +'<div class="staff-list-head" id="staff-list-head"><span>직원 명단 '+L.length+'명</span><small>명단 안에서 위아래로 스크롤</small></div><div class="tbl stb" tabindex="0" role="region" aria-labelledby="staff-list-head" style="box-shadow:none"><table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>상태</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="empty">등록된 직원이 없습니다</td></tr>')+'</tbody></table></div>'
+   +(adm?'<div class="sec">지사 추가 (전체 관리자)</div><div class="grid">'+F('nb-name','지사명','',{ph:'예) 부산지사'})+F('nb-team','소속 사업팀','',{ph:'예) 부산사업팀'})+'<div class="fld full"><button class="btn" id="b-nbadd">지사 추가</button><span class="h">지금 지사 '+branches.length+'곳: '+esc(branches.map(function(b){return b.name}).join(', '))+'</span></div></div>':'');var list=box.querySelector('.stb');if(list){list.scrollTop=listTop;box.scrollTop=outerTop}}
 async function staffRename(rows){
   var ok=0,failed=[];
   for(var p of rows){var x=p[0],n=p[1];if(!n||n===x.name)continue;
