@@ -58,8 +58,8 @@ async function runAudit(html){
  check('Confetti never blocks input and respects reduced motion',html.includes('pointer-events:none;overflow:hidden;z-index:9999')&&html.includes('prefers-reduced-motion: reduce')&&html.includes('winTimer=setTimeout(winStop,4500)'));
  
  const trail=new Function(line('simpleTrail')+';return simpleTrail;')();check('Four-step progress labels and active stage',trail(2).includes('<b>2 상품·금액</b>')&&trail(2).includes('1 고객·업무 ✓')&&trail(2).includes('4 보내기'));
- const validate=new Function('v','qType','calls',line('simpleValidate')+';function qVal(){return v}function toast(x){calls.push(x)}function simpleEditApply(){}function $(){return {focus(){}}}return simpleValidate(2)');
- const base={name:'학교',svc:455000,inst:0,equip:0,b:{svc:435000},start:'2027-03-01',end:'2028-02-29'};
+ const validate=new Function('v','qType','calls',line('contractNoRequired')+'\n'+line('simpleValidate')+';function qVal(){return v}function toast(x){calls.push(x)}function simpleEditApply(){}function $(){return {focus(){}}}return simpleValidate(2)');
+ const base={name:'학교',no:'N123',svc:455000,inst:0,equip:0,b:{svc:435000},start:'2027-03-01',end:'2028-02-29'};
  check('Guided validation rejects wrong increase/decrease and empty proposal',validate(base,'인상',[])&&!validate({...base,svc:420000},'인상',[])&&!validate(base,'인하',[])&&!validate({...base,svc:0},'재계약',[]));
  check('Guided validation allows one-time equipment proposal',validate({...base,svc:0,equip:100000},'신규 계약',[]));
  check('Guided editor preserves underlying inputs in both modes',html.includes("e.dataset.simpleHide='1'")&&html.includes("delete e.dataset.simpleHide")&&html.includes("simpleEditApply(true,simpleStep,k==='full')"));
@@ -159,6 +159,18 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Formal consent share message and short button',ac.content.title==='[에스원] 서비스료 조정 안내'&&ac.content.description==='서비스료 조정 안내 공문을 송부드립니다. 내용을 확인하여 주시기 바랍니다.'&&ac.buttons[0].title==='공문 확인');
  check('Formal product share message remains distinct',pc.content.title==='[에스원] 비상벨 제안 안내'&&pc.content.description==='상품 제안서를 송부드립니다. 내용을 확인하여 주시기 바랍니다.'&&pc.buttons[0].title==='제안서 확인');
  check('Consent and product links retain exact customer token',ac.buttons[0].link.mobileWebUrl.endsWith('?t=a123')&&pc.buttons[0].link.mobileWebUrl.endsWith('?t=p123')&&ac.content.link.webUrl===ac.buttons[0].link.webUrl);
+
+ 
+ const noRequired=new Function(line('contractNoRequired')+';return contractNoRequired;')();
+ check('New contracts alone may omit contract number',!noRequired('신규 계약')&&['재계약','변경추가','인상','인하'].every(noRequired));
+ check('New quote without number proceeds; existing quote still requires it',validate({...base,no:''},'신규 계약',[])&&!validate({...base,no:''},'재계약',[])&&validate(base,'재계약',[]));
+ const numberVal=new Function(line('contractNoValue')+';return contractNoValue;')();
+ check('Contract number can also come from existing contract line items',numberVal('',[{no:'N1'},{no:''},{no:'N2'}])==='N1, N2'&&numberVal('',[])===''&&numberVal(' N3 ',[{no:'N1'}])==='N3');
+ const numberUi=new Function('type',line('contractNoRequired')+'\n'+line('contractNoSync')+`var qType=type,e={setAttribute(k,v){this[k]=v}},l={};function $(){return e}var document={querySelector(){return l}};contractNoSync();return {e,l}`);
+ const optional=numberUi('신규 계약'),required=numberUi('인상');
+ check('Contract number label, required status and placeholder update dynamically',!optional.e.required&&optional.e['aria-required']==='false'&&!optional.l.innerHTML.includes('class="req"')&&required.e.required&&required.l.innerHTML.includes('class="req"'));
+ check('Single new contract option and no empty quote type',!html.includes('data-simple-new')&&html.includes("['신규 계약','신규 고객 또는 새 계약")&&!html.includes("qSetType('')"));
+ check('Summary and actual save both accept empty contract number for new quote',line('qIssues').includes("if(contractNoRequired(qType)&&!v.no)")&&html.includes("c.contractNo=contractNoValue(c.contractNo,c.lines);if(contractNoRequired(qType)&&!c.contractNo)")&&line('qRender').includes('contractNoSync()'));
 
  return {passed,failed,scripts,buttonIds:ids.length};
 }
