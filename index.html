@@ -586,7 +586,7 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-ql"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-ql"><div class="mh"><h2 id="t-ql">견적 낸 고객</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="qft" id="qft"></div><div class="qlist" id="qlist"></div></div></div></div>
 <div class="ov" id="ov-simplepick"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-simplepick"><div class="mh"><h2 id="t-simplepick">견적 만들기 · 계약처 선택</h2><button type="button" class="btn sm" data-close>닫기</button></div><div class="mb"><div class="fld"><label for="simplequery">기존 계약처 찾기</label><input type="search" id="simplequery" placeholder="계약처명 · 계약번호 · 고객코드"></div><div id="simpleres"></div></div><div class="mf"><button type="button" class="btn pri" data-simplego="new">＋ 신규 계약처 입력</button></div></div></div>
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
-<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="simplepreview" id="simplepreview" hidden><div class="simpletrail"><span>1 고객·업무 ✓</span><span>2 상품·금액 ✓</span><b>3 미리보기</b><span>4 보내기</span></div><div class="simplepvrow"><label class="ck"><input type="checkbox" data-simplecheck="cv-on">표지</label><label class="ck"><input type="checkbox" data-simplecheck="cv-intro">회사 소개</label><button type="button" class="btn sm" data-simplepv aria-expanded="false">세부 설정 ▾</button></div><div class="simplepvrow"><button type="button" class="btn sm" data-simplego="editprev">← 견적 수정</button><span>상품에 맞춘 자동 양식</span></div></div><div id="pv-levelbar" class="pv-levelbar" aria-label="상품 안내서 분량 선택"><span>안내서</span><div class="seg" id="lvseg"></div></div><div class="pvset"><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="covbar cvb2w" id="covbar2"></div></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="미리보기 화면 크기"><button class="btn" id="b-zo" aria-label="10% 축소">−</button><button class="btn" id="b-z70">70%</button><button class="btn" id="b-z100">100%</button><button class="btn" id="b-z150">150%</button><button class="btn" id="b-z170">170%</button><button class="btn" id="b-zi" aria-label="10% 확대">+</button><button class="btn" id="b-zf" title="A4 한 페이지를 현재 화면에 맞추기">화면 맞춤</button><output id="pv-zval" aria-live="polite">100%</output></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
+<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="pvtop" id="pvtop"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="simplepreview" id="simplepreview" hidden><div class="simpletrail"><span>1 고객·업무 ✓</span><span>2 상품·금액 ✓</span><b>3 미리보기</b><span>4 보내기</span></div><div class="simplepvrow"><label class="ck"><input type="checkbox" data-simplecheck="cv-on">표지</label><label class="ck"><input type="checkbox" data-simplecheck="cv-intro">회사 소개</label><button type="button" class="btn sm" data-simplepv aria-expanded="false">세부 설정 ▾</button></div><div class="simplepvrow"><button type="button" class="btn sm" data-simplego="editprev">← 견적 수정</button><span>상품에 맞춘 자동 양식</span></div></div><div id="pv-levelbar" class="pv-levelbar" aria-label="상품 안내서 분량 선택"><span>안내서</span><div class="seg" id="lvseg"></div></div><div class="pvset"><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="covbar cvb2w" id="covbar2"></div></div></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="미리보기 화면 크기"><button class="btn" id="b-zo" aria-label="10% 축소">−</button><button class="btn" id="b-z70">70%</button><button class="btn" id="b-z100">100%</button><button class="btn" id="b-z150">150%</button><button class="btn" id="b-z170">170%</button><button class="btn" id="b-zi" aria-label="10% 확대">+</button><button class="btn" id="b-zf" title="A4 한 페이지를 현재 화면에 맞추기">화면 맞춤</button><output id="pv-zval" aria-live="polite">100%</output></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button></div></div></div>
 <div class="ov" id="ov-myprofile"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-myprofile"><div class="mh"><h2 id="t-myprofile">내 정보 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="myprofile-body"></div><div class="mf"><button class="btn pri" id="b-myprofilesave" type="button">저장</button></div></div></div>
 <div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">회사 정보 · 기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
 <div class="login" id="login" hidden><div class="lbox">
@@ -3749,6 +3749,8 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='사용자 확인 후 
 }
 @media(max-width:700px){:root{--dash-inset:16px}}
 #ov-prev #b-z70{display:none}
+#ov-prev .pvtop{display:contents}
+#ov-prev .pvtop>.mh{flex:none}
 @media (min-width:701px) and (pointer:fine), (min-width:701px) and (any-pointer:fine){
   /* PC: only the document sheet is zoomed. Navigation, settings and actions stay at normal size. */
   .wrap,.ov>.md{zoom:1!important}
@@ -3767,6 +3769,24 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='사용자 확인 후 
   .simpletrail>span{background:var(--sf);color:var(--ink)}
   .simpletrail>span:has(~b){background:var(--acc2);color:var(--acc);border-color:var(--acc)}
   .simpletrail>b{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+  /* Keep at least 70% of the desktop modal for the actual document. Menus scroll if expanded. */
+  #ov-prev .pvtop{display:block;flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #ov-prev #prev-body{flex:1 0 70%;min-height:70%;padding:10px 16px}
+  #ov-prev .pvtop>.mh{padding:5px 12px;min-height:36px}
+  #ov-prev .pvtop>.mh .btn{padding:5px 10px;min-height:28px}
+  #ov-prev .simplepreview{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 12px;padding:5px 12px}
+  #ov-prev .simplepreview[hidden]{display:none}
+  #ov-prev .simplepreview .simpletrail{grid-column:1/-1;gap:6px}
+  #ov-prev .simpletrail>*{min-height:30px;padding:4px 6px}
+  #ov-prev .simplepvrow{margin:0;gap:6px;flex-wrap:wrap;justify-content:flex-start;align-items:center}
+  #ov-prev .simplepvrow .btn{min-height:28px;padding:4px 8px}
+  #ov-prev .pv-levelbar{padding:3px 12px;gap:8px}
+  #ov-prev .pv-levelbar #lvseg button{min-height:28px;padding:3px 6px}
+  #ov-prev .pvset{max-height:none;overflow:visible}
+  #ov-prev .mf{padding:5px 10px;gap:4px}
+  #ov-prev .mf>.btn,#ov-prev .pvz .btn{padding:5px 8px;min-height:30px}
+  #ov-prev .pvz{gap:3px;margin-left:4px}
+  #ov-prev .pvz #pv-zval{min-width:44px}
 }
 </style>
 <script id="app-scale-js">
