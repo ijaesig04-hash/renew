@@ -181,6 +181,13 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Company settings never write personal contact defaults',!section('var SETF=','function profileFromMeta').includes("['mgr'")&&!section('var SETF=','function profileFromMeta').includes("['mgrTel'")&&!section('var SETF=','function profileFromMeta').includes("['mgrEmail'")&&!section('async function saveSet(){','async function exportXlsx').includes('s.mgrs[me.id]'));
  check('Company settings readonly for non-managers and update protected during saves',html.includes("$('#b-setsave').hidden=!can")&&line('saveSet').includes('!isMgr()')&&line('updateBlockReason').includes('myProfileSaving||companySetSaving'));
 
+ 
+ check('Mobile staff modal ignores dashboard zoom and fits viewport',html.includes('#ov-staff>.md{zoom:1!important')&&html.includes('max-height:calc(100dvh - 16px)!important'));
+ check('Staff list fixed responsive height and independent vertical scrolling',html.includes('height:clamp(240px,53dvh,540px)')&&html.includes('overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y')&&html.includes('#staff-body>*{flex-shrink:0}'));
+ check('Mobile staff list fits width and action buttons wrap',html.includes('#staff-body .stb thead{display:none}')&&html.includes('data-label="권한"')&&html.includes('data-label="상태"')&&html.includes('#staff-body .stb .acts{display:flex;flex-wrap:wrap'));
+ check('Staff table retains all management actions and list scroll position',html.includes('data-stname=')&&html.includes('data-strole=')&&html.includes('data-streset=')&&html.includes('data-stact=')&&html.includes('data-stdel=')&&html.includes('list.scrollTop=listTop;box.scrollTop=outerTop'));
+ check('Staff results ignored on changed branch or closed dialog',html.includes("me.user_id!==actor||curBr!==branch||!isMgr()||!$('#ov-staff').classList.contains('on')"));
+
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
