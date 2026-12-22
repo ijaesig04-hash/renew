@@ -200,9 +200,9 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Step buttons preserve chosen quote type and do not save directly',!line('proposalStep').includes('qSetType')&&!line('proposalStep').includes('saveEdit')&&line('proposalStep').includes('salesPrepareDraft()'));
 
  
- const route=new Function('then',line('savedEditRoute')+`var calls=[],body={scrollTop:350},head={};function $(k){return k==='#edit-body'?body:head}function close(k){calls.push('close')}function quickSend(ids){calls.push('send:'+ids[0])}function openDocs(ids){calls.push('doc:'+ids[0])}function toast(){}function chgCheck(){calls.push('check')}function qRender(){calls.push('render');body.scrollTop=0}savedEditRoute({id:'x',name:'고객'},then);return {calls,top:body.scrollTop,title:head.textContent}`);
+ const route=new Function('then',line('savedEditRoute')+`var calls=[],body={scrollTop:350},head={};function $(k){return k==='#edit-body'?body:head}function keepSavedEditor(){calls.push('keep')}function close(k){calls.push('close')}function quickSend(ids){calls.push('send:'+ids[0])}function openDocs(ids){calls.push('doc:'+ids[0])}function toast(){}function chgCheck(){calls.push('check')}function qRender(){calls.push('render');body.scrollTop=0}savedEditRoute({id:'x',name:'고객'},then);return {calls,top:body.scrollTop,title:head.textContent}`);
  const kept=route(undefined),previewed=route('doc'),sent=route('send');
- check('Plain save keeps editor open, refreshes values and restores scroll',kept.calls.join(',')==='check,render'&&kept.top===350&&kept.title==='고객');
+ check('Plain save keeps editor open, refreshes values and restores scroll',kept.calls.join(',')==='keep,check,render'&&kept.top===350&&kept.title==='고객');
  check('Preview and send keep intentional navigation',previewed.calls.join(',')==='close,doc:x'&&sent.calls.join(',')==='close,send:x');
  const saved=section('async function saveEdit(then)','/* ---------- 견적서 생성 ---------- */');
  check('First save retains new contract id before any history writes to avoid duplicate records',saved.indexOf('editId=c.id')>saved.indexOf('await put(c,')&&saved.indexOf('editId=c.id')<saved.indexOf('await addChange(chg)')&&saved.includes('savedEditRoute(c,then)'));
@@ -236,6 +236,9 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('All editor sections and both stages have explicit save buttons',html.includes('class="btn sm section-save" data-simplego="sectionsave"')&&html.includes('sf.innerHTML=simpleStep===1?\'<button type="button" class="btn" data-simplego="save">저장</button>')&&html.includes("simpleValidate(k==='preview'?2:1)"));
  check('Close parks draft without confirmation or contract write',!html.includes('입력 중인 견적을 저장하지 않고 닫을까요?')&&html.includes('if(!qEdit&&!parkEditDraft())return')&&!line('parkEditDraft').includes('put(')&&line('parkEditDraft').includes('sessionStorage.setItem'));
  check('Draft recovery scoped by login, branch, and original contract revision',line('editDraftKey').includes('me.user_id')&&line('editDraftKey').includes('curBr')&&line('restoreEditDraft').includes('d.rev!==editDraftRevision(id)')&&line('clearAccountUI').includes('editDraftClearAll()')&&html.includes('editDraftMarkSaved(draftOldId,c.id)'));
+ const pinOrder=new Function(line('prioritizeSaved')+';return prioritizeSaved')();const pList=[{id:'a'},{id:'b'},{id:'c'}];check('Saved contract is pinned before pagination without duplicating rows',pinOrder(pList,'c').map(x=>x.id).join(',')==='c,a,b'&&pinOrder(pList,'missing').length===3&&pList[0].id==='a');
+ check('Saved row stays accessible under incompatible filters without corrupting counts',html.includes('savedOutsideFilter(vAll)')&&html.includes('savedOutsideFilter(list)')&&line('savedOutsideFilter').includes('현재 검색 조건 밖')&&line('savedScope').includes('me.user_id')&&line('savedScope').includes('curBr'));
+ check('Ordinary save keeps editor open and change history selected',line('savedEditRoute').includes('keepSavedEditor()')&&html.includes("recTab='c';if($('#rec'))refreshRec(c.id)")&&line('refreshRec').includes('next.hidden=hidden'));
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
