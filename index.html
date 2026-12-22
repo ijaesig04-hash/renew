@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222202300">
+<meta name="renew-ver" content="20261222202400">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1861,7 +1861,7 @@ async function guideCheckPdf(f){var bytes;try{var head=f.slice(0,1032);bytes=typ
 async function guideStoreFile(f,ctx){var t=guideFileType(f),path='docs/'+ctx.branch+'/'+uid()+'_guide.'+t.ext,meta={path:path,name:f.name,type:t.type,size:f.size,at:new Date().toISOString(),by:me.name},sig;if(t.ext==='pdf'){await guideCheckPdf(f)}else if(f.size<=20*1024*1024){await guideDecode(new Blob([f],{type:t.type}),meta)}if(!guideLive(ctx))throw Error('지사가 변경되었습니다.');var bucket=sb.storage.from('company-docs'),parts=[],ranges=f.size>GUIDE_CHUNK?guideChunkPlan(f.size):[[0,f.size]];try{for(var i=0;i<ranges.length;i++){if(!guideLive(ctx))throw Error('지사가 변경되었습니다.');var p=ranges.length>1?path+'.part'+String(i).padStart(3,'0')+'.'+t.ext:path,blob=f.slice(ranges[i][0],ranges[i][1],t.type),u=await bucket.upload(p,blob,{contentType:t.type,upsert:false});if(u.error)throw Error('서버 파일 저장 실패 ('+(i+1)+'/'+ranges.length+'): '+String(u.error.message||'저장 권한·용량 또는 네트워크 확인'));parts.push(p);var progress=$('#guide-progress');if(progress)progress.textContent=f.name+' · '+Math.round(ranges[i][1]/f.size*100)+'%'}if(ranges.length>1)meta.parts=parts;return meta}catch(e){if(parts.length&&guideLive(ctx))try{await bucket.remove(parts)}catch(ignore){}throw e}}
 async function guideDownload(f,ctx){var paths=Array.isArray(f.parts)&&f.parts.length?f.parts:[f.path],blobs=[];for(var i=0;i<paths.length;i++){if(!guideLive(ctx))throw Error('지사가 변경되었습니다.');var r=await sb.storage.from('company-docs').download(paths[i]);if(r.error||!r.data)throw Error(f.name+' 파일을 불러오지 못했습니다.');blobs.push(r.data)}if(!guideLive(ctx))throw Error('지사가 변경되었습니다.');var blob=new Blob(blobs,{type:f.type});if(f.size&&blob.size!==f.size)throw Error('파일 크기가 일치하지 않습니다.');return blob}
 function guideKey(cat,v){var variant=pvOf(cat,v);return cat+(variant?'|'+variant.k:'')}
-function guideEntry(cat,v){return GUIDE[guideKey(cat,v)]||{title:guideName(cat)+(cat==='전기차 화재감시 솔루션'?' 제안서':' 추가 안내 자료'),body:'',files:[],history:[]}}
+function guideEntry(cat,v){return GUIDE[guideKey(cat,v)]||{title:guideName(cat)+(cat==='전기차 화재감시 솔루션'?' 제안서':['학교 안전 지능형 CCTV 솔루션','S1 AI 도어캠'].includes(cat)?' 간편 리플릿':' 추가 안내 자료'),body:'',files:[],history:[]}}
 function guideCanEdit(){return !!(me&&loaded&&curBr)}
 function guideMerge(raw,key,entry){var payload=Object.assign({},raw||{}),m=Object.assign({},payload.productGuides||{});if(entry===null)delete m[key];else m[key]=entry;payload.productGuides=m;return payload}
 function guideEqual(a,b){return JSON.stringify(docCanonical(a||{}))===JSON.stringify(docCanonical(b||{}))}
@@ -2756,7 +2756,7 @@ async function fittedHost(extra){
   fitPages(host);return host}
 var TPLS=[['auto','자동'],['std','기본형'],['basic','한글형'],['prop','제안형'],['work','공사형'],['form','양식형'],['bid','간단형'],['fee','사용료형'],['sq','서비스형'],['bi','회사 BI형'],['st','표준 서비스형'],['raise','인상 공문형']];
 function eff(c){var s=settings;function p(k){return String(c[k]||s[k]||'').replace('손해가 발생시','손해가 발생할 경우')}return {scope:p('scope'),pay:p('pay'),deposit:p('deposit'),damage:p('damage'),special:p('special')}}
-var PCATS=['학교안전','로봇','CCTV','비상벨','방문예약','AED','얼굴인식리더','블루스캔','근태','방범','몰카점검','금고','전기차 화재감시 솔루션'];
+var PCATS=['학교안전','로봇','CCTV','비상벨','방문예약','AED','얼굴인식리더','블루스캔','근태','방범','몰카점검','금고','전기차 화재감시 솔루션','학교 안전 지능형 CCTV 솔루션','S1 AI 도어캠'];
 var PCAT={
 '비상벨':{real:1,pt:[['btn','버튼 한 번','위급할 때 누르면 관제센터로 바로 신호'],['center','24시간 관제','관제센터가 신호 접수 · 상황 확인'],['car','긴급 출동','출동요원이 현장으로 바로 출동'],['siren','112 · 119 연계','실상황이면 경찰 · 소방에 통보']],ic:'btn',doc:'보안시스템 제안서',svc:'비상통보',svi:'bell',h:['위급할 때 한 번만 누르면,','에스원이 바로 달려갑니다'],ld:'첨단 보안시스템 · 관제센터 · 출동요원이 하나로 연결된 비상통보 서비스입니다.',d:'위급상황 발생 시 비상버튼을 누르면 관제센터에 즉시 신호가 전송되고, 실상황으로 판단되면 112 · 119에 통보하고 출동요원이 현장으로 갑니다.',fl:[['btn','비상버튼','위급상황 시<br>버튼을 누름'],['center','관제센터','24시간 신호 접수<br>상황 확인'],['car','긴급출동','출동요원이<br>현장 대응'],['siren','112 · 119 통보','실상황이면<br>경찰 · 소방 출동']],eq:[['chip','컨트롤러','방범 · 출입 제어<br>이상신호 전송'],['btn','비상버튼','위급상황 시 누르면<br>비상신호 전송'],['lamp','비상램프','이상 발생 시<br>점멸로 알림'],['reader','리더기','방범 설정 · 해제<br>앱으로 원격 경비']]},
 '학교안전':{real:1,wide:1,tag:'출입통제 · SVMS · 비상버튼 · 방문예약',x1:function(kt){return schoolBg(kt)},x3:function(kt){return schoolSpec(kt)},numh:'숫자로 보는 학교 안전',ek:'SCHOOL SAFETY INTEGRATED SECURITY',kt:'학교 안전 통합 보안',ga:'외부인 침입 차단 · 즉시 대응 체계',gd:'학교 안전 통합 보안시스템<br>상품 안내서',doc:'학교 안전 통합 보안시스템<br>고도화 제안서',ic:'bldg',svc:'통합 보안',svi:'shield',
