@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222080806">
+<meta name="renew-ver" content="20261222080807">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -868,10 +868,48 @@ function recBox(c){
   return '<div class="rec" id="rec">'
    +'<div class="seg rseg"><button type="button" data-rt="q" aria-pressed="'+(recTab==='q')+'">견적 제출 이력</button><button type="button" data-rt="c" aria-pressed="'+(recTab==='c')+'">계약 변경 이력</button><button type="button" data-rt="e" aria-pressed="'+(recTab==='e')+'">수정 기록</button></div>'
    +'<div id="rbody"></div></div>'}
+/* Original rate correction: retain source history, do not create a sales event. */
+function feeFixPlan(c,base,text,reason,actor,at){
+ if(!c||base==null||!Number.isSafeInteger(Number(base))||Number(c.svc)!==Number(base))throw Error('현재 제안금액과 확정 기준가가 다릅니다. 진행 중인 견적과 분리하여 정정해 주세요.');
+ if(!reason||!reason.trim())throw Error('정정 사유를 입력하세요.');
+ var map=new Map(),old=c.lines||[],seen=new Set();
+ String(text||'').trim().split(/\r?\n/).filter(function(x){return x.trim()}).forEach(function(row){var m=/^([A-Za-z0-9-]+)[\s,;]+([0-9][0-9,]*)\s*$/.exec(row.trim());if(!m)throw Error('계약번호와 VAT 포함 정수 금액을 한 줄씩 입력하세요.');var k=m[1].toUpperCase(),n=Number(m[2].replace(/,/g,''));if(map.has(k)||!Number.isSafeInteger(n)||n<0)throw Error('중복 계약번호 또는 금액 오류');map.set(k,n)});
+ if(!old.length||map.size!==old.length)throw Error('기존 계약번호를 빠짐없이 한 번씩 입력하세요.');
+ var lines=old.map(function(l){var k=String(l.no||'').trim().toUpperCase();if(!k||seen.has(k)||!map.has(k))throw Error('기존 계약번호와 입력 내역이 일치하지 않습니다.');seen.add(k);return Object.assign({},l,{fee:map.get(k)})});
+ var total=lines.reduce(function(a,l){return a+l.fee},0);if(!Number.isSafeInteger(total))throw Error('합계를 확인하세요.');
+ if(total===Number(base)&&old.every(function(l,i){return Number(l.fee||0)===lines[i].fee}))throw Error('정정할 금액이 없습니다.');
+ var history={at:at,by:actor.name,user:actor.user_id,before:Number(base),after:total,reason:reason.trim().slice(0,1000),beforeLines:old.map(function(l){return {no:l.no,fee:l.fee}}),afterLines:lines.map(function(l){return {no:l.no,fee:l.fee}})};
+ return Object.assign({},c,{svc:total,quoteBase:total,base:Object.assign({},c.base||{},{svc:total}),lines:lines,feeCorrections:(c.feeCorrections||[]).concat([history])});
+}
+function feeFixHistory(c){return (c.feeCorrections||[]).slice().reverse().map(function(h){return '<div class="fee-fix-record"><b>기존 자료 정정 · 실적 제외</b> <span class="mono">'+esc(h.at?fd(new Date(h.at)):'')+' · '+esc(h.by||'')+'</span><div>월 서비스료 '+won(h.before)+'원 → <b>'+won(h.after)+'원</b></div><div>'+esc(h.reason||'')+'</div><details><summary>계약번호별 정정 내역</summary>'+h.afterLines.map(function(l,i){return '<div>'+esc(l.no)+' · '+won((h.beforeLines[i]||{}).fee||0)+'원 → '+won(l.fee)+'원</div>'}).join('')+'</details></div>'}).join('')}
+function feeFixPanel(c){if(!isMgr()||!c.id)return '';return '<details class="radd fee-fix-panel"><summary>기존 계약금액 오류 정정 (관리자 · 실적 제외)</summary><div class="h">실제 계약의 인상·인하가 아니라 기존 자료 오류를 바로잡을 때 사용하세요. 현재 계약번호 전체의 VAT 포함 금액을 입력합니다. 다른 편집 내용은 먼저 저장하세요.</div><div class="grid">'+F('fix-lines','계약번호별 VAT 포함 월 금액',(c.lines||[]).map(function(l){return l.no+' '+(l.fee||0)}).join('\n'),{type:'area',full:1})+F('fix-reason','정정 사유','',{type:'area',full:1,ph:'원본 엑셀 및 실제 계약 원장 대조 결과'})+'<div class="fld full"><button type="button" class="btn pri" data-fee-fix="'+esc(c.id)+'">기준가·물건 금액 정정 및 이력 저장</button></div></div></details>'}
+async function feeFixSave(cid,btn){
+ if(!isMgr()||editSaving||qSaving||editId!==cid)return;
+ var c=contracts.find(function(x){return x.id===cid}),text=$('#f-fix-lines').value,reason=$('#f-fix-reason').value,base=quoteBase(cid),p;
+ try{p=feeFixPlan(c,base,text,reason,me,new Date().toISOString())}catch(e){toast(e.message);return}
+ if(!confirm('기존 자료 오류 정정: 월 '+won(base)+'원 → '+won(p.svc)+'원. 인상·인하 실적에는 추가하지 않습니다. 다른 미저장 편집 내용은 반영하지 않습니다. 저장할까요?'))return;
+ var branch=curBr,seq=branchLoadSeq,user=me.user_id,top=$('#edit-body').scrollTop,stage=simpleStep,advanced=editAdvanced;
+ function live(){return me&&me.user_id===user&&curBr===branch&&branchLoadSeq===seq&&editId===cid}
+ editSaving=true;btn.disabled=true;
+ try{
+ var r=await sb.from('contracts').select('data').eq('id',cid).eq('branch_id',branch).single();
+ if(!live())return;if(r.error||!r.data||!r.data.data)throw Error('최신 계약 자료 조회 실패');
+ var raw=r.data.data,fresh=Object.assign({},raw,{id:cid});
+ if(!docEqual(fresh,c))throw Error('다른 직원이 계약을 수정했습니다. 최신 자료를 다시 열어 주세요.');
+ var n=clean(Object.assign({},p,{updated:Date.now()}));delete n._batch;delete n._undo;delete n._src;
+ var u=await sb.from('contracts').update({data:n}).eq('id',cid).eq('branch_id',branch).eq('data',JSON.stringify(raw)).select('id');
+ if(u.error||!u.data||u.data.length!==1)throw Error('정정 저장 실패 또는 동시 변경. 현재 계약을 다시 확인해 주세요.');
+ if(!live())return;
+ var idx=contracts.findIndex(function(x){return x.id===cid});if(idx>=0&&(contracts[idx].updated||0)<=(n.updated||0))contracts[idx]=n;
+ rememberSavedContract(cid);editDraftRemove(editDraftKey(cid));recTab='c';openEdit(cid);simpleEditApply(true,stage,advanced);$('#edit-body').scrollTop=top;keepSavedEditor();render();feedSoon();toast('기존 계약금액과 정정 이력을 저장했습니다 · 실적 제외',5000);
+ }catch(e){if(live())toast(e.message||'정정하지 못했습니다',6000)}finally{editSaving=false;btn.disabled=false}
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fee-fix]');if(b)feeFixSave(b.dataset.feeFix,b)});
+
 function renderRec(cid){
   var b=$('#rbody');if(!b)return;
   if(recTab==='q')b.innerHTML=qTable(cid);
-  else if(recTab==='c'){var c=contracts.find(function(x){return x.id===cid})||{};b.innerHTML=cTable(cid)+'<details class="radd"><summary>+ 변경 이력 직접 넣기 (인상·인하·부가서비스·물건 추가 등)</summary><div class="grid">'+F('mc-t','구분','인상',{type:'select',opts:CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]})})+F('mc-d','적용일','',{type:'date'})+F('mc-b','변경 전 월 서비스료',c.svc||0,{type:'money'})+F('mc-a','변경 후 월 서비스료',c.svc||0,{type:'money'})+F('mc-x','내용',''
+  else if(recTab==='c'){var c=contracts.find(function(x){return x.id===cid})||{};b.innerHTML=feeFixHistory(c)+cTable(cid)+feeFixPanel(c)+'<details class="radd"><summary>+ 변경 이력 직접 넣기 (인상·인하·부가서비스·물건 추가 등)</summary><div class="grid">'+F('mc-t','구분','인상',{type:'select',opts:CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]})})+F('mc-d','적용일','',{type:'date'})+F('mc-b','변경 전 월 서비스료',c.svc||0,{type:'money'})+F('mc-a','변경 후 월 서비스료',c.svc||0,{type:'money'})+F('mc-x','내용',''
      ,{full:1,ph:'예) 급식실 카메라 2대 추가 (N4002207)'})+'<div class="fld full"><button class="btn pri" id="b-mcadd" data-cid="'+esc(cid)+'">변경 이력 넣기</button><span class="h">아래 고객·계약 기본정보의 견적 제출자가 이력에 함께 기록됩니다. 변경 후 금액을 계약 금액에도 반영하려면 월 서비스료 칸도 고쳐서 저장하세요.</span></div></div></details>'}
   else{b.innerHTML='<div class="hist" id="hist"><div class="empty">불러오는 중…</div></div>';loadHist(cid)}}
 async function addManualQuote(cid){var d=$('#f-mq-d').value,sv=num($('#f-mq-s').value),iv=num($('#f-mq-i').value);if(!d){toast('제출일을 넣어 주세요');return}if(!sv&&!iv){toast('금액을 넣어 주세요');return}
@@ -4131,5 +4169,5 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='최신 버전으로 �
 .saved-pin{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #b5c5e4;border-radius:8px;background:var(--acc2);margin:5px 0 8px;min-width:0}
 .saved-pin>span{min-width:0;overflow-wrap:anywhere}.saved-pin small{display:block;font-size:11px;color:var(--mut)}.saved-pin b{font-size:13px}.saved-pin .btn{flex:none}
 .saved-label{display:inline-block;font-size:10px;font-weight:700;color:var(--acc);background:var(--acc2);padding:2px 5px;margin-left:5px;border-radius:5px;vertical-align:middle;white-space:nowrap}
-</style><style id="fee-audit-css">.fee-audit{font-size:12px;line-height:1.5;padding:9px 11px;margin:8px 0;border:1px solid var(--line);border-radius:8px;color:var(--mut);background:var(--sf2);overflow-wrap:anywhere}.fee-audit b{display:block;color:var(--ink);margin-bottom:3px}.fee-audit small{display:block;margin-top:3px}.fee-warn{color:#a15b17;font-weight:700}</style></body>
+</style><style id="fee-audit-css">.fee-audit{font-size:12px;line-height:1.5;padding:9px 11px;margin:8px 0;border:1px solid var(--line);border-radius:8px;color:var(--mut);background:var(--sf2);overflow-wrap:anywhere}.fee-audit b{display:block;color:var(--ink);margin-bottom:3px}.fee-audit small{display:block;margin-top:3px}.fee-warn{color:#a15b17;font-weight:700}</style><style id="fee-fix-css">.fee-fix-record{padding:9px 11px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--sf2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}.fee-fix-record .mono{font-size:11px;color:var(--mut)}.fee-fix-panel textarea{min-height:105px}</style></body>
 </html>
