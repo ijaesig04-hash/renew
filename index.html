@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222080808">
+<meta name="renew-ver" content="20261222080809">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2474,7 +2474,7 @@ function simpleEditApply(on,step,advanced){var ov=$('#ov-edit'),main=$('#edit-bo
  var order=[3,1,2,4,5],tail=main.querySelector(':scope > details:not(.xinfo)');order.forEach(function(n){var x=main.querySelector('.qs[data-n="'+n+'"]');if(x)main.insertBefore(x,tail||null)});
  Array.from(main.children).forEach(function(e){var n=+e.dataset.n,show=e.matches('.qs[data-n]')?(simpleStep===1?[1,3].includes(n):[2,4,5].includes(n)):editAdvanced&&(e.matches('details')?simpleStep===2:simpleStep===1);if(!show&&!e.hidden){e.hidden=true;e.dataset.simpleHide='1'}else if(show&&e.dataset.simpleHide==='1'){e.hidden=false;delete e.dataset.simpleHide}});
  if(!sf){sf=document.createElement('div');sf.id='simplefoot';sf.className='simplefoot';foot.appendChild(sf)}sf.innerHTML=simpleStep===1?'<button type="button" class="btn" data-simplego="save">저장</button><button type="button" class="btn pri" data-simplego="next">다음 · 상품 및 금액 →</button>':'<button type="button" class="btn" data-simplego="back">이전</button><button type="button" class="btn" data-simplego="save">저장</button><button type="button" class="btn pri" data-simplego="preview">견적서 미리보기 →</button>';if(editAdvanced&&simpleStep===2){sf.insertAdjacentHTML('afterbegin',(editId?'<button type="button" class="btn danger" data-simplego="delete">삭제</button>':''))}salesEditorSync();$('#edit-body').scrollTop=0}
-function simplePreviewApply(){var pv=$('#simplepreview'),set=$('#ov-prev .pvset');if(!pv||!set)return;pv.hidden=false;set.hidden=!simplePVOpen;var b=pv.querySelector('[data-simplepv]');b.setAttribute('aria-expanded',String(simplePVOpen));b.textContent='세부 설정 '+(simplePVOpen?'▴':'▾');simplePreviewChecks();if(typeof window.__lay==='function')requestAnimationFrame(window.__lay)}
+function simplePreviewApply(){var pv=$('#simplepreview'),set=$('#ov-prev .pvset');if(!pv||!set)return;pv.hidden=false;if(pvDesktop())simplePVOpen=true;set.hidden=!simplePVOpen;var b=pv.querySelector('[data-simplepv]');b.setAttribute('aria-expanded',String(simplePVOpen));b.textContent='세부 설정 '+(simplePVOpen?'▴':'▾');simplePreviewChecks();if(typeof window.__lay==='function')requestAnimationFrame(window.__lay)}
 function simplePreviewChecks(){document.querySelectorAll('[data-simplecheck]').forEach(function(x){var real=$('#'+x.dataset.simplecheck);if(real)x.checked=real.checked})}
 function simplePick(){if(!loaded||!me){toast('자료를 불러온 뒤 다시 시도해 주세요');return}salesPickHistory=arguments[0]===true&&salesLayoutOn();$('#t-simplepick').textContent=salesPickHistory?'지난 견적 불러오기':'견적 만들기 · 계약처 선택';$('#ov-simplepick [data-simplego="new"]').hidden=salesPickHistory;$('#simplequery').value='';simpleResults();open('ov-simplepick');setTimeout(function(){if($('#ov-simplepick').classList.contains('on'))$('#simplequery').focus()},60)}
 function simpleResults(){var box=$('#simpleres'),q=$('#simplequery').value.trim().toLowerCase().replace(/\s/g,'');if(!q&&!salesPickHistory){box.innerHTML='<div class="empty">계약처명이나 계약번호를 입력하세요.</div>';return}var a=contracts.filter(function(c){return (!salesPickHistory||!!lastQ(c.id))&&(!q||[c.name,c.contractNo,c.custCode,c.addr].some(function(v){return String(v||'').toLowerCase().replace(/\s/g,'').includes(q)}))});if(salesPickHistory)a.sort(function(a,b){return String(lastQ(b.id).qdate||'').localeCompare(String(lastQ(a.id).qdate||''))});box.innerHTML='<p class="h">'+a.length+'곳 검색'+(a.length>30?' · 처음 30곳 표시':'')+'</p>'+a.slice(0,30).map(function(c){return '<button type="button" class="simplepickrow" data-simpleid="'+esc(c.id)+'"><span>'+esc(c.name)+'<small>'+esc(c.contractNo||'계약번호 미등록')+' · 월 '+won(quoteBase(c.id)==null?c.svc||0:quoteBase(c.id))+'원'+(salesPickHistory?' · 지난 제안 '+won(lastQ(c.id).svc||0)+'원':'')+'</small></span><b>선택 ›</b></button>'}).join('')+(!a.length?'<div class="empty">검색 결과가 없습니다. 신규 계약처를 입력할 수 있습니다.</div>':'')}
@@ -3263,7 +3263,7 @@ function docCover0(c){
   var b2=cov.style==='basic'||cov.style==='product',art=b2?'<img class="art2" src="'+IMG.art2+'" alt="">':'<img class="art" src="'+ARTURL+'" alt="">';
   return '<section class="pg cv'+(b2?' cvb2':'')+'">'+art+'<img class="lg" src="'+LOGO+'" alt="에스원"><div class="tt">'+esc(cov.title)+'</div><div class="to"><u>'+esc(recipientName(to))+'</u> &nbsp;'+recipientHonor(c,to)+'</div><div class="dt">'+esc(dt)+'</div><div class="ct">담당자 &nbsp;: &nbsp;'+esc(cov.name)+'<br>연락처 &nbsp;: &nbsp;'+esc(cov.tel)+(covMail()?'<br>이메일 &nbsp;: &nbsp;'+esc(covMail()):'')+'</div><div class="ft2">에스원</div></section>'}
 var pvFoldState={cover:false,recipient:false};
-function pvFoldMobile(){return window.matchMedia('(max-width:700px),(pointer:coarse)').matches}
+function pvFoldMobile(){return !pvDesktop()&&window.matchMedia('(max-width:700px),(pointer:coarse)').matches}
 function pvFoldSync(){var mobile=pvFoldMobile();['cover','recipient'].forEach(function(k){var b=$('#pv-fold-'+k),p=$('#pv-panel-'+k);if(!b||!p)return;var on=!mobile||!!pvFoldState[k];b.setAttribute('aria-expanded',String(on));p.hidden=!on})}
 function pvFoldToggle(k){if(k!=='cover'&&k!=='recipient')return;var on=!pvFoldState[k];if(pvFoldMobile()&&on){pvFoldState.cover=false;pvFoldState.recipient=false}pvFoldState[k]=on;PVGO=null;pvFoldSync();if(on&&pvFoldMobile()){var pane=$('#ov-prev .pvset'),b=$('#pv-fold-'+k);if(pane&&b)requestAnimationFrame(function(){if(!b.isConnected||!pvFoldState[k])return;var a=pane.getBoundingClientRect(),r=b.getBoundingClientRect(),ratio=pane.clientHeight/(a.height||1)||1;pane.scrollTop=Math.max(0,pane.scrollTop+(r.top-a.top)*ratio-4)})}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ov-prev [data-pvfold]');if(!b)return;e.preventDefault();pvFoldToggle(b.dataset.pvfold)});
@@ -4172,14 +4172,55 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='최신 버전으로 �
 .saved-pin>span{min-width:0;overflow-wrap:anywhere}.saved-pin small{display:block;font-size:11px;color:var(--mut)}.saved-pin b{font-size:13px}.saved-pin .btn{flex:none}
 .saved-label{display:inline-block;font-size:10px;font-weight:700;color:var(--acc);background:var(--acc2);padding:2px 5px;margin-left:5px;border-radius:5px;vertical-align:middle;white-space:nowrap}
 </style><style id="fee-audit-css">.fee-audit{font-size:12px;line-height:1.5;padding:9px 11px;margin:8px 0;border:1px solid var(--line);border-radius:8px;color:var(--mut);background:var(--sf2);overflow-wrap:anywhere}.fee-audit b{display:block;color:var(--ink);margin-bottom:3px}.fee-audit small{display:block;margin-top:3px}.fee-warn{color:#a15b17;font-weight:700}</style><style id="fee-fix-css">.fee-fix-record{padding:9px 11px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--sf2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}.fee-fix-record .mono{font-size:11px;color:var(--mut)}.fee-fix-panel textarea{min-height:105px}</style><style id="preview-three-seven">
+/* Desktop: show all settings in a compact six-row layout. The document keeps
+   the remaining space; allow 30–40% for settings according to content height. */
 @media (min-width:701px) and (pointer:fine), (min-width:701px) and (any-pointer:fine){
- #ov-prev .pvtop .pvr{flex-wrap:wrap;gap:6px 10px;padding:5px 12px}
- #ov-prev .pvtop #covbar{padding:5px 12px}
- #ov-prev .pvtop .pvr2{gap:6px;flex-wrap:wrap}
- #ov-prev .pvtop .cvg{min-width:0}
- #ov-prev .pvtop .pvr2+.pvr2{margin-top:3px;padding-top:5px}
- #ov-prev .pvtop .covbar input,#ov-prev .pvtop .covbar select{padding:4px 6px}
- #ov-prev .pvtop .pvl{width:100px}
+ #ov-prev .pvtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"head head" "steps steps" "product level" "cover cover" "format format" "recipient recipient";grid-template-rows:repeat(6,max-content);align-content:start;align-items:stretch;flex:0 0 auto;min-height:30%;max-height:40%;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto;box-sizing:border-box;background:var(--sf2)}
+ #ov-prev #prev-body{flex:1 1 0;min-height:0}
+ #ov-prev .pvtop>.mh{grid-area:head;padding:3px 10px;min-height:29px;gap:6px}
+ #ov-prev .pvtop>.mh h2{font-size:15px;line-height:1.25;margin:0}
+ #ov-prev .pvtop>.mh .btn{min-height:24px;padding:2px 8px}
+ #ov-prev .pvtop .simplepreview{grid-area:steps;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;padding:3px 10px}
+ #ov-prev .pvtop .simplepreview .simpletrail{grid-column:1;gap:4px;margin:0}
+ #ov-prev .pvtop .simpletrail>*{font-size:12px;min-height:25px;padding:3px 4px;line-height:1.25}
+ /* The original cover/company checkboxes remain in the cover row. */
+ #ov-prev .pvtop .simplepreview .simplepvrow:nth-child(2){display:none}
+ #ov-prev .pvtop .simplepreview .simplepvrow:nth-child(3){grid-column:2;margin:0;gap:0}
+ #ov-prev .pvtop .simplepreview .simplepvrow:nth-child(3)>span{display:none}
+ #ov-prev .pvtop .simplepreview .simplepvrow .btn{min-height:25px;padding:3px 8px;font-size:12px;white-space:nowrap}
+ #ov-prev .pvtop .pvset:not([hidden]){display:contents;max-height:none;overflow:visible}
+ #ov-prev .pvtop #pbar{grid-area:product}
+ #ov-prev .pvtop #pv-levelbar{grid-area:level}
+ #ov-prev .pvtop:has(#pv-levelbar[hidden]) #pbar{grid-column:1/-1}
+ #ov-prev .pvtop #covbar{grid-area:cover}
+ #ov-prev .pvtop #pvr-tpl{grid-area:format}
+ #ov-prev .pvtop #covbar2{grid-area:recipient}
+ #ov-prev .pvtop .pvr,#ov-prev .pvtop #covbar,#ov-prev .pvtop #covbar2,#ov-prev .pvtop .pv-levelbar{padding:3px 10px;gap:5px;min-width:0;box-sizing:border-box;border-bottom:1px solid var(--line)}
+ #ov-prev .pvtop .pvr2{padding:0;gap:5px;align-items:end;min-width:0}
+ #ov-prev .pvtop .pvl{width:92px;font-size:12px;line-height:1.2;padding-bottom:4px}
+ #ov-prev .pvtop .cvg{gap:5px;min-width:0}
+ #ov-prev .pvtop .cvg label{gap:1px;font-size:11px;line-height:1.2;min-width:0}
+ #ov-prev .pvtop .cvg label.ck{height:27px;font-size:12px;gap:4px}
+ #ov-prev .pvtop .covbar input:not([type=checkbox]),#ov-prev .pvtop .covbar select,#ov-prev .pvtop #pv-cat{height:27px;min-height:0;padding:3px 5px;font-size:12px;line-height:1.25}
+ #ov-prev .pvtop #pbar .pvl{width:auto;flex:0 0 auto;padding:0}
+ #ov-prev .pvtop #pbar .pcl{flex:1 1 0;min-width:0;max-width:340px}
+ #ov-prev .pvtop #pbar .pvx{flex:0 1 auto;min-width:0}
+ #ov-prev .pvtop .pvx label{font-size:11.5px;gap:4px;white-space:normal;line-height:1.2}
+ #ov-prev .pvtop .pv-levelbar>span{font-size:12px}
+ #ov-prev .pvtop #lvseg{max-width:none}
+ #ov-prev .pvtop #lvseg button,#ov-prev .pvtop #tplseg button{min-height:25px;padding:3px 4px;font-size:12px;line-height:1.2;white-space:normal}
+ #ov-prev .pvtop #pvr-tpl #tplseg{display:flex;flex-wrap:wrap;gap:0}
+ #ov-prev .pvtop #pvr-tpl #tplseg button{flex:1 1 60px;min-width:0}
+ #ov-prev .pvtop .cvg.c1{grid-template-columns:auto minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr) auto}
+ #ov-prev .pvtop .cvg.c2{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #ov-prev .pvtop .pvfold{display:none}
+ #ov-prev .pvtop .cvd .pvr2{display:flex}
+}
+@media (min-width:701px) and (max-width:1000px) and (any-pointer:fine), (min-width:701px) and (max-width:1000px) and (pointer:fine){
+ #ov-prev .pvtop .pvl{width:76px}
+ #ov-prev .pvtop .cvg.c2{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ov-prev .pvtop #pbar .pvx{max-width:116px}
+ #ov-prev .pvtop .cvg.c1{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) auto}
 }
 </style></body>
 </html>
