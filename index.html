@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222080813">
+<meta name="renew-ver" content="20261222080814">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -2960,7 +2960,7 @@ function raiseLetter(c,sample){
  +'<h5>2. 월 서비스료 조정 (VAT 포함)</h5>'+(sample?'<div class="raise-example">예시 금액 · 실제 계약에는 저장된 견적 정보 적용</div>':'')
  +(a?'<table class="raise-table"><tbody><tr><th>기존 월 서비스료</th><td>'+money(a.base)+'</td></tr><tr><th>인상률</th><td>'+a.pct+'%</td></tr><tr><th>월 인상 금액</th><td>'+money(a.delta)+'</td></tr><tr class="raise-total"><th>조정 후 월 서비스료</th><td>'+money(a.fee)+'</td></tr></tbody></table>':'<div class="raise-example">확정 기준가와 인상 제안금액을 확인해 주세요. 금액 미확정 · 발송 전 확인 필요</div>')
  +'<h5>3. 적용 시기 및 조건</h5>'+D('적용 시기',date)+D('안내 사항','본 공문은 월 서비스료 조정에 관한 안내이며, 기타 계약조건은 별도 협의 내용에 따릅니다.')
- +'<h5>4. 회신 요청</h5>'+D('회신','귀 고객의 동의 및 계약 변경 절차 완료 후 적용합니다. 문의 또는 회신은 아래 담당자에게 부탁드립니다.')+D('담당자',((!sample&&c.qby)||d.name||'담당자')+(d.tel?' '+d.tel:'')+' / 대표번호 '+main)
+ +'<h5>4. 회신 요청</h5>'+D('회신','귀 고객의 동의 및 계약 변경 절차 완료 후 적용합니다. 문의 또는 회신은 아래 담당자에게 부탁드립니다.')+D('담당자',(d.name||'담당자')+(d.tel?' '+d.tel:'')+' / 대표번호 '+main)
  +'<div class="ed">- 이 상 -</div><div class="gp"></div><div class="sg"><b>에스원 '+esc(br||'담당 지사')+'장</b><i>직 인<br>생 략</i></div></section>';
 }
 function raiseRateControls(){return '<div class="raise-rate-box"><b>순수 인상 · 추천 인상률</b><div class="raise-rate-row"><button type="button" class="btn sm" data-raise-rate="3">3%</button><button type="button" class="btn sm" data-raise-rate="5">5%</button><button type="button" class="btn sm pri" data-raise-rate="10">10% 기본</button><label>직접 입력 <input id="raise-custom-rate" type="number" min="0.01" max="100" step="0.01" value="10" aria-label="직접 입력 인상률"> %</label><button type="button" class="btn sm" data-raise-rate="custom">적용</button></div><small>확정 기준가 기준 · VAT 포함 제안금액만 조정 · 계약 확정 전에는 기준가 유지</small></div>'}
