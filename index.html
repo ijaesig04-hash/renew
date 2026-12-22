@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222080804">
+<meta name="renew-ver" content="20261222080805">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -50,7 +50,25 @@ button,input,select,textarea{font:inherit;color:inherit}
 .prr .prk{display:inline-block;font-size:12px;font-weight:700;background:#eef3ff;color:#2447c8;border-radius:999px;padding:1px 8px;margin-left:4px}.prw{background:#fff7e0;border:1px solid #f0d58a;border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:10px}.agb.ag-agree.pr{background:#e3122b;color:#fff;border-color:#e3122b}.prsw{font-size:13px}
 @media(max-width:700px){.albar{font-size:14px}.albar .alg{margin-left:0;width:100%}.alr{grid-template-columns:1fr}.alr .alb{justify-content:stretch}.alr .alb .btn{flex:1}}
 </style>
-<script>(function(){try{var sa=window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches);if(sa&&screen.availWidth>800){var mx=function(){if(window.outerWidth<screen.availWidth-8||window.outerHeight<screen.availHeight-8){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}};mx();addEventListener('load',mx)}}catch(e){}})()</script>
+<script>
+/* STARTUP FRESHNESS: check the published HTML header before login or data loading. */
+window.renewStartupGate=(async function(){
+ var cur=(document.querySelector('meta[name="renew-ver"]')||{}).content||'',v='',base=new URL('index.html',location.href),urls=[new URL(base.href),new URL('./',base.href)];
+ if(!/^\d{14}$/.test(cur))return false;
+ var started=Date.now(),controller=typeof AbortController!=='undefined'?new AbortController():null,timer=controller?setTimeout(function(){controller.abort()},5500):null;
+ async function version(r){if(!r.ok)throw Error('network');var m;if(!r.body||!r.body.getReader||typeof TextDecoder==='undefined'){m=/name=["']renew-ver["']\s+content=["'](\d{14})["']/.exec(await r.text());return m?m[1]:''}var reader=r.body.getReader(),decoder=new TextDecoder(),buf='';try{while(buf.length<16384){var p=await reader.read();if(p.done)break;buf+=decoder.decode(p.value,{stream:true});m=/name=["']renew-ver["']\s+content=["'](\d{14})["']/.exec(buf);if(m)return m[1]}return ''}finally{try{reader.cancel().catch(function(){})}catch(e){}}}
+ async function lookup(){for(var i=0;i<urls.length&&Date.now()-started<5500;i++){var u=urls[i];if(i===0){u.searchParams.set('__renew_check','1');u.searchParams.set('t',String(Date.now()))}try{var x=await version(await fetch(u.href,{cache:'no-store',credentials:'same-origin',signal:controller?controller.signal:undefined}));if(x&&x>=cur){v=x;return x}}catch(e){}}return ''}
+ try{
+ var result=await Promise.race([lookup(),new Promise(function(resolve){setTimeout(function(){resolve('')},5700)})]);if(!result||result<=cur)return false;
+ var key='renew-startup-attempt',last='';try{last=sessionStorage.getItem(key)||''}catch(e){}
+ var old=last.split(':');if(old[0]===result&&Date.now()-Number(old[1])<30000)return false;
+ var target=new URL(location.href);if(target.searchParams.get('renew_target')===result)return false;
+ target.searchParams.delete('__renew_check');target.searchParams.set('renew_target',result);target.searchParams.set('t',String(Date.now()));
+ try{sessionStorage.setItem(key,result+':'+Date.now())}catch(e){}
+ location.replace(target.href);return true;
+ }catch(e){return false}finally{if(timer)clearTimeout(timer)}
+})();
+(function(){try{var sa=window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches);if(sa&&screen.availWidth>800){var mx=function(){if(window.outerWidth<screen.availWidth-8||window.outerHeight<screen.availHeight-8){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}};mx();addEventListener('load',mx)}}catch(e){}})()</script>
 </head>
 <body>
 <style>
@@ -3764,6 +3782,7 @@ window.dashboardAutoUpdateBusy=function(){return !!((me&&!loaded)||sel.size||rnS
 window.dashboardUpdateNotice=function(msg){toast(msg,5000)};
 render();
 (async function(){
+  if(window.renewStartupGate&&await window.renewStartupGate)return;
   try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}
   if(!window.supabase||!window.supabase.createClient){showLogin('필요한 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요');return}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{fetch:updateSafeFetch},auth:{persistSession:true,autoRefreshToken:true,storageKey:'s1renew-auth'}});
@@ -3772,23 +3791,23 @@ render();
   sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&me){clearAccountUI();showLogin('로그인이 끝났습니다. 다시 로그인하세요')}});
 })();
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;if(window.refreshInstallGuide)window.refreshInstallGuide();else{var b=$('#b-install');if(b)b.hidden=false}});
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){reg.update().catch(function(){});window.addEventListener('online',function(){reg.update().catch(function(){})})}).catch(function(){})});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){function refreshWorker(){reg.update().catch(function(){})}refreshWorker();window.addEventListener('online',refreshWorker);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refreshWorker()})}).catch(function(){})});
 })();
 </script>
 <script>
 /* UPDATE POLICY: network-first, automatic updates only when idle and work is safe. */
 (function(){
-var cur=(document.querySelector('meta[name="renew-ver"]')||{}).content||'',latest='',dismissed='',checking=null,applying=false,lastActivity=Date.now(),attempted='';
+var cur=(document.querySelector('meta[name="renew-ver"]')||{}).content||'',latest='',dismissed='',checking=null,applying=false,lastActivity=Date.now(),attempted='',attemptedAt=0;
 function reason(){if(typeof window.dashboardUpdateBlockReason!=='function')return '화면을 불러오는 중입니다. 다시 시도해 주세요.';return window.dashboardUpdateBlockReason()}
 function notice(msg){if(window.dashboardUpdateNotice)window.dashboardUpdateNotice(msg);else alert(msg)}
-function updateUrl(){var u=new URL(location.href);u.searchParams.delete('__renew_check');u.searchParams.set('t',String(Date.now()));return u.href}
+function updateUrl(){var u=new URL(location.href);u.searchParams.delete('__renew_check');if(newer(latest))u.searchParams.set('renew_target',latest);else u.searchParams.delete('renew_target');u.searchParams.set('t',String(Date.now()));return u.href}
 function versionOf(t){var m=/name=["']renew-ver["']\s+content=["'](\d{14})["']/.exec(t);return m?m[1]:''}
 function newer(v){return /^\d{14}$/.test(v)&&v>cur}
 async function readHeader(r){if(!r.ok)throw Error('network');if(!r.body||!r.body.getReader||typeof TextDecoder==='undefined'){var v=versionOf(await r.text());if(!v)throw Error('version');return v}var reader=r.body.getReader(),decoder=new TextDecoder(),text='',v='';try{while(text.length<16384){var p=await reader.read();if(p.done)break;text+=decoder.decode(p.value,{stream:true});v=versionOf(text);if(v)return v}throw Error('version')}finally{try{reader.cancel().catch(function(){})}catch(e){}}}
 async function readVersion(){var base=new URL('index.html',location.href),fresh=new URL(base.href),plain=new URL('./',base.href);fresh.searchParams.set('__renew_check','1');fresh.searchParams.set('t',String(Date.now()));var urls=[fresh.href,base.href,plain.href],err;for(var i=0;i<urls.length;i++){var ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctl?setTimeout(function(c){c.abort()},12000,ctl):null;try{var v=await readHeader(await fetch(urls[i],{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined}));if(v<cur)throw Error('older version');return v}catch(e){err=e}finally{if(tm)clearTimeout(tm)}}throw err||Error('network')}
 function bar(v){if(!v||v===cur||dismissed===v)return;var d=document.getElementById('verbar');if(!d){d=document.createElement('div');d.id='verbar';d.className='verbar';d.setAttribute('role','status');d.innerHTML='<span>최신 버전이 있습니다 · 작업 완료 후 자동 적용</span><button class="btn pri sm" type="button" data-update-apply>업데이트</button><button class="btn sm" type="button" data-update-later aria-label="업데이트 나중에">나중에</button>';document.body.appendChild(d);d.querySelector('[data-update-apply]').addEventListener('click',function(){window.hardReload()});d.querySelector('[data-update-later]').addEventListener('click',function(){dismissed=latest;d.remove()})}d.dataset.version=v}
-function autoReady(v){if(!newer(v)||applying||document.visibilityState!=='visible'||Date.now()-lastActivity<20000||reason()||(window.dashboardAutoUpdateBusy&&window.dashboardAutoUpdateBusy())||document.querySelector('.ov.on')||document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable=true]:focus'))return false;try{if(sessionStorage.getItem('renew-auto-target')===v)return false}catch(e){}return attempted!==v}
-function autoApply(v){if(!autoReady(v))return false;attempted=v;try{sessionStorage.setItem('renew-auto-target',v)}catch(e){}applying=true;location.replace(updateUrl());return true}
+function autoReady(v){if(!newer(v)||applying||document.visibilityState!=='visible'||Date.now()-lastActivity<20000||reason()||(window.dashboardAutoUpdateBusy&&window.dashboardAutoUpdateBusy())||document.querySelector('.ov.on')||document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable=true]:focus'))return false;try{var p=(sessionStorage.getItem('renew-auto-target')||'').split(':');if(p[0]===v&&Date.now()-Number(p[1])<120000)return false}catch(e){}return attempted!==v||Date.now()-attemptedAt>=120000}
+function autoApply(v){if(!autoReady(v))return false;attempted=v;attemptedAt=Date.now();try{sessionStorage.setItem('renew-auto-target',v+':'+attemptedAt)}catch(e){}applying=true;location.replace(updateUrl());return true}
 function check(){if(checking||applying)return checking;checking=readVersion().then(function(v){if(newer(v)){latest=v;bar(v);autoApply(v)}else{latest='';var d=document.getElementById('verbar');if(d)d.remove()}}).catch(function(){}).finally(function(){checking=null});return checking}
 window.hardReload=async function(){if(applying)return false;var why=reason();if(why){notice(why);return false}applying=true;var b=document.getElementById('b-reload'),p=document.querySelector('#verbar [data-update-apply]');if(b)b.disabled=true;if(p)p.disabled=true;try{var v=await readVersion();if(newer(v)){latest=v;bar(v)}why=reason();if(why){notice(why);return false}location.replace(updateUrl());return true}catch(e){notice('최신 버전에 연결할 수 없습니다. 현재 화면과 작업은 유지됩니다. 네트워크 연결 후 다시 시도해 주세요.');return false}finally{applying=false;if(b)b.disabled=false;if(p)p.disabled=false}};
 window.addEventListener('beforeunload',function(e){if(!reason())return;e.preventDefault();e.returnValue=''});

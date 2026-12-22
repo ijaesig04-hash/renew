@@ -1,5 +1,5 @@
 // Network-first navigation. Offline fallback is limited to the exact requested page.
-var C='s1renew-v3',S=new URL(self.registration.scope);
+var C='s1renew-v4',S=new URL(self.registration.scope);
 self.addEventListener('install',function(e){e.waitUntil(self.skipWaiting())});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 function dashboard(u){return u.origin===S.origin&&(u.pathname===S.pathname||u.pathname===S.pathname+'index.html')}
@@ -14,9 +14,9 @@ self.addEventListener('fetch',function(e){
  if(lib){e.respondWith(caches.open(C).then(function(c){return c.match(r).then(function(h){return h||fetch(r).then(function(res){if(res.ok){var cp=res.clone();c.put(r,cp).catch(function(){})}return res})})}));return}
  if(r.mode==='navigate'){
    var fresh=new URL(r.url);fresh.searchParams.set('_',String(Date.now()));fresh.hash='';
-   var key=u.origin+u.pathname,canonical=dashboard(u)?new URL('index.html',S.href).href:r.url;
+   var canonical=dashboard(u)?new URL('index.html',S.href).href:r.url,key=dashboard(u)?canonical:u.origin+u.pathname;
    function nav(url){return online(new Request(url,{cache:'no-store',credentials:'same-origin'})).then(function(res){if(!/text\/html/i.test(res.headers.get('content-type')||''))throw Error('not html');return res})}
-   e.respondWith(nav(fresh.href).catch(function(){return nav(r.url)}).catch(function(err){if(dashboard(u))return nav(canonical);throw err}).then(function(res){return store(key,res)}).catch(function(){return caches.open(C).then(function(c){return c.match(key).then(function(h){return h||(dashboard(u)?c.match(canonical):null)})}).then(function(h){return h||Response.error()})}));return
+   e.respondWith(nav(fresh.href).catch(function(){return nav(r.url)}).catch(function(err){if(dashboard(u))return nav(canonical);throw err}).then(function(res){return store(key,res)}).catch(function(){return caches.open(C).then(function(c){return c.match(key).then(function(h){if(h||!dashboard(u))return h;return caches.open('s1renew-v3').then(function(old){return old.match(canonical).then(function(x){return x||old.match(S.href)})})})}).then(function(h){return h||Response.error()})}));return
  }
  e.respondWith(online(r).then(function(res){return store(r,res)}).catch(function(){return caches.open(C).then(function(c){return c.match(r)}).then(function(h){return h||Response.error()})}));
 });
