@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222214000">
+<meta name="renew-ver" content="20261222220000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -4379,5 +4379,69 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='최신 버전으로 �
 #ov-prev #pv-panel-cover select option{background:var(--sf,#fff);color:var(--ink,#182235)}
 </style><style id="pure-raise-controls">
 .raise-rate-box{padding:8px 10px;border:1px solid #b9c9e7;border-radius:8px;background:var(--sf);display:grid;gap:6px}.raise-rate-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.raise-rate-row label{display:flex;align-items:center;gap:4px;font-size:12px}.raise-rate-row input{width:72px;min-width:0;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink)}.raise-rate-box small{font-size:11px;color:var(--mut)}@media(max-width:700px){.raise-rate-row .btn{min-height:36px}}
+</style><style id="pv-tidy">
+/* 미리보기 메뉴 정리 (2026-12-22 재식 님 '정렬 안 되고 복잡해'): 기능은 그대로, 줄·칸·색만 맞춤 */
+#ov-prev .pvz:has(.btn[aria-pressed=true]) #pv-zval{display:none}
+#ov-prev #pv-panel-cover #cv-style,#ov-prev #pv-panel-cover #cv-preset,#ov-prev #pv-panel-cover #cv-title{background-color:var(--sf)!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-weight:600}
+#ov-prev #pv-panel-cover label:has(#cv-style),#ov-prev #pv-panel-cover label:has(#cv-preset),#ov-prev #pv-panel-cover label:has(#cv-title){color:var(--mut)!important;font-weight:600!important}
+@media (min-width:701px){
+ #ov-prev .pvtop .pvl,#ov-prev .pvtop #pbar .pvl{width:136px!important;flex:0 0 136px!important;max-width:none!important;font-size:13.5px!important;font-weight:800;color:var(--ink);white-space:nowrap;box-sizing:border-box}
+ #ov-prev .pvtop #pbar .pvl{padding:0!important}
+ #ov-prev .pvtop .pvr,#ov-prev .pvtop #covbar,#ov-prev .pvtop #covbar2,#ov-prev .pvtop .pv-levelbar{padding:7px 16px!important;gap:12px!important;background:var(--sf)}
+ #ov-prev .pvtop #pbar{border-bottom:1px solid var(--line)}
+ #ov-prev .pvtop #pbar .pcl{flex:0 1 340px!important;max-width:340px!important}
+ #ov-prev .pvtop #pv-cat{border:1px solid var(--line)!important;font-weight:700}
+ #ov-prev .pvtop #pbar .pvx{max-width:none!important;flex:0 0 auto!important}
+ #ov-prev .pvtop #pbar .pvx label{white-space:nowrap!important}
+ #ov-prev .pvtop #pv-levelbar{justify-content:flex-end;border-bottom:1px solid var(--line)}
+ #ov-prev .pvtop #pv-levelbar #lvseg{flex:0 1 340px!important;max-width:340px!important}
+ #ov-prev .pvtop .cvg{gap:10px!important}
+ #ov-prev .pvtop .cvg label{font-size:12px!important;color:var(--mut);font-weight:600}
+ #ov-prev .pvtop .cvg label.ck{color:var(--ink);font-weight:600}
+ #ov-prev .pvtop #pv-panel-recipient .cvg.c2{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #ov-prev .pvz{gap:0!important;align-items:stretch}
+ #ov-prev .pvz .btn{border-radius:0!important;margin-left:-1px}
+ #ov-prev .pvz #b-zo{border-radius:7px 0 0 7px!important;margin-left:0}
+ #ov-prev .pvz #b-zi{border-radius:0 7px 7px 0!important}
+ #ov-prev .pvz #b-zf{border-radius:7px!important;margin-left:8px!important}
+ #ov-prev .pvz #pv-zval{align-self:center;margin-left:8px}
+}
+@media (min-width:701px) and (max-width:1000px){
+ #ov-prev .pvtop #pbar .pvx{flex:0 1 auto!important;min-width:0!important}
+ #ov-prev .pvtop #pvr-tpl #tplseg{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #ov-prev .pvtop #pvr-tpl #tplseg button{border-bottom:1px solid var(--line)}
+ #ov-prev .pvtop #pvr-tpl #tplseg button:nth-last-child(-n+6){border-bottom:0}
+ #ov-prev .pvtop #pbar .pcl{flex:1 1 200px!important;min-width:150px!important}
+ #ov-prev .pvtop #pbar .pvx label{white-space:normal!important}
+ #ov-prev .pvtop #pv-panel-recipient .cvg.c2{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #ov-prev .pvtop .pvl,#ov-prev .pvtop #pbar .pvl{width:112px!important;flex:0 0 112px!important;white-space:normal}
+}
+@media (max-width:700px){
+ #ov-prev .simplepreview{padding:6px 10px!important}
+ #ov-prev .simplepreview .simplepvrow{margin-top:6px}
+ #ov-prev .simplepreview .simplepvrow:nth-child(3)>span{display:none}
+ #ov-prev .simplepreview{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #ov-prev .simplepreview[hidden]{display:none!important}
+ #ov-prev .simplepreview .simpletrail{grid-column:1/-1}
+ #ov-prev .simplepreview .simplepvrow{display:contents}
+ #ov-prev .simplepreview .simplepvrow:nth-child(3){order:-1}
+ #ov-prev .simplepreview .simpletrail{order:-2}
+ #ov-prev .simplepreview .simplepvrow>*{min-height:36px;margin:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:8px;background:var(--sf);font-size:13px;color:var(--ink);font-weight:700;padding:4px 6px;white-space:nowrap;min-width:0}
+ #ov-prev .simplepreview .simplepvrow>.btn{color:var(--acc)}
+ #ov-prev .simplepreview .simplepvrow label.ck input{margin:0}
+ #ov-prev .pv-levelbar{padding:5px 10px!important}
+ #ov-prev .pvset{max-height:30vh!important;max-height:30dvh!important;overflow-y:auto!important}
+ #ov-prev #prev-body{flex:1 1 0!important;min-height:150px!important}
+ #ov-prev #pv-cat{border:1px solid var(--line)!important}
+ #ov-prev .pvz{display:flex!important;flex-wrap:nowrap!important;gap:0!important;align-items:stretch}
+ #ov-prev .pvz .btn{flex:1 1 0;min-width:0;justify-content:center}
+ #ov-prev .pvz #b-zo,#ov-prev .pvz #b-zi{flex:.7 1 0}
+ #ov-prev .pvz #b-zf{flex:1.6 1 0}
+ #ov-prev .pvz #pv-zval{flex:none;align-self:center;margin-left:6px}
+ #ov-prev .pvz .btn{border-radius:0!important;margin-left:-1px}
+ #ov-prev .pvz #b-zo{border-radius:7px 0 0 7px!important;margin-left:0}
+ #ov-prev .pvz #b-zi{border-radius:0 7px 7px 0!important}
+ #ov-prev .pvz #b-zf{border-radius:7px!important;margin-left:6px!important}
+}
 </style></body>
 </html>
