@@ -206,7 +206,7 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Preview and send keep intentional navigation',previewed.calls.join(',')==='close,doc:x'&&sent.calls.join(',')==='close,send:x');
  const saved=section('async function saveEdit(then)','/* ---------- 견적서 생성 ---------- */');
  check('First save retains new contract id before any history writes to avoid duplicate records',saved.indexOf('editId=c.id')>saved.indexOf('await put(c,')&&saved.indexOf('editId=c.id')<saved.indexOf('await addChange(chg)')&&saved.includes('savedEditRoute(c,then)'));
- check('Save does not rebuild form or reset stage and disables visible footer during write',!saved.includes('openEdit(')&&saved.includes("document.querySelectorAll('#simplefoot button')")&&saved.includes('actions.forEach(function(x){x.disabled=false})'));
+ check('Save does not rebuild form or reset stage and disables visible footer during write',!saved.includes('openEdit(')&&saved.includes("document.querySelectorAll('#simplefoot button,#edit-body .section-save')")&&saved.includes('actions.forEach(function(x){x.disabled=false})'));
  check('Completed save rejects stale account or branch changes',saved.includes('me.user_id!==saveUser||curBr!==saveBranch||branchLoadSeq!==saveSeq'));
 
  
@@ -233,6 +233,9 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Submitter is separate from authenticated audit identity',line('snapOf').includes('qby:quoteSubmitter(c)')&&html.includes('chg.note=submitterNote(c.qby,chg.note)')&&html.includes('note:submitterNote(editSubmitter(c))')&&line('logEv').includes('by_user:me.user_id,by_name:me.name'));
  const submitterSim=new Function([line('cleanSubmitter'),line('quoteSubmitter'),line('editSubmitter'),line('submitterNote')].join('\n')+";var settings={mgr:'로그인 직원'},me={name:'실제 등록자'},e={value:'다른 직원'};function $(k){return e}return {saved:quoteSubmitter({qby:'기존 담당'}),current:editSubmitter({}),note:submitterNote(editSubmitter({}),'수정 내용'),defaultName:quoteSubmitter({})}")();
  check('Selected staff name persists in history while account identity stays independent',submitterSim.saved==='기존 담당'&&submitterSim.current==='다른 직원'&&submitterSim.note==='견적 제출자: 다른 직원 · 수정 내용'&&submitterSim.defaultName==='로그인 직원');
+ check('All editor sections and both stages have explicit save buttons',html.includes('class="btn sm section-save" data-simplego="sectionsave"')&&html.includes('sf.innerHTML=simpleStep===1?\'<button type="button" class="btn" data-simplego="save">저장</button>')&&html.includes("simpleValidate(k==='preview'?2:1)"));
+ check('Close parks draft without confirmation or contract write',!html.includes('입력 중인 견적을 저장하지 않고 닫을까요?')&&html.includes('if(!qEdit&&!parkEditDraft())return')&&!line('parkEditDraft').includes('put(')&&line('parkEditDraft').includes('sessionStorage.setItem'));
+ check('Draft recovery scoped by login, branch, and original contract revision',line('editDraftKey').includes('me.user_id')&&line('editDraftKey').includes('curBr')&&line('restoreEditDraft').includes('d.rev!==editDraftRevision(id)')&&line('clearAccountUI').includes('editDraftClearAll()')&&html.includes('editDraftMarkSaved(draftOldId,c.id)'));
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
