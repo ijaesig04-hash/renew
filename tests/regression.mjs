@@ -228,6 +228,11 @@ check('Previous quote amounts require confirmation and actual submission remains
  check('Mobile and unsupported native zoom keep transform fallback',paint.fallback.s.zoom==='1'&&paint.fallback.s.transform==='scale(0.5)'&&paint.fallback.w.height==='1123px');
  check('Desktop preview expands workspace and limits settings height without changing document output',html.includes('#ov-prev>.md{max-width:1440px}')&&html.includes('max-height:28dvh')&&html.includes('pvPaint(sh,wr,k,desktop&&')&&html.includes("html2canvas(pgs[i],{scale:3"));
 
+
+ check('All signed-in staff may edit quote submitter with staff suggestions',html.includes("F('qby','견적 제출자',quoteSubmitter(c),{list:'plist'")&&!html.includes('id="f-qby" readonly')&&html.includes('c.qby=editSubmitter(c)'));
+ check('Submitter is separate from authenticated audit identity',line('snapOf').includes('qby:quoteSubmitter(c)')&&html.includes('chg.note=submitterNote(c.qby,chg.note)')&&html.includes('note:submitterNote(editSubmitter(c))')&&line('logEv').includes('by_user:me.user_id,by_name:me.name'));
+ const submitterSim=new Function([line('cleanSubmitter'),line('quoteSubmitter'),line('editSubmitter'),line('submitterNote')].join('\n')+";var settings={mgr:'로그인 직원'},me={name:'실제 등록자'},e={value:'다른 직원'};function $(k){return e}return {saved:quoteSubmitter({qby:'기존 담당'}),current:editSubmitter({}),note:submitterNote(editSubmitter({}),'수정 내용'),defaultName:quoteSubmitter({})}")();
+ check('Selected staff name persists in history while account identity stays independent',submitterSim.saved==='기존 담당'&&submitterSim.current==='다른 직원'&&submitterSim.note==='견적 제출자: 다른 직원 · 수정 내용'&&submitterSim.defaultName==='로그인 직원');
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));
