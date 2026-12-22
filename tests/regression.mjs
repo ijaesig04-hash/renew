@@ -246,6 +246,9 @@ check('Previous quote amounts require confirmation and actual submission remains
  const startupNew=await startSim({}),startupCurrent=await startSim({current:true}),startupOff=await startSim({offline:true}),startupLoop=await startSim({loop:true});
  check('Startup redirects only for confirmed newer version',startupNew.redirect&&startupNew.n===1&&!startupCurrent.redirect&&!startupCurrent.n);
  check('Startup network error or stale reload falls back without navigation',!startupOff.redirect&&!startupOff.n&&!startupLoop.redirect&&!startupLoop.n);
+ const ap=new Function(line('docAppend')+';return docAppend')(),entry={docId:'new',n:'새 서류'},oldDocs=[{docId:'a'},{docId:'other-staff'}];check('Document add preserves latest remote documents and is idempotent',ap(oldDocs,entry).length===3&&ap(ap(oldDocs,entry),entry).length===3&&oldDocs.length===2);
+ check('Document append retries fresh snapshot with branch and identity guard',html.includes('for(var attempt=0;attempt<4;attempt++)')&&html.includes('docAppend(remote.docs,entry)')&&html.includes("r.error.code!=='23505'")&&html.includes('rev!==DOCREV')&&html.includes("eq('data',JSON.stringify(remote.raw))"));
+ const fa=new Function(line('contractFeeAudit')+';return contractFeeAudit')(),fr=fa([{no:'N1',fee:435000},{no:'n1',fee:100000},{no:'N2',fee:417500}]);check('Fee audit displays raw sum and detects duplicate contract numbers without changing rates',fr.sum===952500&&fr.duplicates.length===1&&line('renderFeeAudit').includes('금액을 자동 변경하지 않습니다')&&!line('renderFeeAudit').includes('setAmt('));
  return {passed,failed,scripts,buttonIds:ids.length};
 }
 const result=await runAudit(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'));

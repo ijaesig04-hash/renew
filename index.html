@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222080805">
+<meta name="renew-ver" content="20261222080806">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1322,7 +1322,7 @@ function renderCo(){
   var refs=(s.refs||[]).map(function(r){return '<div class="card ref"><h2>'+esc(r.t)+' <span class="cnt">'+esc(r.d||'')+'</span></h2><ul>'+(r.lines||[]).map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul></div>'}).join('');
   $('#v-co').innerHTML='<div class="cogrid"><div class="card"><h2>법인 기본 정보</h2>'+basic+'</div><div class="card"><h2>정보통신공사업 · 견적서 발행처</h2>'+ic+'</div></div>'+
    '<div class="note conf">🔒 <b>대외비</b> · 회사 내부 정보입니다. 외부 공유는 계약·입찰 등 필요한 곳에만 하세요.</div>'+
-   '<div class="card"><h2>보유 서류 <span class="cnt">'+esc(brName(curBr))+' · '+(s.docs||[]).length+'종</span>'+(me?'<span class="sp" style="flex:1"></span><button class="btn sm" id="b-docrefresh">↻ 최신 조회</button><button class="btn sm pri" id="b-docadd">+ 서류 추가</button>':'')+'</h2><div class="h" id="doc-sync-note">지사 공동 서류 · 직원 누구나 등록·갱신 · 삭제는 관리자만</div>'+docExpiryNotice(s.docs||[]) +((s.docs||[]).length?'<div class="tbl" style="box-shadow:none;border:0"><table class="dtbl"><thead><tr><th>서류</th><th>발급일</th><th>유효기간</th><th>발급처</th><th>핵심 내용</th><th></th></tr></thead><tbody>'+docs+'</tbody></table></div>':'<div class="empty">등록된 보유서류가 없습니다.</div>')+'</div>'+
+   '<div class="card"><h2>보유 서류 <span class="cnt">'+esc(brName(curBr))+' · '+(s.docs||[]).length+'종</span>'+(me?'<span class="sp" style="flex:1"></span><button class="btn sm" id="b-docrefresh">↻ 최신 조회</button><button class="btn sm pri" id="b-docadd"'+(docSaving?' disabled':'')+'>'+(docSaving?'추가 중…':'+ 서류 추가')+'</button>':'')+'</h2><div class="h" id="doc-sync-note">지사 공동 서류 · 직원 누구나 등록·갱신 · 삭제는 관리자만</div>'+docExpiryNotice(s.docs||[]) +((s.docs||[]).length?'<div class="tbl" style="box-shadow:none;border:0"><table class="dtbl"><thead><tr><th>서류</th><th>발급일</th><th>유효기간</th><th>발급처</th><th>핵심 내용</th><th></th></tr></thead><tbody>'+docs+'</tbody></table></div>':'<div class="empty">등록된 보유서류가 없습니다.</div>')+'</div>'+
    cofCard()+'<div class="cogrid">'+refs+'</div>'}
 function cofCard(){var R2=RNGEN.map(function(g){return '<tr class="cv-row" data-cofq="'+g[0]+'"><td><b>'+esc(g[1])+'</b> <span class="pill done">양식</span></td><td>오늘 날짜 · 회사 정보 자동</td><td><div class="acts"><button class="btn sm pri" data-cofq="'+g[0]+'">열기</button><button class="btn sm" data-cof="'+g[0]+'">계약처 넣기</button></div></td></tr>'}).join('');
   return '<div class="card"><h2>제출용 서약서 · 각서 <span class="cnt">누르면 바로 열려요 · 계약처 이름은 「계약처 넣기」</span></h2><div class="tbl" style="box-shadow:none;border:0"><table class="dtbl cofx"><thead><tr><th>서류</th><th>내용</th><th></th></tr></thead><tbody>'+R2+'</tbody></table></div></div>'}
@@ -2195,15 +2195,15 @@ async function mbFile(f){if(!f||mbBusy)return;var req=++mbReq,seq=branchLoadSeq;
 async function doMailBulk(b){if(mbBusy||!isMgr()||!loaded||!mbRows.length)return;var branch=curBr,seq=branchLoadSeq,rows=mbRows.slice();if(!confirm(brName(branch)+' · '+rows.length+'곳의 이메일을 변경할까요? 기존 메일은 새 메일로 바뀝니다.'))return;mbBusy=true;b.disabled=true;var ok=0,fail=0;try{for(var i=0;i<rows.length;i++){if(seq!==branchLoadSeq||branch!==curBr||!me)break;var x=rows[i],c=contracts.find(function(c){return c.id===x.c.id});if(!c||String(c.email||'')!==String(x.c.email||'')){fail++;continue}b.textContent='저장 중 '+(i+1)+' / '+rows.length;try{await put(Object.assign({},c,{email:x.em}));ok++}catch(e){fail++}}if(seq===branchLoadSeq&&branch===curBr){if(!fail){close('ov-mail')}else{mbRows=rows.filter(function(x){var c=contracts.find(function(c){return c.id===x.c.id});return c&&c.email!==x.em});$('#mb-res').insertAdjacentHTML('afterbegin','<div class="note">실패/변경 충돌 '+fail+'건 · 자료를 새로고침하고 다시 확인해 주세요.</div>')}toast('메일 저장 '+ok+'곳 · 실패/충돌 '+fail+'곳',6500)}}finally{mbBusy=false;b.disabled=true;b.textContent='완료 · 다시 붙여넣기'}}
 var docIdx=-1,docBlob=null,docLoadSeq=0,docSaving=false;
 
-var DOCSYNC=false,DOCSTALE=false,DOCUP=false,DOCSYNCAt=0;
+var DOCSYNC=false,DOCSTALE=false,DOCUP=false,DOCSYNCAt=0,DOCREV=0;
 function docCanEdit(){return !!(loaded&&me&&curBr)}
 function docCanDelete(){return !!(docCanEdit()&&isMgr())}
 function docExpiryNotice(list){var late=[],near=[];(list||[]).forEach(function(d){if(!d.file)return;var n=docDays(d.exp);if(n===null)return;if(n<0)late.push(d.n);else if(n<=30)near.push(d.n)});return (late.length?'<div class="rnmiss" role="alert">⚠ 만료 '+late.length+'종: '+late.map(esc).join(' · ')+'</div>':'')+(near.length?'<div class="rnmiss">만료 30일 이내 '+near.length+'종: '+near.map(esc).join(' · ')+'</div>':'')}
 function docCanonical(v){if(Array.isArray(v))return v.map(docCanonical);if(v&&typeof v==='object'){var o={};Object.keys(v).sort().forEach(function(k){o[k]=docCanonical(v[k])});return o}return v}
 function docEqual(a,b){return JSON.stringify(docCanonical(a||[]))===JSON.stringify(docCanonical(b||[]))}
 async function docRemote(branch){var r=await sb.from('branch_data').select('data').eq('branch_id',branch).eq('key','company_docs').maybeSingle();if(r.error)throw r.error;var raw=r.data?r.data.data:null;return {exists:!!r.data,raw:raw,docs:raw&&Array.isArray(raw.docs)?raw.docs:branch==='bukseoul'&&Array.isArray(company.docs)?company.docs:[]}}
-function docUseRemote(docs){branchDocs=clean(docs);settings.docs=branchDocs;RNFILE={};DOCSTALE=false;DOCSYNCAt=Date.now();if(tab==='co')renderCo()}
-async function docSync(force){if(!docCanEdit()||DOCSYNC||docSaving||DOCUP)return false;var branch=curBr,seq=branchLoadSeq,user=me.user_id;DOCSYNC=true;try{var r=await docRemote(branch);if(!me||me.user_id!==user||curBr!==branch||seq!==branchLoadSeq)return false;DOCSYNCAt=Date.now();var changed=!docEqual(r.docs,settings.docs);if(changed&&($('#ov-doc').classList.contains('on')||$('#ov-rnd').classList.contains('on'))&&!force){if(!DOCSTALE)toast('공유 서류가 갱신됐습니다. 현재 창을 닫고 다시 열면 최신 자료가 표시됩니다',5000);DOCSTALE=true;return false}if(changed){docUseRemote(r.docs)}else DOCSTALE=false;var el=$('#doc-sync-note');if(el)el.textContent='지사 공동 서류 · 최신 조회 '+new Date().toLocaleTimeString('ko-KR')+' · 삭제는 관리자만';return true}catch(e){if(force)toast('최신 서류를 확인하지 못했습니다. 연결을 확인하세요');return false}finally{DOCSYNC=false}}
+function docUseRemote(docs){DOCREV++;branchDocs=clean(docs);settings.docs=branchDocs;RNFILE={};DOCSTALE=false;DOCSYNCAt=Date.now();if(tab==='co')renderCo()}
+async function docSync(force){if(!docCanEdit()||DOCSYNC||docSaving||DOCUP)return false;var branch=curBr,seq=branchLoadSeq,user=me.user_id,rev=DOCREV;DOCSYNC=true;try{var r=await docRemote(branch);if(!me||me.user_id!==user||curBr!==branch||seq!==branchLoadSeq||docSaving||DOCUP||rev!==DOCREV)return false;DOCSYNCAt=Date.now();var changed=!docEqual(r.docs,settings.docs);if(changed&&($('#ov-doc').classList.contains('on')||$('#ov-rnd').classList.contains('on'))&&!force){if(!DOCSTALE)toast('공유 서류가 갱신됐습니다. 현재 창을 닫고 다시 열면 최신 자료가 표시됩니다',5000);DOCSTALE=true;return false}if(changed){docUseRemote(r.docs)}else DOCSTALE=false;var el=$('#doc-sync-note');if(el)el.textContent='지사 공동 서류 · 최신 조회 '+new Date().toLocaleTimeString('ko-KR')+' · 삭제는 관리자만';return true}catch(e){if(force)toast('최신 서류를 확인하지 못했습니다. 연결을 확인하세요');return false}finally{DOCSYNC=false}}
 async function docRnFresh(keys){if(!keys.some(function(k){return /^d\d+$/.test(k)}))return true;var old=clean(settings.docs||[]);if(!(await docSync(true))){toast('최신 서류 확인이 필요합니다. 다시 시도해 주세요');return false}if(!docEqual(old,settings.docs)){var ids=rnIds.slice();openRnDocs(ids);toast('최신 서류로 목록을 갱신했습니다. 첨부할 서류를 다시 선택하세요',5000);return false}var expired=keys.filter(function(k){return /^d\d+$/.test(k)}).map(function(k){return (settings.docs||[])[+k.slice(1)]}).filter(function(d){return d&&docDays(d.exp)!==null&&docDays(d.exp)<0});return !expired.length||confirm('만료된 서류가 포함되어 있습니다: '+expired.map(function(d){return d.n}).join(' · ')+'\n최신 발급본 사용을 권장합니다. 그래도 첨부할까요?')}
 function docStamp(d,action){var at=new Date().toISOString(),who=String(me&&me.name||'');return Object.assign({},d,{updatedAt:at,updatedBy:who,history:(Array.isArray(d.history)?d.history:[]).concat([{at:at,by:who,action:action,issued:d.d||'',expires:d.exp||'',file:d.file?d.file.name:''}]).slice(-30)})}
 function docFields(d){var g=function(k){var e=$('#f-'+k);return e?e.value.trim():''},n=g('dn'),issued=g('dd'),exp=g('dexp');if(!n||issued&&docDate(issued)===null||exp&&docDate(exp)===null||issued&&exp&&docDate(exp)<docDate(issued)){toast('서류 이름과 발급일·유효기간을 확인하세요');return null}return Object.assign({},d,{n:n,d:issued,by:g('dby'),exp:exp,note:g('dnote')})}
@@ -2212,7 +2212,7 @@ setInterval(function(){if(document.visibilityState==='visible'&&loaded&&me)docSy
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&loaded&&me)docSync(false)});
 window.addEventListener('focus',function(){if(loaded&&me&&Date.now()-DOCSYNCAt>5000)docSync(false)});
 
-async function saveBranchDocs(docs,branch,action){if(docSaving||!docCanEdit()||branch!==curBr||(action==='delete'&&!docCanDelete()))throw Error('지사 또는 권한을 확인하세요');var seq=branchLoadSeq,user=me.user_id,expected=clean(settings.docs||[]);docSaving=true;try{var remote=await docRemote(branch);if(!me||me.user_id!==user||branch!==curBr||seq!==branchLoadSeq)return false;if(!docEqual(expected,remote.docs)){DOCSTALE=true;throw Error('다른 직원이 서류를 갱신했습니다. 창을 닫고 다시 열어 주세요')}var payload=Object.assign({},remote.raw||{},{docs:docs});var query=sb.from('branch_data'),r=remote.exists?await query.update({data:payload}).eq('branch_id',branch).eq('key','company_docs').eq('data',JSON.stringify(remote.raw)).select('key'):await query.insert({branch_id:branch,key:'company_docs',data:payload}).select('key');if(r.error||!r.data||r.data.length!==1)throw Error('저장 실패 또는 동시 갱신 · 최신 조회 후 다시 시도하세요');if(!me||me.user_id!==user||branch!==curBr||seq!==branchLoadSeq)return false;docUseRemote(docs);render();return true}finally{docSaving=false}}
+async function saveBranchDocs(docs,branch,action){if(docSaving||!docCanEdit()||branch!==curBr||(action==='delete'&&!docCanDelete()))throw Error('지사 또는 권한을 확인하세요');var seq=branchLoadSeq,user=me.user_id,expected=clean(settings.docs||[]);docSaving=true;DOCREV++;try{var remote=await docRemote(branch);if(!me||me.user_id!==user||branch!==curBr||seq!==branchLoadSeq)return false;if(!docEqual(expected,remote.docs)){DOCSTALE=true;throw Error('다른 직원이 서류를 갱신했습니다. 창을 닫고 다시 열어 주세요')}var payload=Object.assign({},remote.raw||{},{docs:docs});var query=sb.from('branch_data'),r=remote.exists?await query.update({data:payload}).eq('branch_id',branch).eq('key','company_docs').eq('data',JSON.stringify(remote.raw)).select('key'):await query.insert({branch_id:branch,key:'company_docs',data:payload}).select('key');if(r.error||!r.data||r.data.length!==1)throw Error('저장 실패 또는 동시 갱신 · 최신 조회 후 다시 시도하세요');if(!me||me.user_id!==user||branch!==curBr||seq!==branchLoadSeq)return false;docUseRemote(docs);render();return true}finally{docSaving=false;var add=$('#b-docadd');if(add){add.disabled=false;add.textContent='+ 서류 추가'}}}
 async function saveCompany(patch){if(!me||me.role!=='admin')throw Error('전체 관리자 권한 필요');var seq=branchLoadSeq,nc=Object.assign({},company,patch);var r=await sb.from('app_settings').upsert({key:'company',data:nc}).select('key');if(r.error||!r.data||r.data.length!==1)throw r.error||Error('저장 확인 실패');if(seq!==branchLoadSeq||!me)return;company=nc;applySettings();render()}
 function docExt(n){var m=/\.([a-z0-9]+)$/i.exec(n||'');return m?m[1].toLowerCase():''}
 async function openDoc(i){
@@ -2241,7 +2241,31 @@ async function docUpload(file){
 async function docSaveMeta(){if(!docCanEdit()||DOCUP||docSaving)return;var branch=curBr,docs=clean(settings.docs||[]),d=docs[docIdx];if(!d)return;var draft=docFields(d);if(!draft)return;docs[docIdx]=docStamp(draft,'서류 정보 수정');try{if(await saveBranchDocs(docs,branch,'edit')){$('#t-doc').textContent=draft.n;toast('저장했습니다');renderDoc()}}catch(e){toast(String(e.message||e))}}
 async function docUnfile(){if(!docCanDelete()||DOCUP||docSaving)return;var branch=curBr,docs=clean(settings.docs||[]),f=docs[docIdx]&&docs[docIdx].file;if(!f)return;delete docs[docIdx].file;docs[docIdx]=docStamp(docs[docIdx],'파일 삭제');try{if(await saveBranchDocs(docs,branch,'delete')){docBlob=null;toast('파일을 지웠습니다');renderDoc()}}catch(e){toast(String(e.message||e))}}
 async function docDelete(){if(!docCanDelete()||DOCUP||docSaving)return;var branch=curBr,docs=clean(settings.docs||[]);if(!docs[docIdx])return;docs.splice(docIdx,1);try{if(await saveBranchDocs(docs,branch,'delete')){close('ov-doc');toast('서류 칸을 지웠습니다')}}catch(e){toast(String(e.message||e))}}
-async function docAdd(){if(!docCanEdit()||DOCUP||docSaving)return;var branch=curBr,docs=clean(settings.docs||[]);docs.push(docStamp({n:'새 서류',d:'',by:'',note:''},'서류 등록'));try{if(await saveBranchDocs(docs,branch,'add')){openDoc(docs.length-1);setTimeout(function(){var x=$('.dadm');if(x)x.open=true},50)}}catch(e){toast(String(e.message||e))}}
+/* Append against the latest server snapshot, preserving other staff's additions. */
+function docAppend(latest,entry){return latest.some(function(d){return d.docId===entry.docId})?latest.slice():latest.concat([entry])}
+async function docAdd(){
+ if(!docCanEdit()){toast('로그인 및 지사 자료 로딩을 확인해 주세요');return}
+ if(DOCUP||docSaving){toast('서류 저장 중입니다');return}
+ var branch=curBr,seq=branchLoadSeq,user=me.user_id,entry=docStamp({docId:uid(),n:'새 서류',d:'',by:'',note:''},'서류 등록'),btn=$('#b-docadd'),done=false;
+ function live(){return me&&me.user_id===user&&curBr===branch&&branchLoadSeq===seq}
+ docSaving=true;DOCREV++;if(btn){btn.disabled=true;btn.textContent='추가 중…'}
+ try{
+  for(var attempt=0;attempt<4;attempt++){
+   var remote=await docRemote(branch);if(!live())return;
+   var docs=docAppend(remote.docs,entry),idx=docs.findIndex(function(d){return d.docId===entry.docId});
+   if(docs.length!==remote.docs.length){
+    var payload=Object.assign({},remote.raw||{},{docs:docs}),q=sb.from('branch_data');
+    var r=remote.exists?await q.update({data:payload}).eq('branch_id',branch).eq('key','company_docs').eq('data',JSON.stringify(remote.raw)).select('key'):await q.insert({branch_id:branch,key:'company_docs',data:payload}).select('key');
+    if(!live())return;
+    if(r.error&&r.error.code!=='23505')throw r.error;
+    if(r.error||!r.data||r.data.length!==1)continue;
+   }
+   docUseRemote(docs);done=true;docSaving=false;await openDoc(idx);if(live()){var x=$('.dadm');if(x)x.open=true;toast('서류를 추가했습니다. 이름과 파일을 등록해 주세요')}return;
+  }
+  throw Error('서류 저장을 확인하지 못했습니다. 지사 저장 권한 또는 동시 변경을 확인해 주세요.');
+ }catch(e){if(live())toast('서류 추가 실패: '+String(e.message||e),6500)}
+ finally{docSaving=false;if(live()){var b=$('#b-docadd');if(b){b.disabled=false;b.textContent='+ 서류 추가'}if(!done)docSync(false)}}
+}
 function docFile(){if(DOCSTALE){toast('공유 서류가 변경되었습니다. 창을 닫고 최신 서류를 다시 열어 주세요');return null}var d=(settings.docs||[])[docIdx];return docBlob?new File([docBlob],(d&&d.file&&d.file.name)||'서류.pdf',{type:docBlob.type||'application/pdf'}):null}
 function docView(){var f=docFile();if(!f)return;var u=URL.createObjectURL(f)+(/pdf/.test(f.type||'')?'#view=Fit&zoom=page-fit':'');var w=window.open(u,'_blank');if(!w)location.href=u}
 function docPrint(){var f=docFile();if(!f)return;var u=URL.createObjectURL(f);
@@ -2358,7 +2382,7 @@ function openEdit(id){
    '<div class="crow ct"><div class="cl"><b>1회성 합계</b></div><div class="ctv" id="co-b"></div><div class="ctv" id="co-l"></div><div class="ctv" id="co-n"></div><div class="cd" id="co-d"></div><div class="cp"></div></div></div>'+
    '<div class="h qhint">금액은 '+(last&&last.svc?'전년 월 '+won(last.svc)+'원 · ':'')+'VAT 포함 · <b>견적</b> = 처음 낸 금액, <b>제안</b> = 최종 금액 (같으면 견적 칸은 비움)</div>'+
    costTplPanel()+erpBox(c)+
-   '<div id="chgslot"></div></div>'+
+   '<div id="fee-audit" class="fee-audit"></div><div id="chgslot"></div></div>'+
    sec(5,'사유 · 특이사항')+'<div class="chips" id="qrs"></div><div class="grid">'+
    F('reason','변경 사유',c.reason||'',{type:'area',full:1,ph:'위 버튼을 누르거나 직접 입력'})+
    F('memo','특이사항 · 고객 요청',c.memo||'',{type:'area',full:1,ph:'예) 3월 1일부터 적용 희망, 계약서 원본 회수 필요'})+
@@ -2463,7 +2487,9 @@ function bellPricingSaved(){var q=$('#f-bellQty');if(!q||!bellPricingVisible()||
 function bellPricingReset(){var q=$('#f-bellQty'),m=$('#f-bellApplyMode');if(q){q.value='';delete q.dataset.applied}if(m)m.value='add';bellPricingRender()}
 
 function bellVis(){var k=$('#f-bellKind');if(!k)return;var pe=document.querySelector('#pcat [aria-pressed="true"]'),on=!!pe,vs=on&&PCAT[pe.dataset.pcat]&&!!PCAT[pe.dataset.pcat].vars,both=on&&$('#f-bellMode').value==='both';[['pvar',vs],['bellKind',on&&!vs],['bellMode',on],['bellNote',on],['bsiL',both],['bsi',both]].forEach(function(x){var f=$('#f-'+x[0]);if(f)f.closest('.fld').hidden=!x[1]});bellPricingRender();costTplRender()}
-function qRender(){contractNoSync();bellVis();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
+function contractFeeAudit(lines){var seen=new Set(),duplicates=[],sum=0,missing=0;(lines||[]).forEach(function(l){var no=String(l.no||'').trim().toUpperCase(),fee=Number(l.fee||0);if(Number.isFinite(fee))sum+=fee;if(!no)missing++;else if(seen.has(no))duplicates.push(no);else seen.add(no)});return {count:(lines||[]).length,sum:sum,duplicates:duplicates,missing:missing}}
+function renderFeeAudit(){var el=$('#fee-audit');if(!el)return;var c=contracts.find(function(x){return x.id===editId}),a=contractFeeAudit(readLines()),base=editId?quoteBase(editId):amt('b-svc'),stored=c?Number(c.svc||0):null,m=c?mRec(c):null,ma=m?contractFeeAudit(m.lines):null;var lines=['등록 물건 '+a.count+'건 합계 '+won(a.sum)+'원',base==null?'확정 기준가 미등록':'확정 기준가 '+won(base)+'원',stored==null?'':'저장된 월 서비스료 '+won(stored)+'원','현재 제안 '+won(amt('svc'))+'원'];if(ma&&ma.count)lines.push('고객 원본 내역 '+ma.count+'건 · '+won(ma.sum)+'원');var warn=[];if(a.count&&base!=null&&a.sum!==base)warn.push('물건 합계와 기준가 차이 '+sgn(a.sum-base)+'원');if(a.duplicates.length)warn.push('중복 계약번호 '+a.duplicates.join(', '));if(a.missing)warn.push('계약번호 미입력 '+a.missing+'건');el.innerHTML='<b>월 계약금액 산출 확인 (VAT 포함)</b><div>'+lines.filter(Boolean).map(esc).join(' · ')+'</div>'+(warn.length?'<div class="fee-warn">'+esc(warn.join(' / '))+' · 실제 계약 확인 필요</div>':'')+'<small>비교용이며 금액을 자동 변경하지 않습니다. 계약번호별 내역은 아래에서 확인하세요.</small>'}
+function qRender(){contractNoSync();bellVis();renderFeeAudit();if(!$('#qsum'))return;var v=qVal(),K=['svc','inst','equip'];
   K.forEach(function(k){var dk=v.l[k]&&v.l[k]>v[k]?v.l[k]-v[k]:0,de=$('#dc-'+k);if(de)de.textContent=dk?'견적 대비 −'+won(dk)+(v.l[k]?' ('+Math.round(dk/v.l[k]*1000)/10+'%)':''):'';var a=v.b[k],b=v[k],x=b-a,cd=$('#cd-'+k),cp=$('#cp-'+k);cd.className='cd '+dcls(x);cd.textContent=x?sgn(x):'0';cp.className='cp '+dcls(x);cp.textContent=pctTxt(a,b)});
   var ex=vatEx?' (별도)':'',shw=function(n){return won(vatEx?Math.round(n/1.1):n)};
   $('#ct-b').textContent=shw(v.b.svc);$('#ct-l').textContent=v.l.svc?shw(v.l.svc):'-';$('#ct-n').textContent=shw(v.svc);var dm=v.svc-v.b.svc;$('#ct-d').className='cd '+dcls(dm);$('#ct-d').textContent=dm?sgn(dm):'0';$('#ct-p').className='cp '+dcls(dm);$('#ct-p').textContent=pctTxt(v.b.svc,v.svc);
@@ -4105,5 +4131,5 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='최신 버전으로 �
 .saved-pin{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #b5c5e4;border-radius:8px;background:var(--acc2);margin:5px 0 8px;min-width:0}
 .saved-pin>span{min-width:0;overflow-wrap:anywhere}.saved-pin small{display:block;font-size:11px;color:var(--mut)}.saved-pin b{font-size:13px}.saved-pin .btn{flex:none}
 .saved-label{display:inline-block;font-size:10px;font-weight:700;color:var(--acc);background:var(--acc2);padding:2px 5px;margin-left:5px;border-radius:5px;vertical-align:middle;white-space:nowrap}
-</style></body>
+</style><style id="fee-audit-css">.fee-audit{font-size:12px;line-height:1.5;padding:9px 11px;margin:8px 0;border:1px solid var(--line);border-radius:8px;color:var(--mut);background:var(--sf2);overflow-wrap:anywhere}.fee-audit b{display:block;color:var(--ink);margin-bottom:3px}.fee-audit small{display:block;margin-top:3px}.fee-warn{color:#a15b17;font-weight:700}</style></body>
 </html>
