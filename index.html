@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261222080809">
+<meta name="renew-ver" content="20261222080810">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1397,6 +1397,15 @@ function rnCatOf0(c,t){if(/대학/.test(c.name||'')&&!/초등|중학|고등|여�
 function rnCats(){var m={};contracts.forEach(function(c){if(stOf(c)==='end')return;var k=rnCatOf(c);m[k]=(m[k]||0)+1});var ks=Object.keys(m).filter(function(k){return k!=='학교'}).sort(function(a,b){return (m[b]-m[a])||a.localeCompare(b,'ko')});return {m:m,ks:['학교'].concat(ks)}}
 function rnIs(c){if(stOf(c)==='end')return false;if(rnCat==='전체')return true;return rnCatOf(c)===rnCat;return /재계약/.test(tagsOf(c).join(' '))||/학교|유치원/.test((c.kind||'')+' '+(c.name||''))||/-02-(28|29)$/.test(c.end||'')}
 function rnRec(c,y){return ((c.rn||{})[y||rnYear()])||{}}
+function rnSubmission(c,y){
+ var a=(y-1)+'-10-01',b=y+'-03-31',r=rnRec(c,y),q=(QH[c.id]||[]).filter(function(x){var d=String(x.qdate||'').slice(0,10);return d>=a&&d<=b}).sort(function(x,z){return String(z.qdate||'').localeCompare(String(x.qdate||''))||Number(z.id||0)-Number(x.id||0)})[0];
+ if(q)return {by:(q.snap&&q.snap.qby)||q.by_name||'',date:String(q.qdate||'').slice(0,10),kind:'quote'};
+ if(r.qAt||r.qBy)return {by:r.qBy||'',date:r.qAt||'',kind:'stage'};
+ if(r.st==='quote'&&(r.at||r.by))return {by:r.by||'',date:r.at||'',kind:'stage'};
+ return {by:'',date:'',kind:''};
+}
+function rnListHeader(){return '<div class="rn-list-head" aria-hidden="true"><span>선택</span><span>계약처</span><span>월 서비스료</span><span>견적 제출자</span><span>제출일자</span><span>재계약 결과</span><span>진행 상태</span><span>서류</span><span>견적서</span><span>고객 동의</span></div>'}
+function rnSubmissionCells(c,y){var q=rnSubmission(c,y),tag=q.kind==='stage'?'<small class="rn-stage-source">단계 등록</small>':'';return '<div class="rn-submit-by"><span class="rn-field-label">견적 제출자</span><b>'+esc(q.by||'—')+'</b>'+tag+'</div><div class="rn-submit-date"><span class="rn-field-label">제출일자</span><span>'+esc(q.date?q.date.replace(/-/g,'.'):'—')+'</span>'+tag+'</div>'}
 function rnSt(c,y){y=y||rnYear();var r=rnRec(c,y);if(r.st)return r.st;var a=(y-1)+'-10-01',b=y+'-03-31';return (QH[c.id]||[]).some(function(q){var d=String(q.qdate||'');return d>=a&&d<=b})?'quote':'wait'}
 function rnS(k){return RNS.find(function(s){return s[0]===k})||RNS[0]}
 function rnFilterMatch(st,k){if(k==='all')return true;if(k==='submitted')return ['quote','docs','done'].includes(st);if(k==='documents')return ['docs','done'].includes(st);if(k==='remaining')return ['wait','req','quote','docs'].includes(st);return st===k}
@@ -1406,7 +1415,7 @@ function rnEnd(y){return calcEnd(y+'-03-01',12)}
 function rnDday(y){var t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,2,1)-t)/864e5)}
 function rnPct(a,b){return a?Math.round((b-a)/a*1000)/10:0}
 function rnResTxt(r){if(!r||!r.res)return '';var x=RNR[r.res];return '<span class="rnres" style="--rc:'+x[1]+'">'+x[0]+(r.res==='same'?'':' '+(r.pct>0?'+':'')+r.pct+'%')+'</span>'}
-async function rnPut(c,y,patch,extra){var rn=Object.assign({},c.rn||{});rn[y]=Object.assign({},rn[y]||{},patch,{at:isoD(),by:(me&&me.name)||''});await put(Object.assign({},c,extra||{},{rn:rn}),null,patch.st==='done'?{year:y}:null)}
+async function rnPut(c,y,patch,extra){var rn=Object.assign({},c.rn||{});rn[y]=Object.assign({},rn[y]||{},patch,{at:isoD(),by:(me&&me.name)||''});if(patch.st==='quote'){rn[y].qAt=isoD();rn[y].qBy=(me&&me.name)||''}await put(Object.assign({},c,extra||{},{rn:rn}),null,patch.st==='done'?{year:y}:null)}
 function rnPlan(y){var t=new Date(),ym=t.getFullYear()*12+t.getMonth(),P=[[y-1,10,'11~12월','견적 요청 받기'],[y,0,'1월','견적 제출'],[y,1,'2월','서류 · 계약'],[y,2,'3월 1일','새 계약 시작']];return '<div class="rnplan"><b>재계약 일정</b><div>'+P.map(function(p,i){var a=p[0]*12+p[1],e=i===0?a+1:a,on=ym>=a&&ym<=e;return '<span class="'+(on?'on':ym>e?'ok':'')+'"><i>'+p[2]+'</i>'+p[3]+'</span>'}).join('')+'</div></div>'}
 function rnTo(c){return agTo(c.name,c)}
 function rnTitle(c){return c.title||(c.name+' 시스템 경비 용역')}
@@ -1439,7 +1448,7 @@ function renderRn(){
    +'<div class="rncats" role="tablist">'+['전체'].concat(CT.ks).map(function(k){var c=k==='전체'?Object.keys(CT.m).reduce(function(a,x){return a+CT.m[x]},0):(CT.m[k]||0);return '<button type="button" role="tab" data-rncat="'+esc(k)+'" aria-selected="'+(rnCat===k)+'">'+(k==='학교'?'🏫 ':'')+esc(k)+' <b>'+c+'</b></button>'}).join('')+'</div>'
    +'<div class="card" id="rn-detail-list"><h2 tabindex="-1" id="rn-detail-title">재계약 '+(sch?'학교':esc(rnCat))+' 목록 <span class="cnt">단계 고르기 · 📑 서류 한 번에</span></h2><div class="rn-active-filter"><b>'+esc(rnFilterLabel(rnF))+' · '+won(list.length)+'곳</b><button type="button" class="btn sm" data-rnf="all">전체 보기</button></div><div class="rntool"><input id="rn-q" class="search" placeholder="'+(sch?'학교':'계약처')+' 이름 찾기" value="'+esc(rnQ)+'"><div class="chips">'+[['all','전체',n]].concat(RNS.map(function(s){return [s[0],s[1],cnt[s[0]]]})).map(function(x){return '<button type="button" class="chip" data-rnf="'+x[0]+'" aria-pressed="'+(rnF===x[0])+'">'+x[1]+' '+x[2]+'</button>'}).join('')+'</div></div>'
    +(rnSel.size?'<div class="rnsel"><span><b>'+rnSel.size+'곳</b> 선택</span><button type="button" class="btn sm pri" data-rnbulk="1">📦 선택한 곳 서류 한꺼번에</button>'+(AGRX?'':'<button type="button" class="btn sm" data-rnagr="1">💬 선택한 곳 동의 링크</button>')+'<select data-rnbst="1" aria-label="선택한 곳 단계"><option value="">단계 한꺼번에 바꾸기</option>'+RNS.filter(function(s){return s[0]!=='done'}).map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm" data-rnclr="1">선택 해제</button></div>':'')
-    +savedOutsideFilter(list)+'<div class="rnl">'+(list.length?list.slice(0,rnLim).map(function(c){var st=rnSt(c,y),s=rnS(st),r=rnRec(c,y);return '<div class="rnr" style="--qc:'+s[2]+'"><input type="checkbox" data-rnsel="'+esc(c.id)+'"'+(rnSel.has(c.id)?' checked':'')+' aria-label="'+esc(c.name)+' 선택"><div class="rnn"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button>'+savedLabel(c)+'<span class="mt">'+esc(c.kind||'')+(c.svc?' · 월 '+won(c.svc)+'원':'')+(r.dAt?' · 서류 ✓'+esc(dshort(r.dAt)):'')+'</span></div><span class="rnrs">'+rnResTxt(r)+'</span><select data-rnst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 단계">'+RNS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm pri" data-rndoc="'+esc(c.id)+'">📑 서류</button><button type="button" class="btn sm" data-doc="'+esc(c.id)+'">견적서</button>'+(AGRX?'':agBtn(c,y))+'</div>'}).join(''):'<div class="empty">'+(n?'조건에 맞는 곳이 없어요.':'재계약 대상이 없어요. 계약처 분류에 \'재계약\'을 넣거나 종료일이 2월 말인 곳이 자동으로 잡혀요.')+'</div>')+(list.length>rnLim?'<div class="more"><button class="btn" data-more="r">더 보기 ('+won(list.length-rnLim)+'곳 더)</button></div>':'')+'</div></div>';
+    +savedOutsideFilter(list)+'<div class="rnl">'+(list.length?rnListHeader()+list.slice(0,rnLim).map(function(c){var st=rnSt(c,y),s=rnS(st),r=rnRec(c,y);return '<div class="rnr" style="--qc:'+s[2]+'"><input type="checkbox" data-rnsel="'+esc(c.id)+'"'+(rnSel.has(c.id)?' checked':'')+' aria-label="'+esc(c.name)+' 선택"><div class="rnn"><button type="button" class="nm" data-edit="'+esc(c.id)+'">'+esc(c.name)+'</button>'+savedLabel(c)+'<span class="mt">'+esc(c.kind||'')+(r.dAt?' · 서류 ✓'+esc(dshort(r.dAt)):'')+'</span></div><div class="rn-list-fee"><span class="rn-field-label">월 서비스료</span><b>'+ (c.svc!=null?won(c.svc)+'원':'—')+'</b></div>'+rnSubmissionCells(c,y)+'<span class="rnrs"><span class="rn-field-label">재계약 결과</span>'+(rnResTxt(r)||'—')+'</span><select data-rnst="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 단계">'+RNS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button type="button" class="btn sm pri" data-rndoc="'+esc(c.id)+'">📑 서류</button><button type="button" class="btn sm" data-doc="'+esc(c.id)+'">견적서</button>'+(AGRX?'<span class="rn-ag-empty">—</span>':agBtn(c,y))+'</div>'}).join(''):'<div class="empty">'+(n?'조건에 맞는 곳이 없어요.':'재계약 대상이 없어요. 계약처 분류에 \'재계약\'을 넣거나 종료일이 2월 말인 곳이 자동으로 잡혀요.')+'</div>')+(list.length>rnLim?'<div class="more"><button class="btn" data-more="r">더 보기 ('+won(list.length-rnLim)+'곳 더)</button></div>':'')+'</div></div>';
   var oldCats=$('.rncats',box),oldX=oldCats?oldCats.scrollLeft:0;keepIn(box,H,'rn-q');var cats=$('.rncats',box);if(cats)cats.scrollLeft=oldX;setTimeout(fitAll,0)}
 /* ----- 인상 공문 동의 링크 (2026-12-18 재식 님): 곳마다 추측 못 하는 링크 → 고객이 공문 보고 동의/동의하지 않음 → consents 표에 기록 → 재계약 탭에 표시 ----- */
 var PRL={},AGA=[],AGL={},AGR={},AGRX=false,AGRt=0,AGB={ids:[],rows:{}},rnAg='all',AGURL=location.origin+location.pathname.replace(/[^\/]*$/,'')+'agree.html';
@@ -4221,6 +4230,30 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='최신 버전으로 �
  #ov-prev .pvtop .cvg.c2{grid-template-columns:repeat(3,minmax(0,1fr))}
  #ov-prev .pvtop #pbar .pvx{max-width:116px}
  #ov-prev .pvtop .cvg.c1{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) auto}
+}
+</style><style id="renewal-list-columns">
+#rn-detail-list .rnl{--rn-cols:28px minmax(140px,1.7fr) minmax(100px,.95fr) minmax(98px,.9fr) minmax(92px,.75fr) minmax(76px,.6fr) minmax(108px,.9fr) 65px 65px minmax(88px,.75fr)}
+#rn-detail-list .rn-list-head,#rn-detail-list .rnr{display:grid;grid-template-columns:var(--rn-cols);gap:5px 8px;align-items:center;min-width:0}
+#rn-detail-list .rn-list-head{padding:9px 10px;border-left:4px solid transparent;border-radius:7px;background:var(--acc2);color:var(--acc);font-size:12px;font-weight:800;text-align:center;border-bottom:1px solid var(--line)}
+#rn-detail-list .rn-list-head>span:nth-child(2){text-align:left}
+#rn-detail-list .rn-list-fee,#rn-detail-list .rn-submit-by,#rn-detail-list .rn-submit-date,#rn-detail-list .rnrs{min-width:0;text-align:center;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+#rn-detail-list .rn-list-fee b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#rn-detail-list .rn-stage-source{display:block;font-size:10px;color:var(--mut)}
+#rn-detail-list .rn-field-label{display:none}
+#rn-detail-list .rnr>.btn{min-width:0;padding:6px 5px;text-align:center;justify-content:center;white-space:normal}
+#rn-detail-list .rn-ag-empty{text-align:center;color:var(--mut)}
+@media(max-width:1100px){
+ #rn-detail-list .rn-list-head{display:none}
+ #rn-detail-list .rnr{grid-template-columns:22px repeat(3,minmax(0,1fr));gap:5px 8px;padding:8px 10px}
+ #rn-detail-list .rnr .rnn{grid-column:2/-1}
+ #rn-detail-list .rn-list-fee,#rn-detail-list .rn-submit-by,#rn-detail-list .rn-submit-date{grid-column:auto;text-align:left;background:var(--sf);border-radius:6px;padding:5px}
+ #rn-detail-list .rn-list-fee{grid-column:2}
+ #rn-detail-list .rn-field-label{display:block;font-size:10.5px;color:var(--mut);margin-bottom:2px;font-weight:500}
+ #rn-detail-list .rnr .rnrs{grid-column:2;text-align:left}
+ #rn-detail-list .rnr select{grid-column:3/-1}
+ #rn-detail-list .rnr [data-rndoc]{grid-column:2}
+ #rn-detail-list .rnr [data-doc]{grid-column:3}
+ #rn-detail-list .rnr .agb,#rn-detail-list .rn-ag-empty{grid-column:4;width:auto}
 }
 </style></body>
 </html>
