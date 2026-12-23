@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261223180000">
+<meta name="renew-ver" content="20261223230000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1502,20 +1502,24 @@ function renderAgr(){var y=AGB.y,L=AGB.ids.map(function(id){return contracts.fin
   var nn=L.filter(function(c){return replyCanMake(c,'ag',y)}).length;
   $('#agr-body').innerHTML='<div class="rnif"><b>문자 회신형</b>은 링크 없이 보내고 고객 답장을 확인한 뒤 기록합니다. <b>카톡 카드</b>는 기존 동의 링크 방식입니다. RCS는 기업 서비스 승인 후 사용할 수 있어요. 고객 화면엔 계약처 이름·금액·적용일·담당자만 보여요. 아래 칸은 부가세 포함 금액으로 넣고, 고객에게는 <b>학교·관공서는 부가세 포함</b>, <b>그 밖은 부가세 별도</b> 금액으로 안내돼요.</div>'
    +'<div class="grid rng agg">'+F('agd','적용일',AGB.eff,{type:'date'})+'<div class="fld agkf"><label for="f-agpct">조정 한꺼번에 <small>(아직 링크 안 만든 곳)</small></label><div class="agpc"><span class="seg agku" role="group" aria-label="조정 단위"><button type="button" data-agku="p" aria-pressed="'+(AGB.ku!=='w')+'">%</button><button type="button" data-agku="w" aria-pressed="'+(AGB.ku==='w')+'">원</button></span><span class="agsp"><button type="button" class="agst1" data-agkst="-1" aria-label="내리기">▼</button><input id="f-agpct" inputmode="decimal" value="'+esc(AGB.kv==null?'':String(AGB.kv))+'" placeholder="'+(AGB.ku==='w'?'예: 20000':'예: 5')+'"><button type="button" class="agst1" data-agkst="1" aria-label="올리기">▲</button></span><button type="button" class="btn sm pri" id="b-agpct">적용</button></div><div class="agqk">'+(AGB.ku==='w'?[5000,10000,20000,30000,50000]:[3,5,7,10,15]).map(function(v){return '<button type="button" class="chip" data-agqk="'+v+'">+'+(AGB.ku==='w'?(v>=10000?v/10000+'만':v/1000+'천')+'원':v+'%')+'</button>'}).join('')+'</div><div class="agnt2">'+(AGB.ku==='w'?'현재 월 + 넣은 금액 · ▲▼ 1,000원씩':'현재 월 × % · 천원 미만 절사 · ▲▼ 0.5%씩')+' · 내릴 땐 − 숫자</div></div><div class="fld"><label>담당</label><div class="agme">'+esc(settings.mgr||(me&&me.name)||'')+' '+esc(settings.mgrTel||'')+'</div></div></div>'
-   +(AGB.kk?agKeyBox():'')
+   +(kkShowBox()?agKeyBox():'')
    +'<div class="agl">'+L.map(row).join('')+'</div>';
   $('#agr-foot').innerHTML=nn?'<button type="button" class="btn pri rnbig" id="b-agmk">🔗 '+(L.length>1?nn+'곳 ':'')+'동의 링크 만들기</button>':'<span class="agok">문자 회신형 또는 카톡 링크를 선택하세요. 실제 고객 답변을 확인한 뒤 기록하세요.</span><button type="button" class="btn" id="b-agrf">🔄 결과 새로고침</button>'}
 function agManB(c){return '<button type="button" class="btn sm agmn" data-agman="'+esc(c.id)+'" title="답장·전화로 동의를 받았을 때 두 번 눌러 기록">📞 전화·답장으로 동의 받았을 때 기록</button>'}
 /* 카톡 버튼 카드 (2026-12-19 재식 님 '주소 말고 버튼으로'): 카카오 JS SDK Kakao.Share.sendDefault 피드 카드 + [공문 보고 동의하기] 버튼. JavaScript 키는 company.kakaoKey(전체 관리자가 넣음, 도메인 제한 키라 화면에 있어도 됨) */
 var KKP=null;function kkLoad(){if(window.Kakao&&Kakao.init)return Promise.resolve();if(KKP)return KKP;var vs=['2.7.4','2.7.5','2.7.6','2.7.2','2.6.0'];KKP=new Promise(function(ok,no){var i=0;(function nx(){if(i>=vs.length){KKP=null;no(new Error('sdk'));return}var sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/'+vs[i++]+'/kakao.min.js';sc.onload=function(){window.Kakao&&Kakao.init?ok():nx()};sc.onerror=function(){sc.remove();nx()};document.head.appendChild(sc)})()});return KKP}
-function agKeyBox(){var ad=me&&me.role==='admin';return '<div class="agkb"><b>💬 카톡 버튼으로 보내려면 카카오 키가 한 번 필요해요</b>'+(ad?'<div class="agpc"><input id="f-agkk" placeholder="카카오 JavaScript 키 붙여 넣기" value="'+esc(company.kakaoKey||'')+'"><button type="button" class="btn sm pri" id="b-agkk">저장</button></div><small>카카오 개발자 사이트에서 만든 앱의 JavaScript 키예요. 한 번 넣으면 모든 직원이 써요.</small>':'<small>전체 관리자에게 카카오 키를 넣어 달라고 해 주세요.</small>')+'</div>'}
+function agKeyBox(){var ad=me&&me.role==='admin',hk=!!company.kakaoKey;return '<div class="agkb"><b>'+(hk?'💬 카톡 카드를 그림만 보이게 하려면 카카오 틀 번호를 넣어 주세요':'💬 카톡 버튼으로 보내려면 카카오 키가 한 번 필요해요')+'</b>'+(ad?'<div class="agpc"><input id="f-agkk" placeholder="카카오 JavaScript 키 붙여 넣기" value="'+esc(company.kakaoKey||'')+'"><button type="button" class="btn sm pri" id="b-agkk">저장</button></div><div class="agpc"><input id="f-agkt" inputmode="numeric" placeholder="메시지 틀 번호 (숫자, 그림만 카드)" value="'+esc(company.kakaoTpl||'')+'"><button type="button" class="btn sm pri" id="b-agkt">저장</button></div><small>키는 카카오 개발자 사이트 앱의 JavaScript 키, 틀 번호는 도구 → 메시지 템플릿에서 만든 틀의 번호예요. 한 번 넣으면 모든 직원이 써요. 틀 번호가 없으면 예전처럼 제목·버튼이 붙은 카드로 가요.</small>':'<small>전체 관리자에게 카카오 키를 넣어 달라고 해 주세요.</small>')+'</div>'}
+function kkShowBox(){return AGB.kk||(me&&me.role==='admin'&&company.kakaoKey&&!company.kakaoTpl)}
+function kkRe(){if($('#ov-prp')&&$('#ov-prp').classList.contains('on'))renderPr();else renderAgr()}
+/* 그림만 카드 (2026-12-23 재식 님): 카카오 개발자 사이트에서 만든 틀(피드, 그림 ${IMG}·링크 ?t=${T}, 제목·버튼 끔)로 보냄 */
+function kkSend(img,a,def){var t=String(company.kakaoTpl||'').trim();if(t&&Kakao.Share.sendCustom){Kakao.Share.sendCustom({templateId:+t,templateArgs:{IMG:img,T:a.token}});return}Kakao.Share.sendDefault(def)}
 async function agKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderAgr();var kb=$('.agkb');if(kb)kb.scrollIntoView({block:'center'});return}
   try{await kkLoad()}catch(x){toast('카카오 기능을 불러오지 못했어요. 인터넷 연결을 확인하거나 📋 카톡 문구 복사를 써 주세요',5000);return}
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요. 키를 다시 확인해 주세요 ('+(x&&x.message||x)+')',6000);return}
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요 ('+(Kakao.VERSION||'')+'). 📋 카톡 문구 복사를 써 주세요',6000);return}
   var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=recipientName(i.to||c.name);nm=nm+' 고객님';
   var img=AGURL.replace(/agree\.html$/,'og-agree.png?v=2');
-  try{Kakao.Share.sendDefault({objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내',description:'서비스료 조정 안내 공문을 송부드립니다. 내용을 확인하여 주시기 바랍니다.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 확인',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
+  try{kkSend(img,a,{objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내',description:'서비스료 조정 안내 공문을 송부드립니다. 내용을 확인하여 주시기 바랍니다.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 확인',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
 function agVn(c,R,a){var i=(a&&a.info)||{},l=agVl(i,c);return '<span class="agvn">고객 안내: '+l+(l==='부가세 별도'&&R.s1?' · 월 '+won(agVx(i,c,R.s0))+' → '+won(agVx(i,c,R.s1))+'원':'')+'</span>'}
 function agDT(R,a){var d=netDelta(R.s0,R.s1);return d?sgn(d)+' (VAT 별도 · '+pctTxt(R.s0,R.s1)+')':(a?'변동 없음':'조정 금액을 정해 주세요')}
 function agStL(c,a,s){var manual=a&&(a.info||{}).manual_reply;return '<div class="agstl '+(s==='agree'?'ok':s==='disagree'?'no':'')+'"><span>'+esc(s==='none'?'아직 요청 전':s==='wait'?(manual?'문자 발송 기록 · 회신 대기':'링크 생성 · 답 기다리는 중'):s==='consult'?'☎ 상담 요청':s==='agree'?'✅ 동의 받음':'✕ 동의하지 않음')+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at)):'')+'</span></div>'}
@@ -1539,7 +1543,7 @@ function renderPr(){var L=PRB.ids.map(function(id){return contracts.find(functio
   var nk=L.filter(function(c){return !prKey(c)}).length,nn=L.filter(function(c){return replyCanMake(c,'pr')}).length;
   $('#prp-body').innerHTML='<div class="rnif"><b>링크를 만들어 카톡 · 문자로 보내면</b> 고객이 눌러서 바로 답해요. 고객이 견적을 원하면 첫 화면 맨 위에 <b>🔔 알림</b>이 깜빡여요. 고객 화면엔 계약처 이름 · 제안 상품 · 담당자만 보여요 (금액은 안 보여요).</div>'
    +(nk?'<div class="prw">⚠️ 제안 상품을 고르지 않은 곳이 '+nk+'곳 있어요. 편집 창 ② <b>제안 상품</b>을 고르면 그 상품 내용이 공문에 들어가요. 안 고르면 「보안 서비스」 일반 제안으로 가요.</div>':'')
-   +(AGB.kk?agKeyBox():'')
+   +(kkShowBox()?agKeyBox():'')
    +'<div class="agl">'+L.map(function(c){var a=PRL[c.id],link=replyOnline(c,'pr'),s=prSt(c);return '<div class="agr prr"><div class="agn"><b>'+esc(c.name)+'</b><span class="prk">'+esc(prName(c))+' 제안</span>'+(a&&a.ans_note?'<span class="agnt">💬 '+esc(a.ans_note)+'</span>':'')+'</div>'
       +sendBlocks(c,'pr',a,link,function(){return '<button type="button" class="btn sm agkk" data-prkk="'+esc(c.id)+'">💬 카톡 버튼으로 보내기</button><button type="button" class="btn sm" data-prcp="'+esc(c.id)+'">📋 카톡 문구 복사</button>'+(navigator.share?'<button type="button" class="btn sm" data-prsh="'+esc(c.id)+'">📤 공유</button>':'')+'<a class="btn sm" href="'+AGURL+'?t='+esc(link.token)+'&preview=1" target="_blank" rel="noopener">👁 미리보기</a><button type="button" class="btn sm" data-prdel="'+esc(c.id)+'">링크 취소</button>'})+prStL(a,s)+'</div>'}).join('')+'</div>'
    +'<div class="prsw">인상 공문을 보내려면 → <button type="button" class="btn sm" id="b-pr2ag">💬 인상 공문 동의 링크로</button></div>';
@@ -1594,7 +1598,7 @@ async function prKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderPr();toast
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요 ('+(x&&x.message||x)+')',6000);return}
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요. 📋 카톡 문구 복사를 써 주세요',6000);return}
   var i=a.info||{},url=AGURL+'?t='+a.token,img=AGURL.replace(/agree\.html$/,'og-prop.png?v=1');
-  try{Kakao.Share.sendDefault({objectType:'feed',content:{title:'[에스원] '+(i.prod||'보안 서비스')+' 제안 안내',description:'상품 제안서를 송부드립니다. 내용을 확인하여 주시기 바랍니다.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'제안서 확인',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+String(x&&x.message||x||''),7000)}}
+  try{kkSend(img,a,{objectType:'feed',content:{title:'[에스원] '+(i.prod||'보안 서비스')+' 제안 안내',description:'상품 제안서를 송부드립니다. 내용을 확인하여 주시기 바랍니다.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'제안서 확인',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+String(x&&x.message||x||''),7000)}}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-prg],#b-selpr,#b-prmk,#b-prrf,#b-pr2ag,[data-prkk],[data-prcp],[data-prsh],[data-prdel]');if(!t)return;
   if(t.dataset.prg){await loadAgr(1);openPr([t.dataset.prg]);return}
   if(t.id==='b-selpr'){await loadAgr(1);openPr(Array.from(sel));return}
@@ -1684,8 +1688,9 @@ async function agMake(){var y=AGB.y,eff=($('#f-agd')&&$('#f-agd').value)||AGB.ef
   var bt=$('#b-agmk');if(bt){bt.disabled=true;bt.textContent='만드는 중…'}
   for(var i=0;i<rows.length;i+=200){var r=await sb.from('consents').insert(rows.slice(i,i+200));if(r.error){toast('링크를 만들지 못했어요');if(bt)bt.disabled=false;return}}
   rows.forEach(function(x){AGR[x.contract_id+'|'+x.yr]=x;AGL[x.contract_id]=x});toast(rows.length+'곳 동의 링크를 만들었어요');renderAgr();render()}
-document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-agkk],#b-agkk');if(!t)return;
-  if(t.id==='b-agkk'){var v=($('#f-agkk').value||'').trim();if(!/^[0-9a-f]{20,}$/i.test(v)){toast('JavaScript 키(영문·숫자 32자리)를 붙여 넣어 주세요');return}try{await saveCompany({kakaoKey:v});AGB.kk=0;toast('카카오 키를 저장했어요. 이제 💬 카톡 버튼으로 보내기를 눌러 주세요');renderAgr()}catch(x){toast('저장하지 못했어요 (전체 관리자만)')}return}
+document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-agkk],#b-agkk,#b-agkt');if(!t)return;
+  if(t.id==='b-agkt'){var v=($('#f-agkt').value||'').trim();if(v&&!/^\d{3,9}$/.test(v)){toast('틀 번호는 숫자만 넣어 주세요');return}try{await saveCompany({kakaoTpl:v});AGB.kk=0;toast(v?'틀 번호를 저장했어요. 이제 카톡 카드는 그림만 보여요':'틀 번호를 지웠어요');kkRe()}catch(x){toast('저장하지 못했어요 (전체 관리자만)')}return}
+  if(t.id==='b-agkk'){var v=($('#f-agkk').value||'').trim();if(!/^[0-9a-f]{20,}$/i.test(v)){toast('JavaScript 키(영문·숫자 32자리)를 붙여 넣어 주세요');return}try{await saveCompany({kakaoKey:v});AGB.kk=0;toast('카카오 키를 저장했어요. 이제 💬 카톡 버튼으로 보내기를 눌러 주세요');kkRe()}catch(x){toast('저장하지 못했어요 (전체 관리자만)')}return}
   var c=contracts.find(function(x){return x.id===t.dataset.agkk}),a=c&&replyOnline(c,'ag',AGB.y);if(a)agKk(c,a)});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-agku],[data-agkst],[data-agqk],[data-agstp]');if(!t)return;
   if(t.dataset.agku){if(AGB.ku===(t.dataset.agku==='w'?'w':'p'))return;AGB.ku=t.dataset.agku==='w'?'w':'p';AGB.kv=null;renderAgr();return}
