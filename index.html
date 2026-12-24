@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225012000">
+<meta name="renew-ver" content="20261225013000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1621,7 +1621,7 @@ function prMsg(c,a){var i=a.info||{},nm=prNm(c,i);
   return '안녕하세요, '+nm+'.\n에스원 '+(i.br||'')+' 담당 '+(i.mgr||'')+'입니다.\n늘 에스원을 믿고 이용해 주셔서 진심으로 감사드립니다.\n\n고객님께 도움이 될 만한 「'+(i.prod||'보안 서비스')+'」'+prJo(i.prod||'보안 서비스')+' 소개해 드리고 싶어 제안서를 보내 드립니다.\n편하실 때 한번 살펴봐 주시고, 견적이 궁금하시면 「네, 견적 받아 볼게요」를 눌러 주세요. 확인되는 대로 연락드리겠습니다.\n'+AGURL+'?t='+a.token+'\n(로그인이나 개인정보 입력 없이 바로 보실 수 있어요.)\n\n궁금하신 점은 이 메시지에 편하게 답장 주시거나 저에게 전화 주셔도 괜찮습니다. 에스원 대표전화 1588-3112로도 확인하실 수 있습니다.\n\n'+(i.mgr||'')+' 드림'+(i.tel?' ('+i.tel+')':'')}
 /* 상품별 '○○ 제안서' 카드 그림 (2026-12-24 재식 님: 카톡 카드에 상품 이름+제안서). 새 상품은 og/card/영문.png 만들고 여기에 한 줄 */
 var OGCARD={"학교안전":"school","로봇":"robot","CCTV":"cctv","비상벨":"bell","방문예약":"kiosk","AED":"aed","얼굴인식리더":"face","블루스캔":"bluescan","근태":"attend","방범":"guard","몰카점검":"spycam","금고":"safe","전기차 화재감시 솔루션":"evfire","학교 안전 지능형 CCTV 솔루션":"schoolcctv","S1 AI 도어캠":"doorcam","화재안심 보상":"fire"};
-function prCard(c,a){var k=((a&&a.info)||{}).pk||prKey(c)||'';return AGURL.replace(/agree\.html$/,'og/card/'+(OGCARD[k]||'base')+'.png?v=2')}
+function prCard(c,a){var k=((a&&a.info)||{}).pk||prKey(c)||'';return AGURL.replace(/agree\.html$/,'og/card/'+(OGCARD[k]||'base')+'.png?v=3')}
 /* 미리보기에서 바로 카톡·문자로 제안서 링크 보내기 (2026-12-24 재식 님). 링크가 없거나 상품이 바뀌었으면 새로 만듦 */
 async function prEnsure(c){await loadAgr(1);var a=replyOnline(c,'pr'),k=prKey(c);if(a&&String((a.info||{}).pk||'')===String(k||''))return a;
   var info=prInfo(c,0);delete info.manual;delete info.manual_reply;delete info.reply_channel;var row={token:agTok(),branch_id:curBr,contract_id:c.id,yr:new Date().getFullYear(),by_name:(me&&me.name)||null,info:info};
