@@ -159,8 +159,8 @@ check('Previous quote amounts require confirmation and actual submission remains
  const agShare=section('async function agKk(c,a){','function agVn('),prShare=section('async function prKk(c,a){',"document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-prg]");
  const capture=new Function('source','token',"var company={kakaoKey:'test'},AGURL='https://example.com/agree.html',calls=[],Kakao={isInitialized(){return true},Share:{sendDefault(p){calls.push(p)}}};function kkLoad(){return Promise.resolve()}function kkSend(i,a,d){Kakao.Share.sendDefault(d)}function prCard(){return AGURL.replace(/agree\.html$/,'og/card/base.png')}function agCn4(){return ''}function recipientName(n){return n}function toast(m){throw Error(m)};return (async function(){"+'eval(source); await (typeof agKk===\'function\'?agKk:prKk)({name:\'학교\'},{token:token,info:{prod:\'비상벨\'}});return calls[0]})()');
  const ac=await capture(agShare,'a123'),pc=await capture(prShare,'p123');
- check('Formal consent share message and short button',ac.content.title==='[에스원] 서비스료 조정 안내'&&ac.content.description==='서비스료 조정 안내 공문을 송부드립니다. 내용을 확인하여 주시기 바랍니다.'&&ac.buttons[0].title==='공문 확인');
- check('Formal product share message remains distinct',pc.content.title==='[에스원] 비상벨 제안 안내'&&pc.content.description==='상품 제안서를 송부드립니다. 내용을 확인하여 주시기 바랍니다.'&&pc.buttons[0].title==='제안서 확인');
+ check('Formal consent share message and short button',ac.content.title==='서비스료 조정 안내'&&ac.content.description==='주식회사 에스원'&&ac.buttons[0].title==='공문 보기');
+ check('Formal product share message remains distinct',pc.content.title==='비상벨 제안서'&&pc.content.description==='주식회사 에스원'&&pc.buttons[0].title==='제안서 보기');
  check('Consent and product links retain exact customer token',ac.buttons[0].link.mobileWebUrl.endsWith('?t=a123')&&pc.buttons[0].link.mobileWebUrl.endsWith('?t=p123')&&ac.content.link.webUrl===ac.buttons[0].link.webUrl);
 
  

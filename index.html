@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261224170000">
+<meta name="renew-ver" content="20261225010000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1531,7 +1531,7 @@ async function agKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderAgr();var 
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요 ('+(Kakao.VERSION||'')+'). 📋 카톡 문구 복사를 써 주세요',6000);return}
   var i=a.info||{},d=(i.s1||0)-(i.s0||0),url=AGURL+'?t='+a.token,cn=i.cn4||agCn4(c),e=String(i.eff||''),nm=recipientName(i.to||c.name);nm=nm+' 고객님';
   var img=AGURL.replace(/agree\.html$/,'og-agree.png?v=2');
-  try{kkSend(img,a,{objectType:'feed',content:{title:'[에스원] 서비스료 조정 안내',description:'서비스료 조정 안내 공문을 송부드립니다. 내용을 확인하여 주시기 바랍니다.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 확인',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
+  try{kkSend(img,a,{objectType:'feed',content:{title:'서비스료 조정 안내',description:'주식회사 에스원',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'공문 보기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){var m=String(x&&x.message||x||'');toast(/domain|도메인|origin|4019|Allowed/i.test(m)?'카카오 앱에 이 사이트 도메인이 등록되지 않았어요. 카카오 개발자 → 앱 → 플랫폼 → Web에 https://ijaesig04-hash.github.io 를 넣어 주세요':'카톡을 열지 못했어요: '+m,7000)}}
 function agVn(c,R,a){var i=(a&&a.info)||{},l=agVl(i,c);return '<span class="agvn">고객 안내: '+l+(l==='부가세 별도'&&R.s1?' · 월 '+won(agVx(i,c,R.s0))+' → '+won(agVx(i,c,R.s1))+'원':'')+'</span>'}
 function agDT(R,a){var d=netDelta(R.s0,R.s1);return d?sgn(d)+' (VAT 별도 · '+pctTxt(R.s0,R.s1)+')':(a?'변동 없음':'조정 금액을 정해 주세요')}
 function agStL(c,a,s){var manual=a&&(a.info||{}).manual_reply;return '<div class="agstl '+(s==='agree'?'ok':s==='disagree'?'no':'')+'"><span>'+esc(s==='none'?'아직 요청 전':s==='wait'?(manual?'문자 발송 기록 · 회신 대기':'링크 생성 · 답 기다리는 중'):s==='consult'?'☎ 상담 요청':s==='agree'?'✅ 동의 받음':'✕ 동의하지 않음')+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at)):'')+'</span></div>'}
@@ -1659,7 +1659,7 @@ async function prKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderPr();toast
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요 ('+(x&&x.message||x)+')',6000);return}
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요. 📋 카톡 문구 복사를 써 주세요',6000);return}
   var i=a.info||{},url=AGURL+'?t='+a.token,img=prCard(c,a);
-  try{kkSend(img,a,{objectType:'feed',content:{title:'[에스원] '+(i.prod||'보안 서비스')+' 제안 안내',description:'상품 제안서를 송부드립니다. 내용을 확인하여 주시기 바랍니다.',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'제안서 확인',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+String(x&&x.message||x||''),7000)}}
+  try{kkSend(img,a,{objectType:'feed',content:{title:(i.prod||'보안 서비스')+' 제안서',description:'주식회사 에스원',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'제안서 보기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+String(x&&x.message||x||''),7000)}}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-prg],#b-selpr,#b-prmk,#b-prrf,#b-pr2ag,[data-prkk],[data-prcp],[data-prsh],[data-prdel]');if(!t)return;
   if(t.dataset.prg){await loadAgr(1);openPr([t.dataset.prg]);return}
   if(t.id==='b-selpr'){await loadAgr(1);openPr(Array.from(sel));return}
