@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261224160000">
+<meta name="renew-ver" content="20261224170000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -813,12 +813,12 @@ function cleanSubmitter(v){return String(v||'').trim().replace(/[\r\n]+/g,' ').s
 function quoteSubmitter(c){return cleanSubmitter(c&&c.qby)||cleanSubmitter(settings.mgr||(me&&me.name)||'')}
 function editSubmitter(c){var e=$('#f-qby');return cleanSubmitter(e&&e.value)||quoteSubmitter(c)}
 function submitterNote(name,note){name=cleanSubmitter(name);return [name?'견적 제출자: '+name:'',note||''].filter(Boolean).join(' · ')||null}
-function snapOf(c){return {qby:quoteSubmitter(c),svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,svcList:c.svcList||0,instList:c.instList||0,equipList:c.equipList||0,contractNo:c.contractNo||'',start:c.start||'',end:c.end||'',lines:c.lines||[],items:c.items||[],svcs:c.svcs||[],title:cov.on?cov.title:'',cover:cov.on?cov.style:'',bellPricing:c.bellPricing||null,cond:condOf(c),pv:{tpl:typeof tpl==='string'?tpl:'auto',lite:cov.lite||0,prod:!!cov.prod,intro:!!cov.intro,on:!!cov.on,style:cov.style||'basic',tsel:cov.tsel||0,ctitle:cov.tsel?cov.title||'':''}}}
+function snapOf(c){return {qby:quoteSubmitter(c),svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,svcList:c.svcList||0,instList:c.instList||0,equipList:c.equipList||0,contractNo:c.contractNo||'',start:c.start||'',end:c.end||'',lines:c.lines||[],items:c.items||[],svcs:c.svcs||[],title:cov.on?cov.title:'',cover:cov.on?cov.style:'',bellPricing:c.bellPricing||null,cond:condOf(c),pv:{tpl:typeof tpl==='string'?tpl:'auto',lite:cov.lite||0,prod:!!cov.prod,noGd:!!cov.noGd,intro:!!cov.intro,on:!!cov.on,style:cov.style||'basic',tsel:cov.tsel||0,ctitle:cov.tsel?cov.title||'':''}}}
 /* 지난 견적 조건 그대로 불러오기 (2026-12-24 재식 님): 견적 낼 때의 조건 전부를 snap.cond에 남김 */
 var QCOND=['qtype','pcat','pvar','reason','memo','effDate','vatDoc','base','bellKind','bellMode','bellNote','bsi','bsiL','svcs','title','months','kind','ind','cperson','ctel','email','erp','erpv','erpm','cost','recipientType'];
 function condOf(c){var o={};QCOND.forEach(function(k){if(c[k]!==undefined)o[k]=JSON.parse(JSON.stringify(c[k]))});return o}
 var QRPV=null;
-function qrpvApply(ids){if(!(QRPV&&ids.length===1&&QRPV.id===ids[0]))return;var R=QRPV;QRPV=null;if(R.tpl)tpl=R.tpl;cov.lite=R.lite||0;cov.prod=!!R.prod;cov.intro=!!R.intro;cov.on=R.on!==false;if(R.style)cov.style=R.style;if(R.tsel){cov.tsel=1;cov.title=R.ctitle||cov.title}else delete cov.tsel}
+function qrpvApply(ids){if(!(QRPV&&ids.length===1&&QRPV.id===ids[0]))return;var R=QRPV;QRPV=null;if(R.tpl)tpl=R.tpl;cov.lite=R.lite||0;cov.prod=!!R.prod;cov.noGd=!!R.noGd;cov.intro=!!R.intro;cov.on=R.on!==false;if(R.style)cov.style=R.style;if(R.tsel){cov.tsel=1;cov.title=R.ctitle||cov.title}else delete cov.tsel}
 function qLoad(cid,qid){var q=(QH[cid]||[]).find(function(x){return String(x.id)===String(qid)});if(!q)return;var s=q.snap||{},ov={svc:q.svc||0,inst:q.inst||0,equip:q.equip||0};['svcList','instList','equipList','lines','items','start','end','contractNo','bellPricing'].forEach(function(k){if(s[k]!==undefined&&s[k]!==null&&s[k]!=='')ov[k]=s[k]});if(s.cond)Object.assign(ov,JSON.parse(JSON.stringify(s.cond)));if(!s.cond&&s.title)ov.title=s.title;
   QRPV=s.pv?Object.assign({id:cid},s.pv):null;openEdit(cid,ov);toast(dot(q.qdate)+' 견적 조건을 불러왔어요'+(s.cond?'':' (예전 기록이라 금액·계약 기간만 있어요)')+'. 확인하고 저장하세요 (저장 전엔 닫으면 그대로)',6000)}
 
@@ -1521,7 +1521,7 @@ function agManB(c){return '<button type="button" class="btn sm agmn" data-agman=
 /* 카톡 버튼 카드 (2026-12-19 재식 님 '주소 말고 버튼으로'): 카카오 JS SDK Kakao.Share.sendDefault 피드 카드 + [공문 보고 동의하기] 버튼. JavaScript 키는 company.kakaoKey(전체 관리자가 넣음, 도메인 제한 키라 화면에 있어도 됨) */
 var KKP=null;function kkLoad(){if(window.Kakao&&Kakao.init)return Promise.resolve();if(KKP)return KKP;var vs=['2.7.4','2.7.5','2.7.6','2.7.2','2.6.0'];KKP=new Promise(function(ok,no){var i=0;(function nx(){if(i>=vs.length){KKP=null;no(new Error('sdk'));return}var sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/'+vs[i++]+'/kakao.min.js';sc.onload=function(){window.Kakao&&Kakao.init?ok():nx()};sc.onerror=function(){sc.remove();nx()};document.head.appendChild(sc)})()});return KKP}
 function agKeyBox(){var ad=me&&me.role==='admin',hk=!!company.kakaoKey;return '<div class="agkb"><b>'+(hk?'💬 카톡 카드를 그림만 보이게 하려면 카카오 틀 번호를 넣어 주세요':'💬 카톡 버튼으로 보내려면 카카오 키가 한 번 필요해요')+'</b>'+(ad?'<div class="agpc"><input id="f-agkk" placeholder="카카오 JavaScript 키 붙여 넣기" value="'+esc(company.kakaoKey||'')+'"><button type="button" class="btn sm pri" id="b-agkk">저장</button></div><div class="agpc"><input id="f-agkt" inputmode="numeric" placeholder="메시지 틀 번호 (숫자, 그림만 카드)" value="'+esc(company.kakaoTpl||'')+'"><button type="button" class="btn sm pri" id="b-agkt">저장</button></div><small>키는 카카오 개발자 사이트 앱의 JavaScript 키, 틀 번호는 도구 → 메시지 템플릿에서 만든 틀의 번호예요. 한 번 넣으면 모든 직원이 써요. 틀 번호가 없으면 예전처럼 제목·버튼이 붙은 카드로 가요.</small>':'<small>전체 관리자에게 카카오 키를 넣어 달라고 해 주세요.</small>')+'</div>'}
-function kkShowBox(){return AGB.kk||(me&&me.role==='admin'&&company.kakaoKey&&!company.kakaoTpl)}
+function kkShowBox(){return AGB.kk||(me&&me.role==='admin'&&!company.kakaoKey)}
 function kkRe(){if($('#ov-prp')&&$('#ov-prp').classList.contains('on'))renderPr();else renderAgr()}
 /* 그림만 카드 (2026-12-23 재식 님): 카카오 개발자 사이트에서 만든 틀(피드, 그림 ${IMG}·링크 ?t=${T}, 제목·버튼 끔)로 보냄 */
 function kkSend(img,a,def){var t=String(company.kakaoTpl||'').trim();if(t&&Kakao.Share.sendCustom){Kakao.Share.sendCustom({templateId:+t,templateArgs:{IMG:img,T:a.token}});return}Kakao.Share.sendDefault(def)}
@@ -3169,7 +3169,7 @@ function fireLeaf(d,lite){
    +hd(3,'화재복구지원금','화재로 인한 피해 발생 시 '+hl('실손해액')+'을 일정 기준에 따라 '+hl('실비 보상'))+rc
    +ct+'<div class="fft">제작년월 : \'26.2월(Ver.3)</div></section>'}
 
-function docBell(c,gm,lite){
+function docBell(c,gm,lite,only){
   var d=bellD(c),A=awards(),F2=facts(),fx=function(i){return (F2[i]&&F2[i].n||'')+(F2[i]&&F2[i].u||'')};
   var cat=pcatOf(c)||'비상벨',P=pvP(cat,c.pvar),rb=!!P.x1,kindTxt=(P.kt||cat)+(d.kind&&!rb?'('+d.kind+')':'');
   if(P.leaf){if(lite===2&&ogsOf(cat,c.pvar))return docOrig(cat,1,c.pvar);return P.leaf(d,lite?1:0)}
@@ -3224,6 +3224,7 @@ function docBell(c,gm,lite){
       +'<div class="g"><div class="cd">'+cdH+'</div>'
       +'<p class="sgl">'+esc(d.dt)+' · '+esc(settings.co||'주식회사 에스원')+' · '+esc(d.dept)+' 담당 '+esc(d.name)+' '+esc(d.tel)+'</p></div>')
    +'</div>'+bellPn('에스원 · '+esc(kindTxt)+(gm?' 상품 안내서':' 제안서')+' (간편)','2')+'</section>';
+  if(only==='q')return p4;
   var lt=cat==='몰카점검'?spyLtr(c,gm):'';
   if(lite===2&&ogsOf(cat,c.pvar)){var og=docOrig(cat,1,c.pvar),k=og.indexOf('</section>')+10;return og.slice(0,k)+lt+og.slice(k)+(gm?'':p4)}
   if(lite===2)lite=0;
@@ -3474,7 +3475,7 @@ function facts(){var a=settings.facts;return (Array.isArray(a)&&a.length===5)?a:
 function nl(t){return esc(t).replace(/\n|\\n/g,'<br>')}
 function restoreCovForAccount(){var sv=lsGet('cr_cover',null);cov=Object.assign({},COVDEFAULT);if(me&&sv&&sv.uid===me.id)Object.assign(cov,sv);cov.on=true;cov.style='basic';cov.to='';cov.date=''}
 function covMail(){return (cov.email||(settings&&settings.mgrEmail)||'').trim()}
-function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({uid:me&&me.id,branch:curBr,tsel:cov.tsel,lite:cov.lite,prod:cov.prod,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel,email:cov.email,dept:cov.dept}))}catch(e){}}
+function saveCov(){try{localStorage.setItem('cr_cover',JSON.stringify({uid:me&&me.id,branch:curBr,tsel:cov.tsel,lite:cov.lite,prod:cov.prod,noGd:!!cov.noGd,on:cov.on,style:cov.style,intro:cov.intro,title:cov.title,en:cov.en,tag:cov.tag,name:cov.name,tel:cov.tel,email:cov.email,dept:cov.dept}))}catch(e){}}
 function brandBlock(){return '<img class="lg" src="'+LOGO+'" alt="에스원">'}
 function covT(c){var k=c&&pcatOf(c),P=k&&PCAT[k],auto=!cov.tsel&&(!cov.title||COVPRE.some(function(x){return x[0]===cov.title}));
   if(!auto)return {t:cov.title,en:cov.en,tag:cov.tag};
@@ -3508,7 +3509,8 @@ function covBar(){
   var b=$('#covbar');if(!b)return;
   var one=prevIds.length===1,hasE=prevIds.some(function(id){var c=contracts.find(function(x){return x.id===id});return c&&(c.erp||c.erpv||c.erpm)}),onE=prevIds.some(function(id){var c=contracts.find(function(x){return x.id===id});return c&&((c.erp&&c.erp.page)||(c.erpv&&c.erpv.page)||(c.erpm&&c.erpm.page))});
   var vx=prevIds.length&&vatDocEx(contracts.find(function(x){return x.id===prevIds[0]})||{});var vseg='<div class="seg pvvat" role="group" aria-label="견적서 금액 부가세"><span class="sl">금액</span><button type="button" data-pvvat="in" aria-pressed="'+String(!vx)+'">부가세 포함</button><button type="button" data-pvvat="ex" aria-pressed="'+String(!!vx)+'">부가세 별도</button></div>';var lvb=$('#pv-levelbar'),vm=$('#pv-vatm');if(lvb&&!vm){vm=document.createElement('div');vm.id='pv-vatm';lvb.insertAdjacentElement('afterend',vm)}if(vm)vm.innerHTML=prevIds.length?vseg:'';var px=$('#pv-xtra');if(px)px.innerHTML=vseg+(hasE?'<label class="ck"><input type="checkbox" id="cv-erp"'+(onE?' checked':'')+'>산출 내역 쪽</label>':'');
-  var pp=$('#pv-prodck');if(pp)pp.innerHTML='<label class="ck" title="양식 견적서 뒤에 상품 안내서를 붙입니다"><input type="checkbox" id="cv-prod"'+(cov.prod?' checked':'')+'>견적서 뒤에 안내서 붙이기</label>';
+  var c1=contracts.find(function(x){return x.id===prevIds[0]})||{},isPc=one&&(tpl==='pcat'||(tpl==='auto'&&pickTpl(c1)==='pcat'));
+  var pp=$('#pv-prodck');if(pp)pp.innerHTML=isPc?'<label class="ck" title="표지와 견적서 사이 상품 안내 쪽을 넣거나 뺍니다"><input type="checkbox" id="cv-gd"'+(cov.noGd?'':' checked')+'>상품 안내 쪽 넣기</label>':'<label class="ck" title="양식 견적서 뒤에 상품 안내서를 붙입니다"><input type="checkbox" id="cv-prod"'+(cov.prod?' checked':'')+'>견적서 뒤에 안내서 붙이기</label>';
   var c0=contracts.find(function(x){return x.id===prevIds[0]})||{},tAuto=!cov.tsel&&(!cov.title||COVPRE.some(function(x){return x[0]===cov.title}));
   b.innerHTML='<div class="cvd"><button type="button" class="pvfold" id="pv-fold-cover" data-pvfold="cover" aria-expanded="false" aria-controls="pv-panel-cover">🖼 표지 설정 <span class="pvarr" aria-hidden="true">▾</span></button>'
    +'<div class="pvr2" id="pv-panel-cover"><span class="pvl">🖼 표지</span><div class="cvg c1"><label class="ck"><input type="checkbox" id="cv-on"'+(cov.on?' checked':'')+'>표지 넣기</label>'
@@ -3544,6 +3546,7 @@ function docOne(c,k){{
   if(k==='raise')return (cov.on?pvMark(docCover(c),'cv'):'')+intro+pvMark(raiseLetter(c,false),'tpl')+pvMark(cov.prod&&leafCat(pcatOf(c))?(covLv()===2&&ogsOf(pcatOf(c),c.pvar)?docOrig(pcatOf(c),1,c.pvar):docGuide(pcatOf(c),covLv(),c.pvar,c)):'','pd');
   if(k==='pcat'){
     var proposal=docBell(c,0,covLv()),cut=proposal.indexOf('</section>')+10;
+    if(cov.noGd&&cut>=10){var pc0=cov.style==='product';return (cov.on?pvMark(pc0?proposal.slice(0,cut):docCover(c),'cv'):'')+intro+pvMark(docBell(c,0,0,'q'),'tpl')+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m')}
     if(cut<10)return proposal+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');
     var productCover=cov.style==='product',front=productCover?proposal.slice(0,cut):docCover(c),body=covLv()===2&&ogsOf(pcatOf(c),c.pvar)&&(!productCover||!cov.on)?proposal:proposal.slice(cut);
     return (cov.on?pvMark(front,'cv'):'')+intro+pvMark(body,'pd')+guideContractHtml(c)+docErp(c,'prop',1)+docErp(c,'prop')+docErp(c,'prop','m');
@@ -4070,6 +4073,7 @@ document.addEventListener('change',function(e){
   if(t.id==='fTag'){fTag=t.value;render()}
   if(t.id==='cv-on'){cov.on=t.checked;saveCov();renderPrev();return}
   if(t.id==='cv-intro'){cov.intro=t.checked;saveCov();renderPrev();return}
+  if(t.id==='cv-gd'){cov.noGd=!t.checked;saveCov();renderPrev();pvSave();toast(t.checked?'상품 안내 쪽을 넣었어요':'표지와 견적서만 보내요');return}
   if(t.id==='cv-prod'){cov.prod=t.checked;saveCov();renderPrev();if(t.checked&&!$('#prev-body [data-pv-page="pd"]'))toast('첨부할 상품 안내서가 없어요. 제안 상품을 먼저 선택해 주세요.');return}
   if(t.id==='cv-erp'){prevIds.forEach(function(id){var c=contracts.find(function(x){return x.id===id});if(c&&(c.erp||c.erpv||c.erpm)){[c.erp,c.erpv,c.erpm].forEach(function(x){if(x)x.page=t.checked?1:0});put(c)}});renderPrev();return}
   if(t.id==='f-pfile'){pdUpload(t.files);t.value='';return}
