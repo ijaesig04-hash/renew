@@ -36,7 +36,7 @@ td.n{font-weight:800}td.up{color:#e3122b;font-weight:800}td.dn{color:#2f6bff;fon
 .sig{margin-top:18px;text-align:center;font-weight:800;font-size:16px;letter-spacing:1px}
 .sig small{display:block;font-weight:600;font-size:13px;color:#5b6474;letter-spacing:0;margin-top:4px}
 .box{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(20,40,80,.08);padding:18px 18px 20px;margin-top:14px}
-.box h2{margin:0 0 4px;font-size:17px}.box p{margin:0 0 12px;font-size:13.5px;color:#5b6474;line-height:1.55}
+.box h2{margin:0 0 4px;font-size:17px}.dvw{padding:14px 10px 16px}.dvw h2,.dvw>p{padding:0 6px}.dpg{display:block;margin:10px 0;border:1px solid #dfe5ee;border-radius:6px;overflow:hidden;background:#fff}.dpg img{display:block;width:100%;height:auto}.dpdf{display:block;text-align:center;margin:12px 6px 0;padding:12px;border-radius:10px;background:#0a4ea2;color:#fff;font-weight:800;text-decoration:none}.derr{color:#c0392b;font-weight:700}.box p{margin:0 0 12px;font-size:13.5px;color:#5b6474;line-height:1.55}
 .fl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:#5b6474;font-weight:700}
 .fl input,.fl textarea{font:inherit;font-size:16px;padding:11px 12px;border:1px solid #cfd6e2;border-radius:10px;color:#1a2233;font-weight:500}
 .fl textarea{min-height:64px;resize:vertical}
@@ -115,6 +115,10 @@ function letter(i){var s0=vx(i,i.s0),s1=vx(i,i.s1),d=s1-s0,p=s0?Math.round(d/s0*
    +'<div class="vat">(단위: 원 · 부가가치세 '+(pub(i)?'포함':'별도')+')</div>'
    +tl(i,['3','내용을 확인하시고 아래에서 <b>동의 여부</b>를 눌러 주시기 바랍니다. 궁금한 점은 담당자에게 연락 부탁드립니다.'])}
 function jo(w){var ch=String(w||'').trim().slice(-1),cd=ch.charCodeAt(0);if(cd>=0xAC00&&cd<=0xD7A3)return (cd-0xAC00)%28?'을':'를';return /[013678LMNlmn]$/.test(ch)?'을':'를'}
+/* 견적서 그대로 (2026-12-24 재식 님): 앱 미리보기에서 보낸 링크는 그 견적서 쪽 그림을 보여 줌 */
+function docP(i){var d=i.doc||{},n=Math.min(+d.n||0,40),base=SB_URL+'/storage/v1/object/public/proposals/'+tok+'/',h='';for(var k=1;k<=n;k++){var u=base+String(k).padStart(2,'0')+'.jpg';h+='<a class="dpg" href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="'+k+'쪽" loading="'+(k<3?'eager':'lazy')+'" onerror="docErr()"></a>'}
+  return '<div class="box dvw"><h2>📄 '+esc(d.name||'견적서')+'</h2><p>'+esc(i.to||'')+' 고객님께 보내 드리는 '+esc(d.name||'견적서')+'예요. 쪽을 누르면 크게 보여요.</p>'+h+(d.pdf?'<a class="dpdf" href="'+base+'doc.pdf" download="'+esc(d.file||'견적서.pdf')+'">📥 PDF 파일로 받기</a>':'')+'</div>'}
+function docErr(){if(window.__de)return;window.__de=1;var w=document.querySelector('.dvw');if(w)w.insertAdjacentHTML('beforeend','<p class="derr">견적서 그림을 불러오지 못했어요. 잠시 뒤 다시 열거나 담당자에게 연락 주세요.</p>')}
 function letterP(i){var pr=esc(i.prod||'보안 서비스');
   return hd(i,pr+' 제안 안내 件')
    +'<li><span>2.</span><span>「'+pr+'」'+jo(i.prod||'보안 서비스')+' 아래와 같이 소개해 드리니 검토하여 주시기 바랍니다.</span></li></ol>'
@@ -123,18 +127,18 @@ function letterP(i){var pr=esc(i.prod||'보안 서비스');
    +((i.h&&i.h.length)||i.ld?'<div class="hl">'+esc((i.h||[]).join(' '))+(i.ld?'<small>'+esc(i.ld)+'</small>':'')+'</div>':'')
    +(i.pts&&i.pts.length?'<div class="pt">'+i.pts.map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div>':'')
    +tl(i,['2','견적이 궁금하시면 아래에서 <b>「네, 견적 받아 볼게요」</b>를 눌러 주세요. 담당자가 확인하는 대로 연락드려 고객님께 맞춘 견적서를 보내 드리겠습니다.'])}
-function formP(){return '<div class="box" id="fb"><h2>견적을 받아 보시겠어요?</h2><p>누르시면 담당자에게 바로 전달돼요. 비용이 들거나 계약되는 것이 아니에요.</p>'
+function formP(){var dc=!!(D.info||{}).doc;return '<div class="box" id="fb"><h2>'+(dc?'이 견적으로 상담 받아 보시겠어요?':'견적을 받아 보시겠어요?')+'</h2><p>누르시면 담당자에게 바로 전달돼요. 비용이 들거나 계약되는 것이 아니에요.</p>'
    +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 홍길동"></label>'
    +'<label class="fl">연락받으실 시간 · 의견 (선택)<textarea id="nt" maxlength="300" placeholder="예: 평일 오후에 연락 주세요"></textarea></label>'
-   +'<div class="bt"><button type="button" class="y" data-a="agree">✅ 네, 견적 받아 볼게요</button><button type="button" class="n" data-a="disagree">괜찮습니다</button></div></div>'}
-function resultP(){var ok=D.ans==='agree';return '<div class="box"><div class="done"><div class="ic">'+(ok?'🙋':'📝')+'</div><h2>'+(ok?'견적 요청을 전달했습니다':'괜찮다고 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+'<br>'+(ok?'담당자가 곧 연락드려 견적서를 보내 드리겠습니다.':'관심 가져 주셔서 감사합니다.')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
+   +'<div class="bt"><button type="button" class="y" data-a="agree">'+(dc?'✅ 네, 상담 받아 볼게요':'✅ 네, 견적 받아 볼게요')+'</button><button type="button" class="n" data-a="disagree">괜찮습니다</button></div></div>'}
+function resultP(){var ok=D.ans==='agree',dc=!!(D.info||{}).doc;return '<div class="box"><div class="done"><div class="ic">'+(ok?'🙋':'📝')+'</div><h2>'+(ok?(dc?'상담 요청을 전달했습니다':'견적 요청을 전달했습니다'):'괜찮다고 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+'<br>'+(ok?(dc?'담당자가 곧 연락드리겠습니다.':'담당자가 곧 연락드려 견적서를 보내 드리겠습니다.'):'관심 가져 주셔서 감사합니다.')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
 function safe(i){return '<div class="safe">🔒 로그인이나 개인정보 입력 없이 편하게 보실 수 있는 안내문이에요.<br>궁금하신 점은 담당자'+(i.tel?' ('+esc(i.tel)+')':'')+' 또는 에스원 대표전화 <a href="tel:15883112">1588-3112</a>로 언제든 문의해 주세요.</div>'}
 function form(){return '<div class="box" id="fb"><h2>동의 여부를 눌러 주세요</h2><p>누르시면 담당자에게 바로 전달돼요.</p>'
    +'<label class="fl">확인하신 분 성함 (선택)<input id="nm" maxlength="40" autocomplete="name" placeholder="예: 홍길동"></label>'
    +'<label class="fl">의견 (선택)<textarea id="nt" maxlength="300" placeholder="전하실 말씀이 있으면 적어 주세요"></textarea></label>'
    +'<div class="bt"><button type="button" class="y" data-a="agree">✅ 동의합니다</button><button type="button" class="n" data-a="disagree">동의하지 않습니다</button></div></div>'}
 function result(){var ok=D.ans==='agree';return '<div class="box"><div class="done"><div class="ic">'+(ok?'✅':'📝')+'</div><h2>'+(ok?'동의해 주셔서 감사합니다':'동의하지 않음으로 전달했습니다')+'</h2><div class="t">'+esc(when(D.ans_at))+(D.ans_name?' · '+esc(D.ans_name):'')+(ok?'<br>담당자에게 전달되었습니다.':'')+'</div><button type="button" class="chg" id="chg">선택 바꾸기</button></div></div>'}
-function draw(edit){var P=(D.info||{}).kind==='P';document.title=(P?((D.info||{}).prod||'보안 서비스')+' 제안 안내':'서비스료 조정 안내')+' · 에스원';app.innerHTML=safe(D.info||{})+(P?letterP(D.info||{}):letter(D.info||{}))+(D.ans&&!edit?(P?resultP():result()):(P?formP():form()))+'<div class="ft">이 화면은 받으신 고객님 전용 안내입니다.<br>(주)에스원 · Security No.1</div>'}
+function draw(edit){var P=(D.info||{}).kind==='P';document.title=(P?((D.info||{}).prod||'보안 서비스')+' 제안 안내':'서비스료 조정 안내')+' · 에스원';app.innerHTML=safe(D.info||{})+(P?((D.info||{}).doc?docP(D.info||{}):letterP(D.info||{})):letter(D.info||{}))+(D.ans&&!edit?(P?resultP():result()):(P?formP():form()))+'<div class="ft">이 화면은 받으신 고객님 전용 안내입니다.<br>(주)에스원 · Security No.1</div>'}
 app.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;
   if(b.id==='chg'){draw(true);document.getElementById('fb').scrollIntoView({behavior:'smooth'});return}
   var a=b.dataset.a;if(!a||busy)return;busy=true;app.querySelectorAll('.bt button').forEach(function(x){x.disabled=true});
