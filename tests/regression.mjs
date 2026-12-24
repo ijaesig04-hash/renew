@@ -152,15 +152,15 @@ check('Previous quote amounts require confirmation and actual submission remains
  const historyPanel=section('function recBox(c){','function renderRec(cid){');
  check('Removed duplicate new quote and summary controls from customer stage',!html.includes('b-nq2')&&!html.includes('quote-base-edit')&&!html.includes('data-qbase')&&!historyPanel.includes('지금 계약')&&!historyPanel.includes('class="rsum"'));
  check('All three history tabs and record body remain',["견적 제출 이력","계약 변경 이력","수정 기록",'id="rbody"'].every(x=>historyPanel.includes(x))&&html.includes('if(recTab===\'q\')b.innerHTML=qTable(cid)'));
- check('Existing baseline still auto-populates amount tab and cannot be overwritten by a draft',html.includes('if(id&&quoteBase(id)!=null)b0=Object.assign({},b0,{svc:quoteBase(id)})')&&html.includes('if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}'));
+ check('Existing baseline still auto-populates amount tab and cannot be overwritten by a draft',html.includes('if(id&&quoteBase(id)!=null&&!(ov&&ov.base))b0=Object.assign({},b0,{svc:quoteBase(id)})')&&html.includes('if(old&&!chg){c.quoteBase=quoteBase(old.id);c.base=old.base||c.base}'));
  check('Automatic draft setup preserves confirmed base and no separate submission prompt',html.includes("var confirmed=k==='svc'?quoteBase(editId):null")&&html.includes('function newQ(){if(!editId)return;NQS=0;')&&!html.includes("if(NQS){NQS=0;var nq=c;"));
 
  
  const agShare=section('async function agKk(c,a){','function agVn('),prShare=section('async function prKk(c,a){',"document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-prg]");
  const capture=new Function('source','token',"var company={kakaoKey:'test'},AGURL='https://example.com/agree.html',calls=[],Kakao={isInitialized(){return true},Share:{sendDefault(p){calls.push(p)}}};function kkLoad(){return Promise.resolve()}function kkSend(i,a,d){Kakao.Share.sendDefault(d)}function prCard(){return AGURL.replace(/agree\.html$/,'og/card/base.png')}function agCn4(){return ''}function recipientName(n){return n}function toast(m){throw Error(m)};return (async function(){"+'eval(source); await (typeof agKk===\'function\'?agKk:prKk)({name:\'학교\'},{token:token,info:{prod:\'비상벨\'}});return calls[0]})()');
  const ac=await capture(agShare,'a123'),pc=await capture(prShare,'p123');
- check('Formal consent share message and short button',ac.content.title==='서비스료 조정 안내'&&ac.content.description==='주식회사 에스원'&&ac.buttons[0].title==='공문 보기');
- check('Formal product share message remains distinct',pc.content.title==='비상벨 제안서'&&pc.content.description==='주식회사 에스원'&&pc.buttons[0].title==='제안서 보기');
+ check('Formal consent share message and short button',ac.content.title==='서비스료 조정 안내'&&!ac.content.description&&ac.buttons[0].title==='공문 보기');
+ check('Formal product share message remains distinct',pc.content.title==='비상벨 제안서'&&!pc.content.description&&pc.buttons[0].title==='제안서 보기');
  check('Consent and product links retain exact customer token',ac.buttons[0].link.mobileWebUrl.endsWith('?t=a123')&&pc.buttons[0].link.mobileWebUrl.endsWith('?t=p123')&&ac.content.link.webUrl===ac.buttons[0].link.webUrl);
 
  
