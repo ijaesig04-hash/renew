@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225113000">
+<meta name="renew-ver" content="20261225124000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -3529,7 +3529,7 @@ function covBar(){
    +'<label>소속<input id="cv-dept" value="'+esc(cov.dept||covDept())+'"></label>'
    +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(covMail())+'" placeholder="제안서에 들어가요"></label></div></div></div>';pvFoldSync();simplePreviewChecks();pvTabs()}
 /* 미리보기 설정을 큰 탭으로 (2026-12-25 재식 님 '번잡하고 질서가 없어'): 쪽 구성 · 견적서 · 상품 · 표지 · 받는 곳. 탭을 누르면 그 종류만 보이고, 쪽 구성에서 체크하면 그 쪽으로 이동, 모두 넣기는 첫 쪽(표지)으로 */
-var PVSHUT=true,PVT=(function(){try{return localStorage.getItem('cr_pvt')||'pg'}catch(e){return 'pg'}})(),PVTS=[['pg','📑','쪽 구성'],['tpl','📄','견적서'],['prod','🎁','상품'],['cov','🖼','표지'],['to','👤','받는 곳']];
+var PVSHUT=true,PVT=(function(){try{return localStorage.getItem('cr_pvt')||'pg'}catch(e){return 'pg'}})(),PVTS=[['pg','📑','쪽 구성'],['cov','🖼','표지'],['tpl','📄','견적서'],['prod','🎁','상품'],['to','👤','받는 곳']];
 var PVPX=[['cv-on','🖼 표지'],['cv-intro','🏢 회사 소개'],['cv-gd','🎁 상품 안내 쪽'],['cv-prod','🎁 상품 안내서 붙이기'],['cv-erp','🧾 산출 내역']];
 function pvTabs(){var ov=$('#ov-prev'),set=$('#ov-prev .pvset'),top=$('#pvtop');if(!ov||!set||!top)return;ov.classList.add('pvtabbed');
   var bar=$('#pvtabs');if(!bar){bar=document.createElement('div');bar.id='pvtabs';bar.className='pvtabs';bar.setAttribute('role','tablist');set.parentNode.insertBefore(bar,set)}
