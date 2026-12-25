@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225104000">
+<meta name="renew-ver" content="20261225112000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -3527,7 +3527,26 @@ function covBar(){
    +'<label>담당자<input id="cv-name" list="plist" autocomplete="off" value="'+esc(cov.name)+'" placeholder="이름만 치면 자동">'+pList()+'</label>'
    +'<label>연락처<input id="cv-tel" data-tel inputmode="tel" value="'+esc(cov.tel)+'"></label>'
    +'<label>소속<input id="cv-dept" value="'+esc(cov.dept||covDept())+'"></label>'
-   +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(covMail())+'" placeholder="제안서에 들어가요"></label></div></div></div>';pvFoldSync();simplePreviewChecks()}
+   +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(covMail())+'" placeholder="제안서에 들어가요"></label></div></div></div>';pvFoldSync();simplePreviewChecks();pvTabs()}
+/* 미리보기 설정을 큰 탭으로 (2026-12-25 재식 님 '번잡하고 질서가 없어'): 쪽 구성 · 견적서 · 상품 · 표지 · 받는 곳. 탭을 누르면 그 종류만 보이고, 쪽 구성에서 체크하면 그 쪽으로 이동, 모두 넣기는 첫 쪽(표지)으로 */
+var PVT=(function(){try{return localStorage.getItem('cr_pvt')||'pg'}catch(e){return 'pg'}})(),PVTS=[['pg','📑','쪽 구성'],['tpl','📄','견적서'],['prod','🎁','상품'],['cov','🖼','표지'],['to','👤','받는 곳']];
+var PVPX=[['cv-on','🖼 표지'],['cv-intro','🏢 회사 소개'],['cv-gd','🎁 상품 안내 쪽'],['cv-prod','🎁 상품 안내서 붙이기'],['cv-erp','🧾 산출 내역']];
+function pvTabs(){var ov=$('#ov-prev'),set=$('#ov-prev .pvset'),top=$('#pvtop');if(!ov||!set||!top)return;ov.classList.add('pvtabbed');
+  var bar=$('#pvtabs');if(!bar){bar=document.createElement('div');bar.id='pvtabs';bar.className='pvtabs';bar.setAttribute('role','tablist');set.parentNode.insertBefore(bar,set)}
+  bar.innerHTML=PVTS.map(function(t){return '<button type="button" role="tab" data-pvt-go="'+t[0]+'" aria-selected="'+String(PVT===t[0])+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('');
+  var pg=$('#pvp-pg');if(!pg){pg=document.createElement('div');pg.id='pvp-pg';pg.className='pvpg';set.insertBefore(pg,set.firstChild)}
+  var lv=$('#pv-levelbar'),pb=$('#pbar');if(lv&&pb&&lv.parentNode!==set)pb.insertAdjacentElement('afterend',lv);
+  [['pvp-pg','pg'],['pvr-tpl','tpl'],['pbar','prod'],['pv-levelbar','prod'],['covbar','cov'],['covbar2','to']].forEach(function(x){var e=$('#'+x[0]);if(e)e.dataset.pvt=x[1]});
+  var L=PVPX.filter(function(x){return $('#'+x[0])});
+  L.forEach(function(x){var r=$('#'+x[0]),lb=r&&r.closest('label');if(lb)lb.classList.add('pvdup')});
+  pg.innerHTML='<div class="pvpgl">'+L.map(function(x){var r=$('#'+x[0]);return '<label class="pvpk'+(r.checked?' on':'')+'"><input type="checkbox" data-pvpx="'+x[0]+'"'+(r.checked?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div><button type="button" class="btn pvall" data-pvall="1"'+(L.every(function(x){return $('#'+x[0]).checked})?' disabled':'')+'>✅ 모두 넣기</button><small class="pvpgh">체크하면 그 쪽으로 이동해요</small>';
+  ov.dataset.pvt=PVT}
+function pvTabGo(k){PVT=k;try{localStorage.setItem('cr_pvt',k)}catch(e){}pvTabs();var m={tpl:'tpl',prod:'pd',cov:'cv'}[k];if(m){var g=PVGO={k:m,at:Date.now()};setTimeout(function(){if(PVGO===g)pvGo()},60)}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pvt-go],[data-pvall]');if(!b||!b.closest('#ov-prev'))return;
+  if(b.dataset.pvtGo){pvTabGo(b.dataset.pvtGo);return}
+  PVPX.forEach(function(x){var r=$('#'+x[0]);if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
+  var g=PVGO={k:cov.on?'cv':'tpl',at:Date.now()};setTimeout(function(){if(PVGO===g)pvGo()},120);setTimeout(function(){if(PVGO===g)pvGo()},700);setTimeout(pvTabs,0);toast('모든 쪽을 넣었어요')});
+document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.pvpx)return;var r=$('#'+t.dataset.pvpx);if(r&&r.checked!==t.checked){r.checked=t.checked;r.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(pvTabs,0)});
 var CVMAP={'cv-title':'title','cv-to':'to','cv-date':'date','cv-name':'name','cv-tel':'tel','cv-dept':'dept','cv-email':'email'};
 function covDept(){var b=brName(curBr);return '에스원 '+(b||'')}
 function docIntro(c){
@@ -3587,7 +3606,7 @@ async function printDocs(){toast('인쇄 준비 중…');var body;try{body=await
   var pids=prevIds.slice();setTimeout(function(){subRec(pids,'pdf','인쇄','견적서 인쇄','인쇄한 견적서를')},1500)}
 /* 2026-12-19: 각 추가 페이지 체크 시 그 페이지로 이동. 해제 시 강제 이동하지 않음. */
 var PVGO=null;
-var PVCHECK={'cv-on':'cv','cv-intro':'intro','cv-prod':'pd','cv-erp':'erp'};
+var PVCHECK={'cv-on':'cv','cv-intro':'intro','cv-prod':'pd','cv-gd':'pd','cv-erp':'erp'};
 ['click','change','input'].forEach(function(ev){document.addEventListener(ev,function(e){
   var t=e.target;if(!t||!t.closest||!t.closest('#ov-prev')||t.closest('[data-pvfold]'))return;
   var ck=PVCHECK[t.id],k=null;
@@ -4589,5 +4608,68 @@ var vb=document.getElementById('b-reload');if(vb)vb.title='최신 버전으로 �
  #ov-prev .pvz #b-zf{border-radius:7px!important;margin-left:6px!important}
 }
 tr.qrw{cursor:pointer;-webkit-tap-highlight-color:rgba(37,99,235,.15)}tr.qrw:hover td{background:#f3f7ff}tr.qrw:active td{background:#e4edff}
+</style><style id="pv-tabs">
+/* 미리보기 설정 큰 탭 (2026-12-25) — 이 칸이 맨 끝이라 앞의 배치 규칙보다 우선 */
+#ov-prev.pvtabbed .pvtop{display:flex!important;flex-direction:column}
+#ov-prev.pvtabbed .pvtop>*{grid-area:auto!important}
+#ov-prev.pvtabbed .simplepreview .simplepvrow:nth-child(2){display:none!important}
+#ov-prev.pvtabbed #pv-vatm{display:none!important}
+#ov-prev.pvtabbed .pvtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 12px 0;border-bottom:2px solid #2447c8;background:#fff;flex:none}
+#ov-prev.pvtabbed .pvtabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 4px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:#f3f5fa;color:#3b4560;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;min-width:0}
+#ov-prev.pvtabbed .pvtabs button i{font-style:normal}
+#ov-prev.pvtabbed .pvtabs button[aria-selected=true]{background:#2447c8;border-color:#2447c8;color:#fff}
+#ov-prev.pvtabbed .pvset,#ov-prev.pvtabbed .pvset[hidden]{display:block!important;max-height:30vh!important;max-height:30dvh!important;overflow-y:auto!important;overscroll-behavior:contain;flex:none;background:#fff;border-bottom:1px solid var(--line)}
+#ov-prev.pvtabbed .pvset>[data-pvt]{display:none!important}
+#ov-prev.pvtabbed[data-pvt=pg] .pvset>[data-pvt=pg],#ov-prev.pvtabbed[data-pvt=tpl] .pvset>[data-pvt=tpl],#ov-prev.pvtabbed[data-pvt=prod] .pvset>[data-pvt=prod],#ov-prev.pvtabbed[data-pvt=cov] .pvset>[data-pvt=cov],#ov-prev.pvtabbed[data-pvt=to] .pvset>[data-pvt=to]{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px!important;border:0!important;margin:0!important;width:auto!important}
+#ov-prev.pvtabbed .pvset .pvl,#ov-prev.pvtabbed .pvset .pvfold,#ov-prev.pvtabbed .pvset .pvdup{display:none!important}
+#ov-prev.pvtabbed .pvset .cvd,#ov-prev.pvtabbed .pvset .pvr2,#ov-prev.pvtabbed .pvset .pvr2[hidden]{display:block!important;width:100%;padding:0!important;margin:0!important;border:0!important}
+#ov-prev.pvtabbed .pvset .cvg{display:grid!important;gap:8px 10px;width:100%}
+#ov-prev.pvtabbed .pvset .cvg.c1{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ov-prev.pvtabbed .pvset .cvg.c2{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ov-prev.pvtabbed .pvset .cvg label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;min-width:0}
+#ov-prev.pvtabbed .pvset .cvg input,#ov-prev.pvtabbed .pvset .cvg select{width:100%;min-width:0;box-sizing:border-box}
+#ov-prev.pvtabbed #pbar .pcl{flex:1 1 260px;min-width:0}
+#ov-prev.pvtabbed #pbar .pcl select{width:100%}
+#ov-prev.pvtabbed #pv-levelbar{gap:8px}
+#ov-prev.pvtabbed #pvr-tpl #tplseg{flex:1 1 100%;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;border:0;background:none}
+#ov-prev.pvtabbed #pvr-tpl #tplseg button{border:1px solid var(--line);border-radius:8px;min-height:36px;padding:4px 6px;font-size:13px;line-height:1.2}
+#ov-prev.pvtabbed #pvr-tpl #tplseg button[aria-pressed=true]{background:#2447c8;border-color:#2447c8;color:#fff}
+#ov-prev.pvtabbed #pvr-tpl #pv-xtra{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0!important;width:auto!important}
+#ov-prev.pvtabbed .pvpg{align-items:center}
+#ov-prev.pvtabbed .pvpgl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;flex:1 1 520px;min-width:0}
+#ov-prev.pvtabbed .pvpk{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:#f8f9fc;font-size:14.5px;font-weight:700;cursor:pointer;min-width:0}
+#ov-prev.pvtabbed .pvpk input{width:20px;height:20px;flex:none;margin:0}
+#ov-prev.pvtabbed .pvpk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ov-prev.pvtabbed .pvpk.on{border-color:#2447c8;background:#eef2ff;color:#1a3aa8}
+#ov-prev.pvtabbed .pvall{min-height:42px;padding:6px 16px;font-weight:800;flex:none}
+#ov-prev.pvtabbed .pvpgh{flex:1 1 100%;color:var(--mut);font-size:12px}
+@media(max-width:700px),(pointer:coarse){
+ #ov-prev.pvtabbed .pvtabs{gap:3px;padding:6px 6px 0}
+ #ov-prev.pvtabbed .pvtabs button{flex-direction:column;gap:0;min-height:46px;font-size:12px;padding:4px 2px}
+ #ov-prev.pvtabbed .pvtabs button i{font-size:16px;line-height:1.2}
+ #ov-prev.pvtabbed .pvset,#ov-prev.pvtabbed .pvset[hidden]{max-height:34vh!important;max-height:34dvh!important}
+ #ov-prev.pvtabbed .pvset .cvg.c1,#ov-prev.pvtabbed .pvset .cvg.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ov-prev.pvtabbed .pvset .cvg input,#ov-prev.pvtabbed .pvset .cvg select{font-size:16px}
+ #ov-prev.pvtabbed .pvpgl{grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:100%}
+ #ov-prev.pvtabbed .pvpk{font-size:14px;padding:6px 8px}
+ #ov-prev.pvtabbed .pvall{flex:1 1 100%}
+ #ov-prev.pvtabbed #pvr-tpl #tplseg{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #ov-prev.pvtabbed .pvpk:last-child:nth-child(odd){grid-column:1/-1}
+ #ov-prev.pvtabbed .pvset .cvg.c1>label:nth-child(4){grid-column:1/-1}
+ #ov-prev.pvtabbed .simplepreview{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important;align-items:center;padding:4px 8px!important}
+ #ov-prev.pvtabbed .simplepreview .simpletrail{gap:2px!important;margin:0!important;min-width:0;grid-column:1!important;grid-row:1!important}
+ #ov-prev.pvtabbed .simplepreview .simplepvrow:nth-child(3){grid-column:2!important;grid-row:1!important;width:auto!important;display:flex!important}
+ #ov-prev.pvtabbed[data-pvt=prod] #pv-levelbar{display:flex!important;width:100%}
+ #ov-prev.pvtabbed #pv-levelbar .seg{flex:1}
+ #ov-prev.pvtabbed .simplepreview .simpletrail>*{font-size:11px!important;padding:4px 3px!important;min-height:0!important;white-space:nowrap}
+ #ov-prev.pvtabbed .simplepreview .simplepvrow:nth-child(3){margin:0!important;gap:0!important}
+ #ov-prev.pvtabbed .simplepreview .simplepvrow:nth-child(3)>span{display:none!important}
+ #ov-prev.pvtabbed .simplepreview .simplepvrow:nth-child(3) .btn{min-height:32px;padding:4px 8px;font-size:12.5px;white-space:nowrap}
+}
+@media(min-width:701px) and (pointer:fine){
+#ov-prev.pvtabbed[data-pvt=prod] .pvset{display:flex!important;flex-wrap:nowrap;align-items:center}
+#ov-prev.pvtabbed[data-pvt=prod] #pbar{flex:0 1 460px;padding-right:0!important}
+#ov-prev.pvtabbed[data-pvt=prod] #pv-levelbar{flex:1 1 auto;flex-direction:row!important;justify-content:flex-end;align-items:center;padding:10px 12px!important}
+#ov-prev.pvtabbed[data-pvt=prod] #pv-levelbar .seg{width:auto!important;min-width:300px}}
 </style></body>
 </html>
