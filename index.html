@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225102000">
+<meta name="renew-ver" content="20261225104000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -629,7 +629,7 @@ details .grid{padding-bottom:14px}
 </div></div>
 <div class="ov" id="ov-pd"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-pd"><div class="mh"><h2 id="t-pd">상품</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="pd-body"></div></div></div>
 <div class="ov" id="ov-doc"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-doc"><div class="mh"><h2 id="t-doc">서류</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="doc-body"></div></div></div>
-<div class="ov" id="ov-share"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-share"><div class="mh"><h2 id="t-share">견적서 바로 보내기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="share-body"></div><div class="mf shf" id="share-foot" hidden><button class="btn big shm" id="b-shmail">📧 메일 쓰기</button><button class="btn big" id="b-shgo">📤 톡·문자로 보내기</button><button class="btn" id="b-shsms">문자로 글만</button><button class="btn" id="b-shcopy">메시지 복사</button></div></div></div>
+<div class="ov" id="ov-share"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-share"><div class="mh"><h2 id="t-share">견적서 바로 보내기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="share-body"></div><div class="mf shf" id="share-foot" hidden><button class="btn big shm" id="b-shmail">📧 메일 쓰기</button><button class="btn big" id="b-shgo">💬 카톡 카드로 보내기</button><button class="btn" id="b-shsms">📱 문자로 링크</button><button class="btn" id="b-shcopy">메시지 복사</button></div></div></div>
 <div class="ov" id="ov-rep"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-rep"><div class="mh"><h2 id="t-rep">견적 업무 보고서</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="rep-body"></div><div class="mf"><span class="sp"></span><button class="btn pri shm0" id="b-rpdf">💾 보고서 PDF 저장</button></div></div></div>
 <div class="ov" id="ov-cof"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-cof"><div class="mh"><h2 id="t-cof">서약서 · 각서 만들기</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="cof-body"></div><div class="mf"><span class="sp"></span><button class="btn" id="b-cofopen">🖨 열어 보기 · 인쇄</button><button class="btn pri" id="b-cofsave">💾 PDF 저장</button></div></div></div>
 <div class="ov" id="ov-sub"><div class="md subm" role="dialog" aria-modal="true" aria-labelledby="t-sub"><div class="mh"><h2 id="t-sub">고객에게 실제로 제출했나요?</h2></div><div class="mb" id="sub-body"></div><div class="mf subf"><button class="btn" id="b-subno">아니요 (연습 · 미리보기)</button><button class="btn pri" id="b-subok">✅ 네, 제출했어요 · 이력에 남기기</button></div></div></div>
@@ -1617,11 +1617,13 @@ document.addEventListener('click',async function(e){var t=e.target.closest&&e.ta
   if(!String(c.ctel||'').replace(/[^0-9]/g,'')){put(Object.assign({},c,{ctel:telFmt(n)})).catch(function(){})}
   var body=t.dataset.smsk==='pr'?prMsg(c,a):agMsg(c,a);window.__lastSms=smsHref(n,body);location.href=window.__lastSms;
   if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1))toast('문자 앱은 휴대폰에서 열려요. PC에서는 📋 문구 복사를 써 주세요',5000)});
-function prMsg(c,a){var i=a.info||{},nm=prNm(c,i);
+function prMsg(c,a){var i=a.info||{},nm=prNm(c,i),dk=prDocK(a);
+  if(dk)return '안녕하세요, '+nm+'.\n에스원 '+(i.br||'')+' 담당 '+(i.mgr||'')+'입니다.\n늘 에스원을 믿고 이용해 주셔서 진심으로 감사드립니다.\n\n「'+i.doc.name+'」'+(dk==='notice'?'을':'를')+' 보내 드립니다. 편하실 때 한번 살펴봐 주세요.\n'+AGURL+'?t='+a.token+'\n(로그인이나 개인정보 입력 없이 바로 보실 수 있어요.)\n\n궁금하신 점은 이 메시지에 편하게 답장 주시거나 저에게 전화 주셔도 괜찮습니다. 에스원 대표전화 1588-3112로도 확인하실 수 있습니다.\n\n'+(i.mgr||'')+' 드림'+(i.tel?' ('+i.tel+')':'')
   return '안녕하세요, '+nm+'.\n에스원 '+(i.br||'')+' 담당 '+(i.mgr||'')+'입니다.\n늘 에스원을 믿고 이용해 주셔서 진심으로 감사드립니다.\n\n고객님께 도움이 될 만한 「'+(i.prod||'보안 서비스')+'」'+prJo(i.prod||'보안 서비스')+' 소개해 드리고 싶어 제안서를 보내 드립니다.\n편하실 때 한번 살펴봐 주시고, 견적이 궁금하시면 「네, 견적 받아 볼게요」를 눌러 주세요. 확인되는 대로 연락드리겠습니다.\n'+AGURL+'?t='+a.token+'\n(로그인이나 개인정보 입력 없이 바로 보실 수 있어요.)\n\n궁금하신 점은 이 메시지에 편하게 답장 주시거나 저에게 전화 주셔도 괜찮습니다. 에스원 대표전화 1588-3112로도 확인하실 수 있습니다.\n\n'+(i.mgr||'')+' 드림'+(i.tel?' ('+i.tel+')':'')}
 /* 상품별 '○○ 제안서' 카드 그림 (2026-12-24 재식 님: 카톡 카드에 상품 이름+제안서). 새 상품은 og/card/영문.png 만들고 여기에 한 줄 */
 var OGCARD={"학교안전":"school","로봇":"robot","CCTV":"cctv","비상벨":"bell","방문예약":"kiosk","AED":"aed","얼굴인식리더":"face","블루스캔":"bluescan","근태":"attend","방범":"guard","몰카점검":"spycam","금고":"safe","전기차 화재감시 솔루션":"evfire","학교 안전 지능형 CCTV 솔루션":"schoolcctv","S1 AI 도어캠":"doorcam","화재안심 보상":"fire"};
-function prCard(c,a){var k=((a&&a.info)||{}).pk||prKey(c)||'';return AGURL.replace(/agree\.html$/,'og/card/'+(OGCARD[k]||'base')+'.png?v=3')}
+function prDocK(a){var d=(((a&&a.info)||{}).doc||{}).name||'';return !d?'':/공문|안내/.test(d)?'notice':/제안서$/.test(d)?'':'quote'}
+function prCard(c,a){var k=((a&&a.info)||{}).pk||prKey(c)||'',dk=prDocK(a);return AGURL.replace(/agree\.html$/,'og/card/'+(dk||OGCARD[k]||'base')+'.png?v=3')}
 /* 미리보기에서 바로 카톡·문자로 제안서 링크 보내기 (2026-12-24 재식 님). 링크가 없거나 상품이 바뀌었으면 새로 만듦 */
 async function prEnsure(c){await loadAgr(1);var a=replyOnline(c,'pr'),k=prKey(c);if(a&&String((a.info||{}).pk||'')===String(k||''))return a;
   var info=prInfo(c,0);delete info.manual;delete info.manual_reply;delete info.reply_channel;var row={token:agTok(),branch_id:curBr,contract_id:c.id,yr:new Date().getFullYear(),by_name:(me&&me.name)||null,info:info};
@@ -1659,7 +1661,7 @@ async function prKk(c,a){var k=company.kakaoKey;if(!k){AGB.kk=1;renderPr();toast
   try{if(!Kakao.isInitialized())Kakao.init(k)}catch(x){toast('카카오 키가 맞지 않아요 ('+(x&&x.message||x)+')',6000);return}
   if(!Kakao.Share||!Kakao.Share.sendDefault){toast('카카오 공유 기능이 없는 버전이에요. 📋 카톡 문구 복사를 써 주세요',6000);return}
   var i=a.info||{},url=AGURL+'?t='+a.token,img=prCard(c,a);
-  try{kkSend(img,a,{objectType:'feed',content:{title:(i.prod||'보안 서비스')+' 제안서',imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'제안서 보기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+String(x&&x.message||x||''),7000)}}
+  try{kkSend(img,a,{objectType:'feed',content:{title:(i.doc&&i.doc.name)||((i.prod||'보안 서비스')+' 제안서'),imageUrl:img,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:({notice:'공문 보기',quote:'견적서 보기'})[prDocK(a)]||'제안서 보기',link:{mobileWebUrl:url,webUrl:url}}]})}catch(x){toast('카톡을 열지 못했어요: '+String(x&&x.message||x||''),7000)}}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-prg],#b-selpr,#b-prmk,#b-prrf,#b-pr2ag,[data-prkk],[data-prcp],[data-prsh],[data-prdel]');if(!t)return;
   if(t.dataset.prg){await loadAgr(1);openPr([t.dataset.prg]);return}
   if(t.id==='b-selpr'){await loadAgr(1);openPr(Array.from(sel));return}
@@ -3651,7 +3653,7 @@ var shareBlob=null,shareName='';
 function shareText(){
   var L=prevIds.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean);
   var c=L[0]||{},nm=L.length>1?L.length+'곳':c.name;
-  var lines=['[에스원] '+nm+' '+(cov.on&&cov.title?cov.title:'견적서')+'를 보내드립니다.'];
+  var dl=L.length===1?docLabel(c):'견적서',lines=['[에스원] '+nm+' '+dl+(/[서]$/.test(dl)?'를':'을')+' 보내드립니다.'];
   if(L.length===1){
     if(c.svc)lines.push('· 월 서비스료 '+won(c.svc)+'원 (VAT 포함)');
     if(c.inst)lines.push('· 설치비 '+won(c.inst)+'원 (VAT 포함)');
@@ -3672,7 +3674,7 @@ async function quickSend(ids,keepPreview){
    +'<div class="fld"><label for="sh-em">받는 메일 주소</label><input id="sh-em" type="email" inputmode="email" autocomplete="email" value="'+esc(mailOf())+'" placeholder="예) office@school.go.kr"></div>'
    +'<div class="fld"><label for="sh-msg">함께 보낼 메시지 (고칠 수 있어요)</label><textarea id="sh-msg" rows="6">'+esc(shareText())+'</textarea></div>'
    +'<div class="shtip">회사 메일(싱글)은 보안상 앱에서 바로 첨부가 안 돼요. 아래 <b>메일 쓰기</b>를 누르면 주소 · 제목 · 메시지가 복사돼요.</div>'+shLinks();
-  $('#share-foot').hidden=false;$('#b-shgo').hidden=!can;shareCan=can;}
+  $('#share-foot').hidden=false;var one=prevIds.length===1;$('#b-shgo').textContent=one?'💬 카톡 카드로 보내기':'📤 톡·문자로 보내기';$('#b-shsms').textContent=one?'📱 문자로 링크':'문자로 글만';$('#b-shgo').hidden=!one&&!can;shareCan=can;}
 function shLinks(){return '<div class="shlk"><b>🔗 카톡 · 문자로 링크 보내기</b><small>PDF 없이 링크만 보내면, 고객이 눌러서 견적 요청 · 동의를 바로 답해요</small><div><button type="button" class="btn" id="b-shpr">💬 제안서 링크</button><button type="button" class="btn" id="b-shag">💬 인상 동의 링크</button></div></div>'}
 function mailOf(){if(prevIds.length!==1)return '';var c=contracts.find(function(x){return x.id===prevIds[0]});return (c&&c.email)||''}
 var shareCan=false;
@@ -3690,6 +3692,8 @@ async function doShare(){
   try{await navigator.share({files:[new File([shareBlob],shareName,{type:'application/pdf'})],title:shareName.replace(/\.pdf$/,''),text:msg});
     close('ov-share');toast('보냈습니다');afterSent('카카오톡·문자 등')}
   catch(e){if(e&&e.name==='AbortError')return;toast('보내지 못했습니다. PDF 저장 후 직접 첨부해 주세요')}}
+/* 보내기 창 카톡·문자도 미리보기처럼 카드·링크로 (2026-12-25 재식 님: PDF 파일 말고 카드로). 보던 견적서 그대로 고객 링크에 올림 */
+async function shCard(kind){await pvPr(kind)}
 async function doShareSave(){if(!shareBlob)return;if(await saveFile(shareName,shareBlob)){toast('✅ PDF 저장 완료 · 메일 쓰기에서 첨부해 보내세요',4000);afterSent('PDF 저장 후 메일 첨부')}}
 function doSms(){var msg=$('#sh-msg').value;location.href='sms:?body='+encodeURIComponent(msg)}
 async function doCopy(){try{await navigator.clipboard.writeText($('#sh-msg').value);toast('메시지를 복사했습니다')}catch(e){toast('복사하지 못했습니다')}}
@@ -3966,7 +3970,7 @@ document.addEventListener('click',function(e){
     case 'b-qcopy':(async function(){try{await navigator.clipboard.writeText(qSumText());toast('요약 글을 복사했습니다')}catch(x){toast('복사하지 못했습니다')}})();break;
     case 'b-savesend':saveEdit('send');break;
     case 'b-send':close('ov-prev');if(prevIds.length>1)openBulk(prevIds.slice());else quickSend(prevIds.slice(),true);break;
-    case 'b-shgo':doShare();break;
+    case 'b-shgo':if(prevIds.length===1)busyRun(t,'카톡 준비 중…',function(){return shCard('kk')});else doShare();break;
     case 'b-dview':docView();break;
     case 'b-dprint':docPrint();break;
     case 'b-dsave':docSave();break;
@@ -3977,7 +3981,7 @@ document.addEventListener('click',function(e){
     case 'b-docrefresh':docSync(true);break;
     case 'b-docadd':docAdd();break;
     case 'b-shsave':busyRun(t,'PDF 저장 중…',doShareSave);break;
-    case 'b-shsms':doSms();break;
+    case 'b-shsms':if(prevIds.length===1)busyRun(t,'문자 준비 중…',function(){return shCard('sms')});else doSms();break;
     case 'b-shmail':busyRun(t,'메일 준비 중…',doMail);break;
     case 'b-mailbulk':close('ov-more');openMailBulk();break;
     case 'b-mbgo':doMailBulk(t);break;
