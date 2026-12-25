@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225112000">
+<meta name="renew-ver" content="20261225113000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -611,7 +611,7 @@ details .grid{padding-bottom:14px}
 <div class="ov" id="ov-ql"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-ql"><div class="mh"><h2 id="t-ql">견적 낸 고객</h2><button class="btn sm" data-close>닫기</button></div><div class="mb"><div class="qft" id="qft"></div><div class="qlist" id="qlist"></div></div></div></div>
 <div class="ov" id="ov-simplepick"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-simplepick"><div class="mh"><h2 id="t-simplepick">견적 만들기 · 계약처 선택</h2><button type="button" class="btn sm" data-close>닫기</button></div><div class="mb"><div class="fld"><label for="simplequery">기존 계약처 찾기</label><input type="search" id="simplequery" placeholder="계약처명 · 계약번호 · 고객코드"></div><div id="simpleres"></div></div><div class="mf"><button type="button" class="btn pri" data-simplego="new">＋ 신규 계약처 입력</button></div></div></div>
 <div class="ov" id="ov-edit"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-edit"><div class="mh"><h2 id="t-edit">계약처</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="edit-body"></div><div class="mf" id="edit-foot"></div></div></div>
-<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="pvtop" id="pvtop"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="simplepreview" id="simplepreview" hidden><div class="simpletrail"><span>1 고객·업무 ✓</span><span>2 상품·금액 ✓</span><b>3 미리보기</b><span>4 보내기</span></div><div class="simplepvrow"><label class="ck"><input type="checkbox" data-simplecheck="cv-on">표지</label><label class="ck"><input type="checkbox" data-simplecheck="cv-intro">회사 소개</label><button type="button" class="btn sm" data-simplepv aria-expanded="false">세부 설정 ▾</button></div><div class="simplepvrow"><button type="button" class="btn sm" data-simplego="editprev">← 견적 수정</button><span>상품에 맞춘 자동 양식</span></div></div><div id="pv-levelbar" class="pv-levelbar" aria-label="상품 안내서 분량 선택"><span>안내서</span><div class="seg" id="lvseg"></div></div><div class="pvset"><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="covbar cvb2w" id="covbar2"></div></div></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="미리보기 화면 크기"><button class="btn" id="b-zo" aria-label="10% 축소">−</button><button class="btn" id="b-z70">70%</button><button class="btn" id="b-z100">100%</button><button class="btn" id="b-z150">150%</button><button class="btn" id="b-z170">170%</button><button class="btn" id="b-zi" aria-label="10% 확대">+</button><button class="btn" id="b-zf" title="A4 한 페이지를 현재 화면에 맞추기">화면 맞춤</button><output id="pv-zval" aria-live="polite">100%</output></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장 (메일 첨부용)</button><button class="btn pvkk" id="b-pvkk">💬 카톡으로 제안서</button><button class="btn pvsms" id="b-pvsms">📱 문자로 제안서</button></div></div></div>
+<div class="ov" id="ov-prev"><div class="md wide" role="dialog" aria-modal="true" aria-labelledby="t-prev"><div class="pvtop" id="pvtop"><div class="mh"><h2 id="t-prev">견적서 미리보기</h2><button class="btn sm" data-close>닫기</button></div><div class="simplepreview" id="simplepreview" hidden><div class="simpletrail"><span>1 고객·업무 ✓</span><span>2 상품·금액 ✓</span><b>3 미리보기</b><span>4 보내기</span></div><div class="simplepvrow"><label class="ck"><input type="checkbox" data-simplecheck="cv-on">표지</label><label class="ck"><input type="checkbox" data-simplecheck="cv-intro">회사 소개</label><button type="button" class="btn sm" data-simplepv aria-expanded="false">세부 설정 ▾</button></div><div class="simplepvrow"><button type="button" class="btn sm" data-simplego="editprev">← 견적 수정</button><span>상품에 맞춘 자동 양식</span></div></div><div id="pv-levelbar" class="pv-levelbar" aria-label="상품 안내서 분량 선택"><span>안내서</span><div class="seg" id="lvseg"></div></div><div class="pvset"><div class="pbar pvr" id="pbar"><span class="pvl">🎁 상품 안내</span><label class="pcl"><select id="pv-cat" aria-label="제안 상품"></select></label><span class="pvx" id="pv-prodck"></span></div><div class="covbar" id="covbar"></div><div class="pvr" id="pvr-tpl"><span class="pvl">📄 견적서 양식</span><div class="seg" id="tplseg"></div><span class="pvx" id="pv-xtra"></span></div><div class="covbar cvb2w" id="covbar2"></div></div></div><div class="preview" id="prev-body"></div><div class="mf"><span class="mono" id="prev-info"></span><span class="pvz" role="group" aria-label="미리보기 화면 크기"><button class="btn" id="b-zo" aria-label="10% 축소">−</button><button class="btn" id="b-z70">70%</button><button class="btn" id="b-z100">100%</button><button class="btn" id="b-z150">150%</button><button class="btn" id="b-z170">170%</button><button class="btn" id="b-zi" aria-label="10% 확대">+</button><button class="btn" id="b-zf" title="A4 한 페이지를 현재 화면에 맞추기">화면 맞춤</button><output id="pv-zval" aria-live="polite">100%</output></span><span class="sp"></span><button class="btn" id="b-qx">엑셀</button><button class="btn" id="b-qw">워드</button><button class="btn" id="b-prt">🖨 인쇄</button><button class="btn" id="b-send">📤 보내기</button><button class="btn pri shm0" id="b-dl">💾 PDF 저장<span class="pvlg"> (메일 첨부용)</span></button><button class="btn pvkk" id="b-pvkk">💬 카톡<span class="pvlg">으로 제안서</span></button><button class="btn pvsms" id="b-pvsms">📱 문자<span class="pvlg">로 제안서</span></button></div></div></div>
 <div class="ov" id="ov-myprofile"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-myprofile"><div class="mh"><h2 id="t-myprofile">내 정보 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="myprofile-body"></div><div class="mf"><button class="btn pri" id="b-myprofilesave" type="button">저장</button></div></div></div>
 <div class="ov" id="ov-set"><div class="md" role="dialog" aria-modal="true" aria-labelledby="t-set"><div class="mh"><h2 id="t-set">회사 정보 · 기본값 설정</h2><button class="btn sm" data-close>닫기</button></div><div class="mb" id="set-body"></div><div class="mf"><button class="btn pri" id="b-setsave">저장</button></div></div></div>
 <div class="login" id="login" hidden><div class="lbox">
@@ -3529,11 +3529,11 @@ function covBar(){
    +'<label>소속<input id="cv-dept" value="'+esc(cov.dept||covDept())+'"></label>'
    +'<label>이메일<input id="cv-email" type="email" inputmode="email" value="'+esc(covMail())+'" placeholder="제안서에 들어가요"></label></div></div></div>';pvFoldSync();simplePreviewChecks();pvTabs()}
 /* 미리보기 설정을 큰 탭으로 (2026-12-25 재식 님 '번잡하고 질서가 없어'): 쪽 구성 · 견적서 · 상품 · 표지 · 받는 곳. 탭을 누르면 그 종류만 보이고, 쪽 구성에서 체크하면 그 쪽으로 이동, 모두 넣기는 첫 쪽(표지)으로 */
-var PVT=(function(){try{return localStorage.getItem('cr_pvt')||'pg'}catch(e){return 'pg'}})(),PVTS=[['pg','📑','쪽 구성'],['tpl','📄','견적서'],['prod','🎁','상품'],['cov','🖼','표지'],['to','👤','받는 곳']];
+var PVSHUT=true,PVT=(function(){try{return localStorage.getItem('cr_pvt')||'pg'}catch(e){return 'pg'}})(),PVTS=[['pg','📑','쪽 구성'],['tpl','📄','견적서'],['prod','🎁','상품'],['cov','🖼','표지'],['to','👤','받는 곳']];
 var PVPX=[['cv-on','🖼 표지'],['cv-intro','🏢 회사 소개'],['cv-gd','🎁 상품 안내 쪽'],['cv-prod','🎁 상품 안내서 붙이기'],['cv-erp','🧾 산출 내역']];
 function pvTabs(){var ov=$('#ov-prev'),set=$('#ov-prev .pvset'),top=$('#pvtop');if(!ov||!set||!top)return;ov.classList.add('pvtabbed');
   var bar=$('#pvtabs');if(!bar){bar=document.createElement('div');bar.id='pvtabs';bar.className='pvtabs';bar.setAttribute('role','tablist');set.parentNode.insertBefore(bar,set)}
-  bar.innerHTML=PVTS.map(function(t){return '<button type="button" role="tab" data-pvt-go="'+t[0]+'" aria-selected="'+String(PVT===t[0])+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('');
+  bar.innerHTML=PVTS.map(function(t){return '<button type="button" role="tab" data-pvt-go="'+t[0]+'" aria-selected="'+String(PVT===t[0])+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('');ov.classList.toggle('pvshut',PVSHUT&&pvPhone());
   var pg=$('#pvp-pg');if(!pg){pg=document.createElement('div');pg.id='pvp-pg';pg.className='pvpg';set.insertBefore(pg,set.firstChild)}
   var lv=$('#pv-levelbar'),pb=$('#pbar');if(lv&&pb&&lv.parentNode!==set)pb.insertAdjacentElement('afterend',lv);
   [['pvp-pg','pg'],['pvr-tpl','tpl'],['pbar','prod'],['pv-levelbar','prod'],['covbar','cov'],['covbar2','to']].forEach(function(x){var e=$('#'+x[0]);if(e)e.dataset.pvt=x[1]});
@@ -3541,9 +3541,10 @@ function pvTabs(){var ov=$('#ov-prev'),set=$('#ov-prev .pvset'),top=$('#pvtop');
   L.forEach(function(x){var r=$('#'+x[0]),lb=r&&r.closest('label');if(lb)lb.classList.add('pvdup')});
   pg.innerHTML='<div class="pvpgl">'+L.map(function(x){var r=$('#'+x[0]);return '<label class="pvpk'+(r.checked?' on':'')+'"><input type="checkbox" data-pvpx="'+x[0]+'"'+(r.checked?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div><button type="button" class="btn pvall" data-pvall="1"'+(L.every(function(x){return $('#'+x[0]).checked})?' disabled':'')+'>✅ 모두 넣기</button><small class="pvpgh">체크하면 그 쪽으로 이동해요</small>';
   ov.dataset.pvt=PVT}
+function pvPhone(){return matchMedia('(max-width:700px)').matches}
 function pvTabGo(k){PVT=k;try{localStorage.setItem('cr_pvt',k)}catch(e){}pvTabs();var m={tpl:'tpl',prod:'pd',cov:'cv'}[k];if(m){var g=PVGO={k:m,at:Date.now()};setTimeout(function(){if(PVGO===g)pvGo()},60)}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pvt-go],[data-pvall]');if(!b||!b.closest('#ov-prev'))return;
-  if(b.dataset.pvtGo){pvTabGo(b.dataset.pvtGo);return}
+  if(b.dataset.pvtGo){if(pvPhone()&&b.dataset.pvtGo===PVT&&!PVSHUT){PVSHUT=true;pvTabs();return}PVSHUT=false;pvTabGo(b.dataset.pvtGo);return}
   PVPX.forEach(function(x){var r=$('#'+x[0]);if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
   var g=PVGO={k:cov.on?'cv':'tpl',at:Date.now()};setTimeout(function(){if(PVGO===g)pvGo()},120);setTimeout(function(){if(PVGO===g)pvGo()},700);setTimeout(pvTabs,0);toast('모든 쪽을 넣었어요')});
 document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.pvpx)return;var r=$('#'+t.dataset.pvpx);if(r&&r.checked!==t.checked){r.checked=t.checked;r.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(pvTabs,0)});
@@ -3578,7 +3579,7 @@ function docOne(c,k){{
 function pvSave(){try{if(me&&loaded&&prevIds&&prevIds.length)sessionStorage.setItem('cr_pv',JSON.stringify({uid:me.user_id,branch:curBr,ids:prevIds,tpl:tpl,cov:cov}))}catch(e){}}
 function pvRestore(){try{var v=JSON.parse(sessionStorage.getItem('cr_pv')||'null');if(!v||!v.ids||!me||v.uid!==me.user_id||v.branch!==curBr)return;var ids=v.ids.filter(function(id){return contracts.some(function(x){return x.id===id})});if(!ids.length||$('#ov-prev').classList.contains('on'))return;openDocs(ids);if(v.tpl)tpl=v.tpl;if(v.cov)Object.assign(cov,v.cov);covBar();renderPrev();pvSave()}catch(e){}}
 setInterval(function(){var o=document.getElementById('ov-prev');if(o&&o.classList.contains('on'))pvSave()},3000);
-function openDocs(ids){
+function openDocs(ids){PVSHUT=true;
   if(!me||!loaded)return;ids=ids.filter(function(id){return contracts.some(function(c){return c.id===id})});if(!ids.length){toast('현재 지사의 계약처를 선택해 주세요');return;}PVGO=null;pvFoldState={cover:false,recipient:false};prevIds=ids;pvZ=pvDefaultZoom(pvDesktop());tpl='auto';cov.on=true;cov.style='basic';cov.to='';cov.date='';qrpvApply(ids);covBar();simplePVOpen=pvDesktop();open('ov-prev');simplePreviewApply();var ps=$('#ov-prev .pvset');if(ps)ps.scrollTop=0;renderPrev();$('#prev-body').scrollTop=0;$('#prev-body').scrollLeft=0;pvSave();var pp=prodPaths(ids);if(pp.some(function(x){return !PIMG[x]}))loadPimg(pp).then(function(){if(prevIds===ids)renderPrev()})}
 /* Mobile retains full-page fit; desktop uses width fit and native text zoom. */
 function pvDesktop(){return window.matchMedia("(min-width:701px) and (pointer:fine), (min-width:701px) and (any-pointer:fine)").matches}
@@ -4671,5 +4672,34 @@ tr.qrw{cursor:pointer;-webkit-tap-highlight-color:rgba(37,99,235,.15)}tr.qrw:hov
 #ov-prev.pvtabbed[data-pvt=prod] #pbar{flex:0 1 460px;padding-right:0!important}
 #ov-prev.pvtabbed[data-pvt=prod] #pv-levelbar{flex:1 1 auto;flex-direction:row!important;justify-content:flex-end;align-items:center;padding:10px 12px!important}
 #ov-prev.pvtabbed[data-pvt=prod] #pv-levelbar .seg{width:auto!important;min-width:300px}}
+</style><style id="pv-room">
+/* 폰 미리보기 자리 넓히기 (2026-12-25 재식 님 '미리보기 화면을 더 키워') */
+@media(max-width:700px){
+ #ov-prev .md{height:calc(100dvh - 8px)!important}
+ #ov-prev.ov{padding:4px 3px!important}
+ #ov-prev .mh{padding:6px 10px!important;min-height:0!important}
+ #ov-prev .mh h2{font-size:15px!important}
+ #ov-prev .mh [data-close]{min-height:30px;padding:3px 12px;font-size:13px}
+ #ov-prev.pvtabbed .simplepreview{padding:2px 6px!important}
+ #ov-prev.pvtabbed .simplepreview .simplepvrow:nth-child(3) .btn{min-height:28px;padding:2px 8px;font-size:12px}
+ #ov-prev.pvtabbed .pvtabs{padding:4px 4px 0;gap:3px}
+ #ov-prev.pvtabbed .pvtabs button{flex-direction:row;gap:3px;min-height:32px;padding:3px 1px;font-size:12px;border-radius:8px 8px 0 0}
+ #ov-prev.pvtabbed .pvtabs button i{font-size:13px}
+ #ov-prev.pvtabbed .pvtabs button[aria-selected=true]::after{content:'▴';font-size:10px;margin-left:1px}
+ #ov-prev.pvtabbed.pvshut .pvtabs button[aria-selected=true]{background:#eef2ff;color:#1a3aa8;border-color:#b9c6f2}
+ #ov-prev.pvtabbed.pvshut .pvtabs button[aria-selected=true]::after{content:'▾'}
+ #ov-prev.pvtabbed.pvshut .pvset,#ov-prev.pvtabbed.pvshut .pvset[hidden],#ov-prev.pvtabbed.pvshut #pv-levelbar{display:none!important}
+ #ov-prev.pvtabbed .pvset,#ov-prev.pvtabbed .pvset[hidden]{max-height:28dvh!important}
+ #ov-prev .preview{padding:4px!important}
+ #ov-prev .mf{gap:4px!important;padding:5px 6px!important;grid-template-columns:repeat(12,minmax(0,1fr))!important}
+ #ov-prev .mf>#prev-info{display:none!important}
+ #ov-prev .mf .pvz{grid-column:1/-1!important}
+ #ov-prev .mf .pvz .btn{min-height:30px!important;padding:2px 2px!important;font-size:12px!important}
+ #ov-prev .mf .pvz #pv-zval{font-size:11px}
+ #ov-prev .mf>.btn{grid-column:span 3!important;min-height:32px!important;padding:3px 2px!important;font-size:12.5px!important;white-space:nowrap}
+ #ov-prev .mf>#b-dl,#ov-prev .mf>#b-pvkk,#ov-prev .mf>#b-pvsms{grid-column:span 4!important;min-height:36px!important;padding:4px 2px!important;font-size:13.5px!important}
+ #ov-prev .pvlg{display:none}
+ #ov-prev.pvtabbed .simplepreview .simpletrail{gap:5px!important}
+}
 </style></body>
 </html>
