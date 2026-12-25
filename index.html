@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225124000">
+<meta name="renew-ver" content="20261225130000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -813,13 +813,13 @@ function cleanSubmitter(v){return String(v||'').trim().replace(/[\r\n]+/g,' ').s
 function quoteSubmitter(c){return cleanSubmitter(c&&c.qby)||cleanSubmitter(settings.mgr||(me&&me.name)||'')}
 function editSubmitter(c){var e=$('#f-qby');return cleanSubmitter(e&&e.value)||quoteSubmitter(c)}
 function submitterNote(name,note){name=cleanSubmitter(name);return [name?'견적 제출자: '+name:'',note||''].filter(Boolean).join(' · ')||null}
-function snapOf(c){return {qby:quoteSubmitter(c),svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,svcList:c.svcList||0,instList:c.instList||0,equipList:c.equipList||0,contractNo:c.contractNo||'',start:c.start||'',end:c.end||'',lines:c.lines||[],items:c.items||[],svcs:c.svcs||[],title:cov.on?cov.title:'',cover:cov.on?cov.style:'',bellPricing:c.bellPricing||null,qb:c.id?quoteBase(c.id):null,cond:condOf(c),pv:{tpl:typeof tpl==='string'?tpl:'auto',lite:cov.lite||0,prod:!!cov.prod,noGd:!!cov.noGd,intro:!!cov.intro,on:!!cov.on,style:cov.style||'basic',tsel:cov.tsel||0,ctitle:cov.tsel?cov.title||'':''}}}
+function snapOf(c){return {qby:quoteSubmitter(c),svc:c.svc||0,inst:c.inst||0,equip:c.equip||0,svcList:c.svcList||0,instList:c.instList||0,equipList:c.equipList||0,contractNo:c.contractNo||'',start:c.start||'',end:c.end||'',lines:c.lines||[],items:c.items||[],svcs:c.svcs||[],title:cov.on?cov.title:'',cover:cov.on?cov.style:'',bellPricing:c.bellPricing||null,qb:c.id&&!c.noBase?quoteBase(c.id):null,nb:!!c.noBase,cond:condOf(c),pv:{tpl:typeof tpl==='string'?tpl:'auto',lite:cov.lite||0,prod:!!cov.prod,noGd:!!cov.noGd,intro:!!cov.intro,on:!!cov.on,style:cov.style||'basic',tsel:cov.tsel||0,ctitle:cov.tsel?cov.title||'':''}}}
 /* 지난 견적 조건 그대로 불러오기 (2026-12-24 재식 님): 견적 낼 때의 조건 전부를 snap.cond에 남김 */
-var QCOND=['qtype','pcat','pvar','reason','memo','effDate','vatDoc','base','bellKind','bellMode','bellNote','bsi','bsiL','svcs','title','months','kind','ind','cperson','ctel','email','erp','erpv','erpm','cost','recipientType'];
+var QCOND=['noBase','qtype','pcat','pvar','reason','memo','effDate','vatDoc','base','bellKind','bellMode','bellNote','bsi','bsiL','svcs','title','months','kind','ind','cperson','ctel','email','erp','erpv','erpm','cost','recipientType'];
 function condOf(c){var o={};QCOND.forEach(function(k){if(c[k]!==undefined)o[k]=JSON.parse(JSON.stringify(c[k]))});return o}
 var QRPV=null;
 function qrpvApply(ids){if(!(QRPV&&ids.length===1&&QRPV.id===ids[0]))return;var R=QRPV;QRPV=null;if(R.tpl)tpl=R.tpl;cov.lite=R.lite||0;cov.prod=!!R.prod;cov.noGd=!!R.noGd;cov.intro=!!R.intro;cov.on=R.on!==false;if(R.style)cov.style=R.style;if(R.tsel){cov.tsel=1;cov.title=R.ctitle||cov.title}else delete cov.tsel}
-function qLoad(cid,qid){var q=(QH[cid]||[]).find(function(x){return String(x.id)===String(qid)});if(!q)return;var s=q.snap||{},ov={svc:q.svc||0,inst:q.inst||0,equip:q.equip||0};['svcList','instList','equipList','lines','items','start','end','contractNo','bellPricing'].forEach(function(k){if(s[k]!==undefined&&s[k]!==null&&s[k]!=='')ov[k]=s[k]});if(s.cond)Object.assign(ov,JSON.parse(JSON.stringify(s.cond)));if(!s.cond&&s.title)ov.title=s.title;if(s.qb!=null){var c0=contracts.find(function(x){return x.id===cid})||{};ov.base=Object.assign({},ov.base||c0.base||{},{svc:Number(s.qb)})}
+function qLoad(cid,qid){var q=(QH[cid]||[]).find(function(x){return String(x.id)===String(qid)});if(!q)return;var s=q.snap||{},ov={svc:q.svc||0,inst:q.inst||0,equip:q.equip||0};['svcList','instList','equipList','lines','items','start','end','contractNo','bellPricing'].forEach(function(k){if(s[k]!==undefined&&s[k]!==null&&s[k]!=='')ov[k]=s[k]});if(s.cond)Object.assign(ov,JSON.parse(JSON.stringify(s.cond)));if(!s.cond&&s.title)ov.title=s.title;var nb='nb' in s?!!s.nb:(!s.cond||(s.cond.qtype==='신규 계약'));if(nb){ov.noBase=true;ov.base={svc:0,inst:0,equip:0}}else{ov.noBase=false;if(s.qb!=null){var c0=contracts.find(function(x){return x.id===cid})||{};ov.base=Object.assign({},ov.base||c0.base||{},{svc:Number(s.qb)})}}
   QRPV=s.pv?Object.assign({id:cid},s.pv):null;openEdit(cid,ov);toast(dot(q.qdate)+' 견적 조건을 불러왔어요'+(s.cond?'':' (예전 기록이라 금액·계약 기간만 있어요)')+'. 확인하고 저장하세요 (저장 전엔 닫으면 그대로)',6000)}
 
 async function addQuotes(ids,kind,note,qd){
@@ -2500,7 +2500,7 @@ function vatDocEx(c){return c&&(c.vatDoc==='ex'||c.vatDoc==='in')?c.vatDoc==='ex
 function vatNet(n){return n?Math.round((Number(n)||0)/1.1):n}
 function vatCopy(c){var x=Object.assign({},c);['svc','inst','equip','svcList','instList','equipList','bsi','bsiL'].forEach(function(k){if(x[k])x[k]=vatNet(x[k])});if(c.base)x.base={svc:vatNet(c.base.svc),inst:vatNet(c.base.inst),equip:vatNet(c.base.equip)};if(Array.isArray(c.items))x.items=c.items.map(function(i){return Object.assign({},i,{a:vatNet(i.a)})});if(Array.isArray(c.lines))x.lines=c.lines.map(function(l){var y=Object.assign({},l);if(y.fee)y.fee=vatNet(y.fee);return y});return x}
 function vatLbl(h){return h.replace(/부가가치세(\s*)포함/g,'부가가치세$1별도').replace(/부가세(\s*)포함/g,'부가세$1별도').replace(/VAT(\s*)포함/g,'VAT$1별도').replace(/포함 금액임/g,'별도 금액임').replace(/\(VAT 포함\)/g,'(VAT 별도)')}
-function baseOf(c){var b=c.base||{};return {svc:b.svc||0,inst:b.inst||0,equip:b.equip||0}}
+function baseOf(c){if(c&&c.noBase)return {svc:0,inst:0,equip:0};var b=c.base||{};return {svc:b.svc||0,inst:b.inst||0,equip:b.equip||0}}
 function amt(id){var e=$('#f-'+id);if(!e)return 0;if(e.dataset.v!==undefined&&e.dataset.v!=='')return +e.dataset.v;var n=num(e.value);return vatEx?Math.round(n*1.1):n}
 function setAmt(id,v){var e=$('#f-'+id);if(!e)return;v=v||0;e.dataset.v=v;e.value=v?won(vatEx?Math.round(v/1.1):v):''}
 function pctTxt(a,b){if(!a)return b?'신규':'-';var p=Math.round((b-a)/a*1000)/10;return (p>0?'+':'')+p.toFixed(1)+'%'}
@@ -2581,7 +2581,7 @@ function openEdit(id,ov){
    '</div></details>'+
    '</div><aside class="qsum" id="qsum"></aside></div>';
   $('#edit-foot').innerHTML=(id?'<button class="btn danger" id="b-del">삭제</button>':'')+'<span class="sp"></span>'+(id?'<button class="btn" id="b-editdoc">견적서 보기</button>':'')+'<button class="btn" id="b-save">저장</button>'+'<button class="btn pri" id="b-savesend">저장하고 보내기</button>';
-  var b0=c.base?baseOf(c):(id?{svc:c.svc||0,inst:c.inst||0,equip:c.equip||0}:{svc:0,inst:0,equip:0});if(id&&quoteBase(id)!=null&&!(ov&&ov.base))b0=Object.assign({},b0,{svc:quoteBase(id)});
+  var b0=c.base?baseOf(c):(id?{svc:c.svc||0,inst:c.inst||0,equip:c.equip||0}:{svc:0,inst:0,equip:0});if(id&&quoteBase(id)!=null&&!(ov&&ov.base))b0=Object.assign({},b0,{svc:quoteBase(id)});if(c.noBase||(qType==='신규 계약'&&!(ov&&ov.base&&!ov.noBase)))b0={svc:0,inst:0,equip:0};
   ['svc','inst','equip'].forEach(function(k){setAmt('b-'+k,b0[k]);setAmt(k,c[k]||0);setAmt('p-'+k,c[k+'List']||0)});
   if(id){$('#chgslot').innerHTML='<details class="chg" id="chgbox" hidden><summary>계약 변경 이력 입력 (선택)</summary><div class="ct">실제로 계약이 변경된 경우에만 이력을 남겨 주세요.</div><div id="chg-amt" class="ca"></div><div class="grid">'+F('ch-t','구분','',{type:'select',opts:[['','이력에 안 남김 (견적 · 연습 · 단순 정정)']].concat(CTYPES.filter(function(t){return t!=='기존 계약'}).map(function(t){return [t,t]}))})+F('ch-d','적용일',c.effDate||new Date(Date.now()+324e5).toISOString().slice(0,10),{type:'date'})+F('ch-x','내용','',{full:1,ph:'예) 급식실 카메라 2대 추가'})+'</div></details>'}
   open('ov-edit');if(id)renderRec(id);
@@ -2706,7 +2706,7 @@ async function saveEdit(then){if(editSaving||qSaving)return;if(qEdit){toast('수
   var name=g('name');if(!name){toast('계약처명을 입력하세요');$('#f-name').focus();return}
   var old=editId?contracts.find(function(x){return x.id===editId}):null;
   var c=Object.assign({},old||{id:uid()});
-  c.name=name;c.recipientType=g('recipientType');c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
+  c.name=name;c.recipientType=g('recipientType');c.contractNo=g('contractNo');c.kind=g('kind');c.svc=amt('svc');c.inst=amt('inst');c.base={svc:amt('b-svc'),inst:amt('b-inst'),equip:amt('b-equip')};if(!(c.base.svc||c.base.inst||c.base.equip))c.noBase=true;else delete c.noBase;c.qtype=qType;c.reason=g('reason');c.cperson=g('cperson');c.ctel=g('ctel');c.email=g('email');c.effDate=g('effDate');c.start=g('start');c.end=g('end');c.status=g('status');
   c.addr=g('addr');c.quoteNo=g('quoteNo');c.qdate=g('qdate');c.qby=editSubmitter(c);c.title=g('title');c.months=parseInt(g('months'),10)||12;c.structure=g('structure');
   c.svcList=amt('p-svc');c.instList=amt('p-inst');c.equip=amt('equip');c.equipList=amt('p-equip');if(vatEx===vatAutoEx(c))delete c.vatDoc;else c.vatDoc=vatEx?'ex':'in';
   var pc=document.querySelector('#pcat [data-pcat][aria-pressed="true"]');c.pcat=pc?pc.dataset.pcat:'';c.pvar=c.pcat&&PCAT[c.pcat]&&PCAT[c.pcat].vars?g('pvar'):'';c.bellKind=c.pcat&&!c.pvar?g('bellKind'):'';c.bellMode=c.pcat?g('bellMode'):'';c.bellNote=g('bellNote');var bp=bellPricingSaved();if(bp)c.bellPricing=bp;else delete c.bellPricing;c.bsiL=num(g('bsiL'));c.bsi=num(g('bsi'));
@@ -3280,11 +3280,11 @@ function docProp(c){
   var rows=[['물건',c.name],['주소지',c.addr],['경비대상물',c.name],['건물구조',c.structure],['제공업무',e.scope],['운영방법',s.terms],['소요경비',cost],['납입방법',e.pay],['보증금',e.deposit],['계약연도',yr],['손해배상',e.damage],['스페셜 보상',e.special],['제안 유효기간',s.validProp]].filter(function(r){return r[1]});
   var amt='';
   if(c.svcList||c.instList||c.equipList||c.svc||c.inst||c.equip){
-    var r=[],bb=c.base||{};
+    var r=[],bb=baseOf(c),nb=!(bb.svc||bb.inst||bb.equip);
     if(c.svc||c.svcList||bb.svc)r.push(['서비스료 (월)',c.svcList,c.svc,bb.svc]);
     if(c.inst||c.instList)r.push(['설치비',c.instList,c.inst,bb.inst]);
     if(c.equip||c.equipList)r.push(['기기비',c.equipList,c.equip,bb.equip]);
-    amt='<h3>금액 안내 (단위: 원, VAT 포함)</h3><table><tr><th>구분</th><th class="r">기존 금액</th><th class="r">견적 금액</th><th class="r">제안 금액 (최종)</th></tr>'+r.map(function(x){var l=x[1]||x[2];return '<tr><td>'+x[0]+'</td><td class="r">'+(x[3]?won(x[3]):'-')+'</td><td class="r">'+(l?won(l):'-')+'</td><td class="r"><b>'+(x[2]?won(x[2]):'-')+'</b></td></tr>'}).join('')+'</table>'}
+    amt='<h3>금액 안내 (단위: 원, VAT 포함)</h3><table><tr><th>구분</th>'+(nb?'':'<th class="r">기존 금액</th>')+'<th class="r">견적 금액</th><th class="r">제안 금액 (최종)</th></tr>'+r.map(function(x){var l=x[1]||x[2];return '<tr><td>'+x[0]+'</td>'+(nb?'':'<td class="r">'+(x[3]?won(x[3]):'-')+'</td>')+'<td class="r">'+(l?won(l):'-')+'</td><td class="r"><b>'+(x[2]?won(x[2]):'-')+'</b></td></tr>'}).join('')+'</table>'}
   var lnT='';var ln=(c.lines||[]).filter(function(l){return l.no||l.item||l.fee});if(ln.length){lnT='<h3>계약 내역 (월 서비스료, VAT 포함)</h3><table><tr><th>계약번호</th><th>물건명</th><th class="r" style="width:130px">월 서비스료</th></tr>'+ln.map(function(l){return '<tr><td>'+esc(l.no)+'</td><td>'+esc(l.item)+'</td><td class="r">'+(l.fee?won(l.fee)+'원':'-')+'</td></tr>'}).join('')+'<tr><td colspan="2"><b>합계</b></td><td class="r"><b>'+won(ln.reduce(function(a,l){return a+(l.fee||0)},0))+'원</b></td></tr></table>'}
   return '<section class="pg"><p class="lead">'+esc(c.name)+'의 안전과 안심을 책임지겠습니다.</p><h1>견 적 서</h1><p class="intro">'+esc(c.name)+' 경비대상물에 대한 감시업무계획을 다음과 같이 수립하여 제안합니다.</p><h3>Ⅰ. 제안내역</h3><table>'+rows.map(function(r,i){return '<tr><th>'+(i+1)+'. '+r[0]+'</th><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table>'+amt+lnT+itemsTable(c)+(c.contractNo?'<p class="fine">계약번호 '+esc(c.contractNo)+'</p>':'')+signBlock()+'</section>'}
 function docWork(c){
@@ -3352,8 +3352,8 @@ function docSt(c){
    +'<div class="r">'+(s.coAddr?'<div>'+adr(s.coAddr)+'</div>':'')+'<div>전화 : '+esc(o.tl||o.mn)+'</div><div>주 식 회 사 &nbsp;'+esc(cn.split('').join(' '))+'</div>'+(s.ceo?'<div>대 표 이 사 &nbsp;'+esc(s.ceo)+' (직인 생략)</div>':'')+(o.nm?'<div>담당 : '+esc(o.nm)+'</div>':'')+'</div></div>'
    +'<div class="lt">1. 귀 사의 일익 번창하심을 기원합니다.<br>2. 상기 건명에 대하여 다음과 같이 견적합니다.</div>'
    +'<div class="am"><span>견적금액 (VAT 별도) :</span><span>'+amt+'</span></div>'
-   +'<table><tr><th style="width:36px">NO</th><th>품 목</th><th>제공 서비스</th><th style="width:40px">수량</th><th>기존 금액</th><th>견적가</th><th>제안가 (최종)</th></tr>'
-   +rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="l">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>1</td><td class="n">'+(r[2]?won(r[2]):'-')+'</td><td class="n">'+(r[3]?won(r[3]):'-')+'</td><td class="n cu">'+(r[4]?won(r[4]):'-')+'</td></tr>'}).join('')
+   +'<table><tr><th style="width:36px">NO</th><th>품 목</th><th>제공 서비스</th><th style="width:40px">수량</th>'+(b.svc||b.inst||b.equip?'<th>기존 금액</th>':'')+'<th>견적가</th><th>제안가 (최종)</th></tr>'
+   +rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="l">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>1</td>'+(b.svc||b.inst||b.equip?'<td class="n">'+(r[2]?won(r[2]):'-')+'</td>':'')+'<td class="n">'+(r[3]?won(r[3]):'-')+'</td><td class="n cu">'+(r[4]?won(r[4]):'-')+'</td></tr>'}).join('')
    +'<tr class="sm"><td colspan="4">공급단가 합계</td><td class="n">'+(sum(2)?won(sum(2)):'-')+'</td><td class="n">'+won(sum(3))+'</td><td class="n cu">'+won(sum(4))+'</td></tr></table>'
    +'<div class="ns">※ 금액은 부가가치세 별도 금액입니다. 제안가(최종)가 실제 청구되는 금액입니다.</div>'
    +'<ol>'+nt.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>'
@@ -3379,7 +3379,7 @@ function docStd(c){
   var A=function(n){n=n||0;if(!n)return '<span class="n" style="text-align:center">-</span>';return '<span class="n">₩ '+won(n)+'</span>'};
   var A0=function(n){return '<span class="n">₩ '+won(n||0)+'</span>'};
   var D=function(f,b0){if(!b0)return '<span class="n" style="text-align:center">-</span>';var x=(f||0)-b0;return '<span class="n">'+(x?(x>0?'+ ':'− ')+'₩ '+won(Math.abs(x)):'0')+'</span>'};
-  var bs=baseOf(c),row=function(k,l,f,b0){if(!(l||f||b0))return '';return '<tr><td class="k">'+k+'</td><td class="v bs">'+A(b0)+'</td><td class="v">'+A(l||f)+'</td><td class="v df">'+D(f,b0)+'</td><td class="v fn">'+A0(f)+'</td></tr>'};
+  var bs=baseOf(c),nb=!(bs.svc||bs.inst||bs.equip),row=function(k,l,f,b0){if(!(l||f||b0))return '';return '<tr><td class="k">'+k+'</td>'+(nb?'':'<td class="v bs">'+A(b0)+'</td>')+'<td class="v">'+A(l||f)+'</td><td class="v df">'+(nb&&(!l||l===f)?A(0):D(f,nb?l:b0))+'</td><td class="v fn">'+A0(f)+'</td></tr>'};
   var sl=c.svcList||c.svc||0,il=c.instList||c.inst||0,el=c.equipList||c.equip||0;
   var ct=(c.inst||c.instList)?stdCost(c):null,sub='';
   if(ct){var xs=ct.x.filter(function(x){return x[1]});if(ct.cut)xs.push(['천원 미만 절사',-ct.cut]);
@@ -3394,8 +3394,8 @@ function docStd(c){
    +'<tr><td class="k">견 적 일</td><td class="c">:</td><td>'+dt+'</td><td class="co">'+(s.ceo?'대표이사 &nbsp; '+esc(s.ceo):'')+'</td></tr>'
    +'<tr><td class="k">계약번호</td><td class="c">:</td><td>'+esc(c.contractNo||'')+'</td><td class="co">'+(o.nm?'담당 '+esc(o.nm)+(o.tl?' · '+esc(o.tl):''):'대표전화 '+esc(o.mn))+'</td></tr></table>'
    +'<i class="gp"></i><p class="ld">하기와 같이 정히 견적합니다.<span class="vt">(단위: 원 · 부가가치세 포함)</span></p>'
-   +'<table class="qt2"><colgroup><col style="width:17%"><col><col><col><col></colgroup><tr><th>구 분</th><th class="bs">기 존 가</th><th>견 적 가</th><th>증 감 액</th><th class="fn">제안가 (최종)</th></tr>'
-   +(row('서비스료<br><small style="font-weight:400;letter-spacing:0">(월)</small>',sl,c.svc,bs.svc)+row('서비스료<br><small style="font-weight:400;letter-spacing:0">(년 · 12개월)</small>',(sl||0)*12,(c.svc||0)*12,(bs.svc||0)*12)||(!il?'<tr><td class="k">서비스료</td><td class="v bs">'+A(0)+'</td><td class="v">'+A(0)+'</td><td class="v df">'+D(0,0)+'</td><td class="v fn">'+A0(0)+'</td></tr>':''))
+   +'<table class="qt2"><colgroup><col style="width:17%"><col><col><col>'+(nb?'':'<col>')+'</colgroup><tr><th>구 분</th>'+(nb?'':'<th class="bs">기 존 가</th>')+'<th>견 적 가</th><th>증 감 액</th><th class="fn">제안가 (최종)</th></tr>'
+   +(row('서비스료<br><small style="font-weight:400;letter-spacing:0">(월)</small>',sl,c.svc,bs.svc)+row('서비스료<br><small style="font-weight:400;letter-spacing:0">(년 · 12개월)</small>',(sl||0)*12,(c.svc||0)*12,(bs.svc||0)*12)||(!il?'<tr><td class="k">서비스료</td>'+(nb?'':'<td class="v bs">'+A(0)+'</td>')+'<td class="v">'+A(0)+'</td><td class="v df">'+D(0,0)+'</td><td class="v fn">'+A0(0)+'</td></tr>':''))
    +row('설 치 비',il,c.inst,bs.inst)+'</table>'
    +'<div class="nt">'+nt.join('<br>')+'</div>'
    +'<ol>'+cd.map(function(x){return '<li><b>'+x[0]+'</b>: &nbsp;'+esc(x[1])+'</li>'}).join('')+'</ol>'
@@ -3900,7 +3900,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.rpct){var rv=parseFloat(t.dataset.rpct)||0;$('#q-pct').value=Math.abs(rv);if($('#q-ku'))$('#q-ku').value='p';$('#q-dir').value=rv<0?'down':'up';qPct();return}
   if(t.dataset.fw){FW.r=t.dataset.fw;document.querySelectorAll('[data-fw]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fw===FW.r)});return}
   if(t.dataset.edit){openEdit(t.dataset.edit);return}
-  if(t.dataset.qt){qSetType(t.dataset.qt);chgCheck();return}
+  if(t.dataset.qt){if(t.dataset.qt==='신규 계약'&&qType!=='신규 계약')['svc','inst','equip'].forEach(function(k){setAmt('b-'+k,0)});qSetType(t.dataset.qt);chgCheck();return}
   if(t.dataset.vat){qVat(t.dataset.vat==='ex');return}
   if(t.dataset.pvvat){var ex=t.dataset.pvvat==='ex',ids0=prevIds.slice(),br0=curBr,L=ids0.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(function(c){return c&&vatDocEx(c)!==ex});if(!L.length)return;t.closest('.pvvat').querySelectorAll('button').forEach(function(x){x.disabled=true});busyRun(null,'금액 바꾸는 중…',function(){return Promise.all(L.map(function(c){var c2=Object.assign({},c);if(ex===vatAutoEx(c))delete c2.vatDoc;else c2.vatDoc=ex?'ex':'in';return put(c2)}))}).then(function(){if(curBr!==br0||!$('#ov-prev').classList.contains('on'))return;covBar();renderPrev();toast(ex?'✅ 부가세 별도 금액으로 바꿨어요':'✅ 부가세 포함 금액으로 바꿨어요')}).catch(function(){toast('저장하지 못했습니다');covBar()});return}
   if(t.dataset.rs){var rf=$('#f-reason');if(rf&&rf.value.indexOf(t.dataset.rs)<0){rf.value=rf.value.trim()?rf.value.trim()+', '+t.dataset.rs:t.dataset.rs;qRender()}return}
