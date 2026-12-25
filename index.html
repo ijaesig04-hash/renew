@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261225013000">
+<meta name="renew-ver" content="20261225102000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1546,7 +1546,7 @@ function prKey(c){return pcatOf(c)}
 function prName(c){var k=prKey(c),P=PCAT[k]||{};return k?String(P.kt||guideName(k)).replace(/\s*제안서$/,''):'보안 서비스'}
 function prTxt(x){return String(x==null?'':x).replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
 function prInfo(c,i){var k=prKey(c),P=PCAT[k]||{},o=agInfo(c,{s0:0,s1:0},'',new Date().getFullYear(),i);
-  o.kind='P';o.pk=k;o.prod=prName(c);o.h=(P.h||[]).map(prTxt);o.ld=prTxt(P.ld||P.d||'');o.pts=(P.pt||[]).slice(0,4).map(function(x){return [prTxt(x[1]),prTxt(x[2])]});if(!k){o.h=['24시간 지켜 드리는 에스원 보안 서비스'];o.ld='고객님 사업장에 맞춰 설계하고, 관제센터와 출동요원이 늘 함께합니다.';o.pts=[['24시간 관제','관제센터가 신호를 바로 확인'],['긴급 출동','출동요원이 현장으로 바로 출동'],['맞춤 설계','현장에 맞는 기기와 구성 제안'],['꼼꼼한 관리','정기 점검과 빠른 A/S']]}o.email=(typeof covMail==='function'&&covMail())||'';delete o.s0;delete o.s1;delete o.eff;return o}
+  o.kind='P';o.pk=k;o.prod=prName(c);o.h=(P.h||[]).map(prTxt);o.ld=prTxt(P.ld||P.d||'');o.pts=(P.pt||[]).slice(0,4).map(function(x){return [prTxt(x[1]),prTxt(x[2])]});if(!k){o.h=['24시간 지켜 드리는 에스원 보안 서비스'];o.ld='고객님 사업장에 맞춰 설계하고, 관제센터와 출동요원이 늘 함께합니다.';o.pts=[['24시간 관제','관제센터가 신호를 바로 확인'],['긴급 출동','출동요원이 현장으로 바로 출동'],['맞춤 설계','현장에 맞는 기기와 구성 제안'],['꼼꼼한 관리','정기 점검과 빠른 A/S']]}o.email=(typeof covMail==='function'&&covMail())||'';delete o.s0;delete o.s1;delete o.eff;delete o.cn4;return o}
 function openPr(ids){PRB={ids:ids.slice()};renderPr();open('ov-prp')}
 function prStL(a,s){if(s==='consult')return '<div class="agstl"><span>☎ 상담 요청 · '+esc(agWhen(a.ans_at))+'</span></div>';if(s==='wait'&&a&&(a.info||{}).manual_reply)return '<div class="agstl"><span>문자 발송 기록 · 회신 대기</span></div>';if(s==='agree')return '<div class="agstl ok"><span>🙋 견적 요청 받음'+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at)):'')+(a&&a.ans_name?' · '+esc(a.ans_name):'')+' — 연락드려 견적서를 보내 주세요</span></div>';if(s==='disagree')return '<div class="agstl no"><span>✕ 괜찮다고 함'+(a&&a.ans_at?' · '+esc(agWhen(a.ans_at)):'')+'</span></div>';return '<div class="agstl"><span>⏳ 아직 답 전 ('+(a?(a.view_tracking?(a.viewed_at?'열람 확인 · '+esc(agWhen(a.viewed_at)):'미열람'):'링크 생성 · 열람 확인 불가'):'링크 만들기 전')+')</span></div>'}
 function renderPr(){var L=PRB.ids.map(function(id){return contracts.find(function(x){return x.id===id})}).filter(Boolean);
