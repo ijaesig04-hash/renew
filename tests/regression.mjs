@@ -37,7 +37,7 @@ async function runAudit(html){
  const i9=imported('고객명\t고객코드\t월서비스료\n다른상사\t00123\t500000','cust',[old]);check('Conflicting customer ID blocked',i9.rows.length===0&&i9.issues.length>0);
  const i10=imported('고객명\t계약번호\t월서비스료\n가나상사\tN123456\t100000\n다른상사\tN123456\t200000');check('Same contract ID across different customers blocked',i10.rows.length===0&&i10.issues.length>0);
  const i11=imported('이메일\t직급\t성명\t휴대폰\nstaff@test.kr\t프로\t홍길동\t010-1111-2222','staff');check('Staff reordered columns',i11.rows.length===1&&i11.rows[0].n==='홍길동'&&i11.rows[0].em==='staff@test.kr');
- const i12=imported('고객명\t계약 시작일\n가나상사\t2027-02-30');check('Invalid calendar date blocked',i12.rows.length===0&&i12.issues.length>0);
+ const i12=imported('고객명\t계약 시작일\n가나상사\t2027-02-30');check('Invalid calendar date dropped but row kept',i12.rows.length===1&&!i12.rows[0].st&&(i12.notes||[]).length>0);
  const i13=imported('고객명\t기타 비고\n가나상사\t현장 안내');check('Unmapped data retained',Object.values(i13.rows[0].x).includes('현장 안내'));
  const mail=new Function(section('var SI_FIELDS=','var IMP={k:')+'\n'+line('siMailMatch')+';return siMailMatch;')();const m1=mail([['mail@a.kr','00123']],[old]);check('Bulk mail exact customer code',m1.out.length===1&&m1.out[0].c.id==='old');const m2=mail([['mail@a.kr','가나초등']],[old]);check('Bulk mail unsafe partial match blocked',m2.out.length===0&&m2.miss.length===1);const m3=mail([['a@b.kr','00123'],['c@d.kr','00123']],[old]);check('Bulk mail conflicting emails blocked',m3.out.length===0&&m3.miss.length>0);
  check('Import writes actual contracts table',html.includes("sb.from('contracts').upsert(payload).select('id')"));
