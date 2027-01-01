@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>계약 견적서 대시보드</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="renew-ver" content="20261229222500">
+<meta name="renew-ver" content="20270101150000">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -72,6 +72,7 @@ window.renewStartupGate=(async function(){
  }catch(e){return false}finally{if(timer)clearTimeout(timer)}
 })();
 (function(){try{var sa=window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches);if(sa&&screen.availWidth>800){var mx=function(){if(window.outerWidth<screen.availWidth-8||window.outerHeight<screen.availHeight-8){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}};mx();addEventListener('load',mx)}}catch(e){}})()</script>
+<style id="xl-band">.xlb{border:2px dashed #2f6fd6;background:#f1f6ff;border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:8px}.xlb.on{background:#dfeaff;border-color:#e3101f}.xlb .xlt{display:grid;gap:2px}.xlb .xlt b{font-size:15px;color:#1f3b63}.xlb .xlt span{font-size:12.5px;color:#4a5568;line-height:1.45}.xlb .xla{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}.xlb textarea{min-height:42px;resize:vertical;font-size:13px;width:100%;box-sizing:border-box}@media(max-width:700px){.xlb .xla{grid-template-columns:1fr}.xlb textarea{font-size:16px}}</style>
 </head>
 <body>
 <style>
@@ -2161,6 +2162,16 @@ function siContract(m,old,id){if(old){var patch={},fields={custCode:'code',email
 
 
 var IMP={k:'cust',raw:null,rows:[],busy:false},impReq=0;
+/* 2027-01-01 재식 님: 계약처 추가 창에서 엑셀 파일(고르기·끌어다 놓기) 또는 엑셀 표 복사·붙여 넣기로 여러 곳 한꺼번에 추가 */
+function xlBand(){if(!isMgr())return '';return '<div class="xlb" id="xlb"><div class="xlt"><b>📥 엑셀로 한꺼번에 추가</b><span>엑셀 파일을 여기로 끌어다 놓거나, 엑셀 표를 복사해 아래 칸에 붙여 넣으면 계약처 정보가 알아서 들어가요.</span></div><div class="xla"><button type="button" class="btn pri" id="b-xlfile">📂 엑셀 파일 고르기</button><input type="file" id="f-xlfile" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden><textarea id="f-xltx" rows="2" placeholder="회사 보안 PC라 파일이 안 올라가면: 엑셀에서 표 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 여기 붙여 넣기(Ctrl+V)"></textarea></div></div>'}
+function xlGo(f,txt){if(!isMgr()){toast('엑셀로 추가는 지사 관리자 이상만 할 수 있어요');return}if(editSaving||qSaving)return;close('ov-edit');openImp();if(f)impFile(f);else if(txt){$('#f-imptx').value=txt;impPaste(txt)}}
+function xlTab(txt){var L=String(txt||'').split(/\r?\n/).filter(function(x){return x.trim()});return L.length>=2&&L.some(function(x){return x.indexOf('\t')>=0})}
+document.addEventListener('paste',function(e){var t=e.target;if(!t||!e.clipboardData)return;if(t.id==='f-xltx'||(t.id==='f-name'&&!editId&&isMgr())){var txt=e.clipboardData.getData('text/plain');if(t.id==='f-xltx'||xlTab(txt)){e.preventDefault();if(!String(txt).trim())return;xlGo(null,txt)}}});
+document.addEventListener('dragover',function(e){if(!editId&&e.target.closest&&e.target.closest('#ov-edit')&&$('#xlb')){e.preventDefault();$('#xlb').classList.add('on')}});
+document.addEventListener('dragleave',function(e){var b=$('#xlb');if(b&&e.target===b)b.classList.remove('on')});
+document.addEventListener('drop',function(e){if(editId||!e.target.closest||!e.target.closest('#ov-edit')||!$('#xlb')||!e.dataTransfer)return;e.preventDefault();var f=e.dataTransfer.files[0],txt=e.dataTransfer.getData('text/plain');if(f)xlGo(f);else if(xlTab(txt))xlGo(null,txt);else $('#xlb').classList.remove('on')});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-xlfile'&&e.target.files[0])xlGo(e.target.files[0])});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#b-xlfile');if(b){var i=$('#f-xlfile');if(i){i.value='';i.click()}}});
 function openImp(){if(!isMgr()||!loaded){toast('지사 관리자 권한 및 자료 로딩을 확인하세요');return}++impReq;IMP={k:'cust',raw:null,rows:[],busy:false,header:'auto',sheet:0};$('#imp-body').innerHTML='<div class="note">현재 등록 지사: <b>'+esc(brName(curBr))+'</b> · AI 연결 없이 자동 분석</div><div class="fch" style="grid-template-columns:1fr 1fr"><label class="ck"><input type="radio" name="impk" value="cust" checked> 계약처</label><label class="ck"><input type="radio" name="impk" value="staff"> 직원 연락처</label></div><div class="fld"><label for="f-impfile">엑셀 파일 선택 또는 아래에 끌어놓기</label><input type="file" id="f-impfile" accept=".xlsx,.xls,.csv,.tsv,.txt"></div><div class="fld"><label for="f-imptx">엑셀 표 복사 후 붙여넣기 · 제목/열 순서 자유</label><textarea id="f-imptx" rows="5" placeholder="엑셀에서 복사한 내용을 여기에 붙여넣으세요"></textarea></div><div id="imp-sheet"></div><div id="imp-res"></div>';impButton();open('ov-imp')}
 function impButton(){var b=$('#b-impgo');if(!b)return;b.disabled=IMP.busy||IMP.reloadRequired||!IMP.rows.length||!!(IMP.issues||[]).length;b.textContent=IMP.busy?'저장 중…':IMP.reloadRequired?'새로고침 필요':IMP.rows.length?IMP.rows.length+(IMP.k==='staff'?'명':'곳')+' 저장':'저장';delete b.dataset.ok}
 async function siFile(f){if(/\.(csv|tsv|txt)$/i.test(f.name)){var buf=await f.arrayBuffer(),txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('\uFFFD'))try{txt=new TextDecoder('euc-kr').decode(buf)}catch(e){}return [{name:f.name,rows:siParseText(txt)}]}if(!window.XLSX)throw Error('엑셀 파일 읽기 모듈이 없습니다. 엑셀에서 복사해 붙여넣어 주세요.');var wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});return wb.SheetNames.map(function(n){return {name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false,blankrows:false})}})}
@@ -2526,7 +2537,7 @@ function openEdit(id,ov){
   $('#edit-body').innerHTML=
    '<div class="qmini" id="qmini"></div>'+
    '<div class="qw"><div class="qmain">'+
-   (id?recBox(c)+callBox(c):'')+
+   (id?recBox(c)+callBox(c):xlBand())+
    sec(1,'견적 유형')+'<div class="qt" id="qt">'+QTYPES.map(function(q){return '<button type="button" data-qt="'+q[0]+'" style="--qc:'+q[3]+';--qb:'+q[4]+'" aria-pressed="'+(q[0]===qType)+'"><b><i>'+q[2]+'</i>'+q[0]+'</b><span>'+q[1]+'</span></button>'}).join('')+'</div></div>'+
    sec(2,'제안 상품','고르면 그 상품 제안서로 만들어져요')+'<div class="grid">'+
    '<div class="fld full"><div class="chips" id="pcat">'+guideCatalog().map(function(n){return '<button type="button" class="chip" data-pcat="'+esc(n)+'" aria-pressed="'+(pcatOf(c)===n)+'">'+esc(guideName(n))+'</button>'}).join('')+'</div></div>'+
